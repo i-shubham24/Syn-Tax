@@ -218,7 +218,7 @@ export default function ClientImportPage() {
             <CheckCircle2 className="h-6 w-6" />
           </div>
           <div>
-            <h1 className="text-[22px] font-semibold tracking-[-0.01em] text-pos-ink">SmartBiz migration complete</h1>
+            <h1 className="text-[22px] font-semibold tracking-[-0.01em] text-pos-ink">Past statements imported</h1>
             <p className="text-[13.5px] text-pos-ink/60">
               {smartBizResult.filesProcessed} past statements processed and verified.
             </p>
@@ -329,7 +329,7 @@ export default function ClientImportPage() {
             ['paste', 'Paste from Excel', ClipboardPaste],
             ['file', 'Upload CSV', FileUp],
             ['gstins', 'Paste GSTINs', ListChecks],
-            ['smartbiz', 'SmartBiz Migrator', Layers],
+            ['smartbiz', 'Past TDS statements', Layers],
           ] as const).map(([id, label, Icon]) => (
             <button
               key={id}
@@ -349,9 +349,9 @@ export default function ClientImportPage() {
         {source === 'smartbiz' ? (
           <div className="mt-4 space-y-4">
             <div className="rounded-2xl border border-pos-accent/30 bg-pos-accent/5 p-4 text-[13.5px] text-pos-ink/80">
-              <div className="font-semibold text-pos-accent">60-Second SmartBiz Legacy Migrator</div>
+              <div className="font-semibold text-pos-accent">Import past TDS statements</div>
               <p className="mt-1">
-                Drop raw SmartBiz exports, TRACES CONSO files, or Protean .txt return files. SynTax automatically discovers the client PAN, infers constitution, registers the TAN, and imports all past returns, challans, and payee directories in one pass.
+                Drop the statement files (.txt, in Protean&rsquo;s format) your current software produced. SynTax reads the deductor&rsquo;s PAN and TAN, creates the client if it is new, and records the statement&rsquo;s challans and deductees. Partners and managers can import.
               </p>
             </div>
 
@@ -368,7 +368,7 @@ export default function ClientImportPage() {
             ) : (
               <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-[16px] border border-dashed border-pos-line px-6 py-10 text-center text-[14px] text-pos-ink/60 hover:border-pos-accent">
                 <Layers className="h-7 w-7 text-pos-accent" />
-                <span className="font-medium text-pos-ink">Drop SmartBiz or past return files here, or click to browse</span>
+                <span className="font-medium text-pos-ink">Drop past TDS statement files here, or click to browse</span>
                 <span className="text-[12.5px] text-pos-ink/60">Supports multiple .txt, .conso, or .tds files at once (up to 5 MB per file)</span>
                 <input
                   type="file"

@@ -16,6 +16,9 @@ import {
 } from 'lucide-react';
 import { useWorkspace } from '../../workspace/WorkspaceContext';
 
+/** Set NEXT_PUBLIC_GSP_PROVIDER (e.g. the GSP's name) once production GSTN keys are live. */
+const GSP_PROVIDER = process.env.NEXT_PUBLIC_GSP_PROVIDER?.trim() || '';
+
 const WORKFLOW_STEPS = [
   'DRAFT',
   'VALIDATED',
@@ -33,9 +36,9 @@ interface GstCommandBarProps {
 
 export function GstCommandBar({ currentStep = 'VALIDATED', isPeriodLocked = false }: GstCommandBarProps) {
   const pathname = usePathname();
-  const { activeEntity, activeClient, activePeriod, setActivePeriod } = useWorkspace();
+  const { activeEntity, activeClient, activePeriod, setActivePeriod, snapshot } = useWorkspace();
 
-  const gstin = activeClient?.gstin ?? activeEntity?.gstins[0]?.gstin ?? '03AABCS1429B1Z2';
+  const gstin = activeClient?.gstin ?? activeEntity?.gstins[0]?.gstin ?? snapshot.entities.find((e) => e.gstins.length)?.gstins[0]?.gstin ?? '';
   const period = activePeriod;
 
   const navLinks = [
@@ -74,10 +77,18 @@ export function GstCommandBar({ currentStep = 'VALIDATED', isPeriodLocked = fals
             />
           </div>
           <span className="text-pos-line">|</span>
-          <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
-            <KeyRound className="h-3.5 w-3.5" />
-            <span className="text-[12px] font-medium">GSTN API Token: Active (5h 42m)</span>
-          </div>
+          {/* Only claims a GSTN connection when a GSP has actually been configured for this deployment. */}
+          {GSP_PROVIDER ? (
+            <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
+              <KeyRound className="h-3.5 w-3.5" />
+              <span className="text-[12px] font-medium">GSTN via {GSP_PROVIDER}</span>
+            </div>
+          ) : (
+            <div className="flex items-center gap-1.5 text-pos-ink/55" title="Returns are prepared and checked here. Saving and filing on the GST portal starts once a GSP is connected.">
+              <KeyRound className="h-3.5 w-3.5" />
+              <span className="text-[12px] font-medium">GSP not connected yet</span>
+            </div>
+          )}
         </div>
 
         <div className="flex items-center gap-3">

@@ -6,7 +6,7 @@ import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } f
 import { PillButton, PixelField, StepMark } from '../landing/primitives';
 
 /**
- * Shared sections for the four product pages (GST, TDS, Sign, Desk), in the homepage's language:
+ * Shared sections for the product pages (GST, TDS, Sign, Desk, Income tax), in the homepage's language:
  * hairline column frame, stepped mint blocks, dark and light bands alternating.
  */
 

@@ -19,7 +19,7 @@ import { useWorkspace } from '../../../../workspace/WorkspaceContext';
 import { useAuth } from '../../../../context/AuthContext';
 
 export default function Gstr3bPage() {
-  const { activeEntity, activeClient, activePeriod } = useWorkspace();
+  const { activeEntity, activeClient, activePeriod, snapshot } = useWorkspace();
   const { authFetch } = useAuth();
   const [activeTab, setActiveTab] = useState<'SET_OFF' | 'PMT06'>('SET_OFF');
   const [loading, setLoading] = useState(false);
@@ -34,7 +34,7 @@ export default function Gstr3bPage() {
   const [pmt06Method, setPmt06Method] = useState<'FIXED_SUM_35_PCT' | 'SELF_ASSESSMENT'>('FIXED_SUM_35_PCT');
   const [pmt06Result, setPmt06Result] = useState<any>(null);
 
-  const gstin = activeClient?.gstin ?? activeEntity?.gstins[0]?.gstin ?? '03AABCS1429B1Z2';
+  const gstin = activeClient?.gstin ?? activeEntity?.gstins[0]?.gstin ?? snapshot.entities.find((e) => e.gstins.length)?.gstins[0]?.gstin ?? '';
   const period = activePeriod;
 
   useEffect(() => {

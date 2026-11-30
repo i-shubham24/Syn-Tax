@@ -37,6 +37,7 @@ const PRODUCT: Array<[string, string]> = [
   ['SynTax TDS', '/products/tds'],
   ['SynTax Sign', '/products/sign'],
   ['SynTax Desk', '/products/desk'],
+  ['SynTax Income tax', '/products/income-tax'],
   ['Pricing', '/pricing'],
   ["What's new", '/whats-new'],
 ];

@@ -64,7 +64,7 @@ interface ReversalEntry {
 }
 
 export default function ImsConsolePage() {
-  const { activeEntity, activeClient, activePeriod } = useWorkspace();
+  const { activeEntity, activeClient, activePeriod, snapshot } = useWorkspace();
   const { authFetch } = useAuth();
   const [viewMode, setViewMode] = useState<'RECIPIENT' | 'SUPPLIER' | 'BYPASS'>('RECIPIENT');
   const [records, setRecords] = useState<ImsRecord[]>([]);
@@ -91,7 +91,7 @@ export default function ImsConsolePage() {
   });
   const [statusBanner, setStatusBanner] = useState<string | null>(null);
 
-  const gstin = activeClient?.gstin ?? activeEntity?.gstins[0]?.gstin ?? '03AABCS1429B1Z2';
+  const gstin = activeClient?.gstin ?? activeEntity?.gstins[0]?.gstin ?? snapshot.entities.find((e) => e.gstins.length)?.gstins[0]?.gstin ?? '';
   const period = activePeriod;
 
   const fetchRecords = () => {

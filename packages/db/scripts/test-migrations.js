@@ -732,3 +732,33 @@ test('0043 statutory columns exist and persist on gst_registrations & gst_invoic
   ).rows.map((r) => r.column_name);
   assert.equal(purCols.length, 4);
 });
+
+/* *************************************************************************** */
+// 0044: handoffs between products
+test('0044 handoffs: tenant isolation, one row per finding, dismissing needs a reason, no deletes', async () => {
+  const insert = (key) =>
+    `INSERT INTO public.suite_handoffs (firm_id, entity_id, kind, from_suite, to_suite, dedupe_key, period, title, amount)
+     VALUES (app.current_firm_id(), '${E.A1}', 'GST_PURCHASE_TDS', 'GST', 'TDS', '${key}', '2026-27', 'Contract work, no TDS recorded', 900)`;
+  const hid = await asApp(ctx(F.A, U.pA), async (tx) => (await tx.query(`${insert('k1')} RETURNING id`)).rows[0].id);
+  // The same finding raised again is refused, so a re-scan upserts instead of duplicating.
+  await assert.rejects(asApp(ctx(F.A, U.pA), (tx) => tx.query(insert('k1'))), /duplicate key|unique/i);
+  // Another firm sees nothing and cannot write against firm A's client.
+  const seen = await asApp(ctx(F.B, U.pB), async (tx) => (await tx.query('SELECT count(*)::int AS n FROM public.suite_handoffs')).rows[0].n);
+  assert.equal(seen, 0);
+  await assert.rejects(
+    asApp(ctx(F.B, U.pB), (tx) =>
+      tx.query(`INSERT INTO public.suite_handoffs (firm_id, entity_id, kind, from_suite, to_suite, dedupe_key, period, title)
+                VALUES ('${F.A}', '${E.A1}', 'DOC_REQUEST', 'DESK', 'DESK', 'x', '2026-27', 'x')`),
+    ),
+  );
+  // Dismissing without a note fails; with a note it works.
+  await assert.rejects(asApp(ctx(F.A, U.pA), (tx) => tx.query(`UPDATE public.suite_handoffs SET status = 'DISMISSED' WHERE id = $1`, [hid])), /check/i);
+  await asApp(ctx(F.A, U.pA), (tx) => tx.query(`UPDATE public.suite_handoffs SET status = 'DISMISSED', resolution_note = 'Transporter gave the declaration' WHERE id = $1`, [hid]));
+  await assert.rejects(asApp(ctx(F.A, U.pA), (tx) => tx.query(`DELETE FROM public.suite_handoffs WHERE id = $1`, [hid])), /permission denied/i);
+  // A supplier's confirmed nature is unique per client and supplier PAN.
+  await asApp(ctx(F.A, U.pA), (tx) => tx.query(`INSERT INTO public.vendor_tds_natures (firm_id, entity_id, vendor_pan, nature) VALUES (app.current_firm_id(), '${E.A1}', 'AAFCR5512K', 'CONTRACTOR')`));
+  await assert.rejects(
+    asApp(ctx(F.A, U.pA), (tx) => tx.query(`INSERT INTO public.vendor_tds_natures (firm_id, entity_id, vendor_pan, nature) VALUES (app.current_firm_id(), '${E.A1}', 'AAFCR5512K', 'NONE')`)),
+    /duplicate key|unique/i,
+  );
+});

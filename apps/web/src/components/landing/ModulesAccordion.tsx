@@ -114,6 +114,33 @@ function DscScreen() {
   );
 }
 
+/* Figures worked with the tax engine: Rs 18.4 lakh salary, 80C, 80D and NPS in the old regime. */
+function ItrScreen() {
+  const rows: Array<[string, string, string]> = [
+    ['Total income', '17,65,000', '15,65,000'],
+    ['Tax with cess', '1,59,120', '2,93,280'],
+    ['TDS paid', '1,92,000', '1,92,000'],
+  ];
+  return (
+    <div className="space-y-1.5">
+      <p className="text-[9px] text-white/50">AY 2026-27, both regimes</p>
+      <div className="grid grid-cols-[1fr_auto_auto] gap-x-2 text-[9px] text-white/45">
+        <span />
+        <span>New</span>
+        <span>Old</span>
+      </div>
+      {rows.map(([k, a, b]) => (
+        <div key={k} className="grid grid-cols-[1fr_auto_auto] items-center gap-x-2 rounded-md bg-white/[0.06] px-2 py-1.5 text-[9.5px]">
+          <span className="text-white/80">{k}</span>
+          <span className="tabular-nums text-white">{a}</span>
+          <span className="tabular-nums text-white/50">{b}</span>
+        </div>
+      ))}
+      <div className="rounded-md bg-mint px-2 py-1.5 text-center text-[9.5px] font-medium text-ink">Refund under the new regime: 32,880</div>
+    </div>
+  );
+}
+
 const MODULES: Module[] = [
   {
     id: 'ims',
@@ -141,6 +168,15 @@ const MODULES: Module[] = [
     chips: ['Form 138', 'Form 140', '281N', 'FVU 1.2'],
     more: 4,
     screen: <TdsScreen />,
+  },
+  {
+    id: 'itr',
+    title: 'Income-tax returns',
+    teaser: 'ITR-1 to ITR-6 with both regimes side by side, on the same client list.',
+    body: 'Reads last year’s return, Form 16, 26AS, AIS and broker reports, takes TDS credit and GST turnover from your own records, and writes JSON checked against the Department’s schema.',
+    chips: ['ITR-1 to 6', 'Form 16', 'AIS', '234B/C'],
+    more: 2,
+    screen: <ItrScreen />,
   },
   {
     id: 'dsc',
@@ -204,10 +240,10 @@ export function ModulesAccordion() {
         </Eyebrow>
         <div className="mt-7 flex flex-wrap items-end justify-between gap-6">
           <h2 id="modules-title" className="max-w-[34rem] text-[clamp(28px,2.9vw,40px)] font-normal leading-[1.15] tracking-[-0.035em]">
-            Four parts, one client list
+            Five products, one client list
           </h2>
           <p className="max-w-[16rem] text-[11px] leading-[1.6] text-white/55">
-            GST, TDS, signing and the client master share the same records, so a client is added once.
+            GST, TDS, income tax, signing and the client master share the same records, so a client is added once.
           </p>
         </div>
 

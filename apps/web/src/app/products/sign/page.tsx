@@ -7,6 +7,7 @@ import { SignDemo } from '../../../components/products/sign/SignDemo';
 import { JsonLd } from '../../../components/seo/JsonLd';
 import { buildPageMetadata, SEO_PAGES } from '../../../seo/meta';
 import { buildBreadcrumbSchema, buildSuiteSchema } from '../../../seo/schema';
+import { WorksWith } from '../../../components/products/WorksWith';
 
 export const metadata: Metadata = buildPageMetadata(SEO_PAGES.sign);
 
@@ -30,7 +31,7 @@ const CERTIFICATES = [
   {
     when: 'Same day',
     title: 'Trackable payee delivery',
-    body: 'Dispatch per payee by email or WhatsApp link with expiring download URLs and open-tracking.',
+    body: 'Send each payee their certificate by email or a WhatsApp link that expires, and see which ones have gone out.',
   },
 ];
 
@@ -135,6 +136,8 @@ export default function SignProductPage() {
           </div>
         </section>
 
+        <WorksWith product="Sign" titleId="works-with-title" />
+
         <RulesPanel
           titleId="safe-title"
           title="Where the PIN, the key and the record live."
@@ -145,7 +148,7 @@ export default function SignProductPage() {
         <PriceClose
           titleId="sign-close"
           title="Signing comes with every plan."
-          body="GST + Sign from ₹5,999 a year, TDS + Sign from ₹4,999, or all four suites from ₹8,999. Unlimited signatures in each."
+          body="GST + Sign from ₹5,999 a year, TDS + Sign from ₹4,999, or every product from ₹8,999. Unlimited signatures in each."
         />
       </main>
       <LandingFooter />

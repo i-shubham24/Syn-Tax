@@ -37,7 +37,7 @@ interface InvoiceItem {
 }
 
 export default function Gstr1Page() {
-  const { activeEntity, activeClient, activePeriod } = useWorkspace();
+  const { activeEntity, activeClient, activePeriod, snapshot } = useWorkspace();
   const { authFetch } = useAuth();
   const [invoices, setInvoices] = useState<InvoiceItem[]>([]);
   const [loading, setLoading] = useState(false);
@@ -48,7 +48,7 @@ export default function Gstr1Page() {
   const [amendedValue, setAmendedValue] = useState('');
   const [amendmentSuccess, setAmendmentSuccess] = useState<string | null>(null);
 
-  const gstin = activeClient?.gstin ?? activeEntity?.gstins[0]?.gstin ?? '03AABCS1429B1Z2';
+  const gstin = activeClient?.gstin ?? activeEntity?.gstins[0]?.gstin ?? snapshot.entities.find((e) => e.gstins.length)?.gstins[0]?.gstin ?? '';
   const period = activePeriod;
 
   useEffect(() => {

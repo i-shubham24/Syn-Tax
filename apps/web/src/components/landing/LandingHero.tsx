@@ -61,7 +61,7 @@ export function LandingHero() {
   const [due, setDue] = useState<NextDue>(() => nextDue(new Date()));
   // Recomputed on the client so cached HTML still shows the visitor's current day.
   useEffect(() => setDue(nextDue(new Date())), []);
-  // Signs in to the sample firm (two sample clients, partner role) and opens its workspace.
+  // Signs in to the sample firm (nine sample clients, partner role) and opens its workspace.
   const openSample = useCallback(async () => {
     setOpening(true);
     try {
@@ -166,7 +166,7 @@ export function LandingHero() {
               </PillButton>
             </div>
             <p className="mt-2.5 sm:mt-3.5 text-[12px] sm:text-[13.5px] text-ink/55">
-              The sample firm opens with two clients set up. No sign-up needed.
+              The sample firm opens with nine clients and their filings set up. No sign-up needed.
             </p>
           </div>
           <div className="mt-14 hidden lg:block">

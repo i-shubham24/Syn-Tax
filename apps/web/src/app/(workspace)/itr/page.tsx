@@ -10,6 +10,7 @@ import { ItrImportPanel } from '../../../components/itr/import/ItrImportPanel';
 import { ItrStatementsImportPanel } from '../../../components/itrStatements/ItrStatementsImportPanel';
 import { FilledFrom, ItrDraftProvider, useDraftPageValues, useItrDraft } from '../../../components/itr/itrDraftStore';
 import { ItrReturnBar } from '../../../components/itr/returns/ItrReturnBar';
+import { ItrHandoffs } from '../../../components/links/ItrHandoffs';
 
 const inr = (v: string | number) => `₹${Number(v).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
 const input = 'h-9 w-full rounded-[10px] border border-pos-line bg-pos-surface px-3 text-right text-[13px] tabular-nums text-pos-ink outline-none focus:border-pos-accent';
@@ -81,7 +82,7 @@ function ItrWorkspace() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-[26px] font-semibold tracking-[-0.02em] text-pos-ink">Income tax & Advance tax</h1>
-          <p className="mt-1 max-w-3xl text-[14px] text-pos-ink/60">Dual-regime computation, official JSON generation, and live Section 234B/234C advance tax forecasting for Tax Year 2026-27.</p>
+          <p className="mt-1 max-w-3xl text-[14px] text-pos-ink/60">Both regimes side by side, return JSON checked against the Department's schema, and the 234B and 234C forecast for advance tax.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2" role="tablist">
           <Link
@@ -152,6 +153,7 @@ function ItrWorkspace() {
             </div>
           </div>
           <div className="grid gap-5 2xl:grid-cols-2">
+            <ItrHandoffs values={values} onApply={(patch) => setValues((v) => ({ ...v, ...patch }))} />
             <ItrImportPanel values={values} onApply={(patch) => setValues((v) => ({ ...v, ...patch }))} />
             <ItrStatementsImportPanel onApply={applyStatements} />
           </div>

@@ -7,6 +7,7 @@ import { PriceClose, RulesPanel, StairSteps, TrySection } from '../../../compone
 import { JsonLd } from '../../../components/seo/JsonLd';
 import { buildPageMetadata, SEO_PAGES } from '../../../seo/meta';
 import { buildBreadcrumbSchema, buildSuiteSchema } from '../../../seo/schema';
+import { WorksWith } from '../../../components/products/WorksWith';
 
 export const metadata: Metadata = buildPageMetadata(SEO_PAGES.gst);
 
@@ -152,11 +153,13 @@ export default function GstProductPage() {
           </div>
         </section>
 
+        <WorksWith product="GST" titleId="works-with-title" />
+
         <RulesPanel
           titleId="rules-title"
           title="The rules your 3B draft already follows."
           rules={RULES}
-          footnote="Built on GSP-direct GSTN API architecture with CERT-In VAPT controls and India data residency (AWS Mumbai primary with AWS Hyderabad encrypted standby). Also in SynTax GST: Yearly GSTR-3B matrix, Rate-Wise GSTR-1 summary, Filed Cases Register, Challan & Cash/Credit Ledger reports, GSTR-9/9C workings, ITC-04, and CMP-08/GSTR-4."
+          footnote="Also in SynTax GST: Yearly GSTR-3B matrix, Rate-Wise GSTR-1 summary, Filed Cases Register, Challan & Cash/Credit Ledger reports, GSTR-9/9C workings, ITC-04, and CMP-08/GSTR-4."
         />
 
         <PriceClose

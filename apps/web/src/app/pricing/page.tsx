@@ -26,7 +26,7 @@ const PACKS = [
 ];
 
 const EVERY_PLAN = [
-  { rule: 'GST and TDS together', what: 'All-in-one plans include GST, TDS, signing and Desk. Packs cover one of GST or TDS, and you can add the other later.' },
+  { rule: 'Everything together', what: 'All-in-one plans include GST, TDS, income tax, signing and Desk. Packs cover one of GST or TDS, and you can add the rest later.' },
   { rule: 'Signing with your DSC', what: 'Unlimited signatures with the USB tokens in your office, on every plan.' },
   { rule: 'No per-PC fees', what: 'Sign in from the office, from home or on the road. Install the signing app on as many office PCs as hold tokens.' },
   { rule: 'Updates included', what: 'Changes to forms, schemas and rules arrive in SynTax itself. There are no service packs to download and unzip.' },
@@ -41,7 +41,7 @@ const FAQS = [
   },
   {
     q: 'What do I get in the 14-day trial?',
-    a: 'All four suites, with two sample clients already set up so you can try a 2B match or a TDS statement straight away. Add your own clients whenever you like. No card is needed to start.',
+    a: 'Every product: GST, TDS, income tax, signing and Desk, with sample clients already set up so you can try a 2B match, a TDS statement or a return straight away. Add your own clients whenever you like. No card is needed to start.',
   },
   {
     q: 'Are prices before or after GST?',
@@ -52,8 +52,8 @@ const FAQS = [
     a: 'Move to the next plan from inside SynTax when you need more room. Your clients, returns and history stay exactly where they are.',
   },
   {
-    q: 'We use SmartBiz today. How hard is the move?',
-    a: 'Bring your client list as an Excel sheet and your TDS files as they are; SynTax creates each deductor from them. GST registers come in exactly as Tally or Busy exports them. Many firms switch GST and TDS first and keep their old software for the rest of the year’s ITRs.',
+    q: 'We use desktop tax software today. How hard is the move?',
+    a: 'Bring your client list as an Excel sheet and your past TDS statement files (.txt) as they are; SynTax creates each deductor from them. GST purchase registers come in exactly as Tally or Busy exports them. You can move GST and TDS first and keep your old software for this year’s returns until you are ready.',
   },
   {
     q: 'Do you charge per computer or per login?',
@@ -105,10 +105,10 @@ export default function PricingPage() {
         <section id="plans" className="mx-auto max-w-[1380px] scroll-mt-24 px-4 py-12 sm:px-10 sm:py-16" aria-labelledby="plans-title">
           <div className="grid gap-4 lg:grid-cols-12 lg:items-end">
             <h2 id="plans-title" className="max-w-[30rem] text-[clamp(26px,2.8vw,38px)] font-normal leading-[1.14] tracking-[-0.035em] text-ink lg:col-span-7">
-              All four suites, three sizes of firm.
+              Every product, three sizes of firm.
             </h2>
             <p className="max-w-[26rem] text-[13.5px] leading-[1.55] text-ink-soft lg:col-span-5">
-              Every all-in-one plan has GST, TDS, signing and Desk. Prices are for a year, before 18% GST.
+              Every all-in-one plan has GST, TDS, income tax, signing and Desk. Prices are for a year, before 18% GST.
             </p>
           </div>
 
@@ -132,6 +132,7 @@ export default function PricingPage() {
                   {[
                     ['GSTINs', t.gstins],
                     ['TANs', t.tans],
+                    ['Income-tax returns', 'No limit'],
                     ['People', t.people],
                     ['Support', t.support],
                   ].map(([k, v]) => (
@@ -185,8 +186,8 @@ export default function PricingPage() {
 
         <PriceClose
           titleId="pricing-close"
-          title="Try all four suites for 14 days."
-          body="Two sample clients are ready when you sign in, so you can see a 2B match or a TDS statement in the first ten minutes. No card needed."
+          title="Try every product for 14 days."
+          body="Sample clients are ready when you sign in, so you can see a 2B match, a TDS statement or a return in the first ten minutes. No card needed."
           compare={false}
         />
       </main>

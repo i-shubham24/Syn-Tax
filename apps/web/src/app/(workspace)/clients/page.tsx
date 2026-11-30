@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { maskPan } from '@synextax/tax-engine';
 import { useAuth } from '../../../context/AuthContext';
+import { DeskHome } from '../../../components/suite/DeskHome';
 
 interface ClientItem {
   id: string;
@@ -307,12 +308,13 @@ export default function ClientsMasterPage() {
 
   return (
     <div className="space-y-6 max-w-[1600px] mx-auto font-sans">
+      <DeskHome />
       
       {/* Top Header Row */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-semibold tracking-tight text-[#0E0F10] dark:text-white">
-            Client Master Directory
+          <h2 className="text-[20px] font-semibold tracking-tight text-pos-ink">
+            Client master
           </h2>
           <p className="text-xs text-[#646A73] dark:text-[#9BA1AA]">
             Unified 4-tier practice hierarchy: Client Groups, Legal Entities, GSTINs, and TANs.

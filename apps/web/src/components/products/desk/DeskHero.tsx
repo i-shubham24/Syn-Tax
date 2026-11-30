@@ -101,7 +101,7 @@ export function DeskHero() {
       }
       price="Included in every plan"
       visual={<ClientTree />}
-      footer={<p>Moving from SmartBiz or a spreadsheet? Import your client list and TDS files as they are.</p>}
+      footer={<p>Moving from desktop software or a spreadsheet? Import your client list and TDS statement files as they are.</p>}
     />
   );
 }

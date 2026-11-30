@@ -10,11 +10,11 @@ import {
   Plus,
   ArrowRight,
   Sparkles,
-  Link2,
 } from 'lucide-react';
 import { TdsCommandBar } from '../../../../components/tds/TdsCommandBar';
 import { useWorkspace } from '../../../../workspace/WorkspaceContext';
 import { useAuth } from '../../../../context/AuthContext';
+import { HandoffInbox } from '../../../../components/links/HandoffInbox';
 
 interface DeducteeItem {
   id: string;
@@ -36,6 +36,13 @@ export default function DeducteesPage() {
   const [loading, setLoading] = useState(false);
   const [verifyingPans, setVerifyingPans] = useState(false);
   const [verifyNotice, setVerifyNotice] = useState<string | null>(null);
+  // Opened from a GST handoff: which supplier and section code to add a deduction for. PAN shown masked.
+  const [fromGst, setFromGst] = useState<{ pan: string; code: string } | null>(null);
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const pan = q.get('pan') ?? '';
+    if (/^[A-Z]{5}\d{4}[A-Z]$/.test(pan)) setFromGst({ pan, code: (q.get('code') ?? '').replace(/\D/g, '').slice(0, 4) });
+  }, []);
 
   const tan = activeClient?.tan ?? activeEntity?.tans[0]?.tan ?? 'PTLA02914C';
 
@@ -83,26 +90,27 @@ export default function DeducteesPage() {
     <div className="mx-auto max-w-7xl text-pos-ink">
       <TdsCommandBar />
 
-      {/* Incoming Cross-Compliance Handoff Banner from SynTax GST */}
-      <div className="mb-6 flex items-center justify-between rounded-2xl border border-sky-500/30 bg-sky-500/10 p-4 text-[13px]">
-        <div className="flex items-center gap-3">
-          <Link2 className="h-5 w-5 text-sky-600 shrink-0" />
-          <div>
-            <p className="font-semibold text-[14px]">Incoming from SynTax GST: 1 Bill Flagged for Section 393 Review</p>
-            <p className="text-pos-ink/70 text-[12px]">
-              Amritsar Precision Steel Ltd high-value purchase bill &gt;&#8377;50L tagged for TDS Section 393(1) withholding verification.
-            </p>
-          </div>
+      {/* Work handed over from GST: purchase bills that look like they need TDS */}
+      <div className="mb-6 space-y-3">
+        <HandoffInbox to="TDS" title="Handed to TDS" empty="Nothing from GST or the bank is waiting for a TDS check." limit={4} />
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={handleBulkVerifyPan}
+            disabled={verifyingPans}
+            className="rounded-xl bg-pos-head px-4 py-2 text-[12.5px] font-semibold text-white hover:opacity-90 transition-opacity disabled:opacity-50"
+          >
+            {verifyingPans ? 'Verifying ITD API...' : 'Bulk Verify Operative PANs'}
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={handleBulkVerifyPan}
-          disabled={verifyingPans}
-          className="rounded-xl bg-pos-head px-4 py-2 text-[12.5px] font-semibold text-white hover:opacity-90 transition-opacity disabled:opacity-50"
-        >
-          {verifyingPans ? 'Verifying ITD API...' : 'Bulk Verify Operative PANs'}
-        </button>
       </div>
+
+      {fromGst && (
+        <p role="status" className="mb-4 rounded-xl bg-sky/10 p-3 text-[12.5px] text-pos-ink">
+          Opened from the GST purchase register for supplier PAN XXXXX{fromGst.pan.slice(5)}
+          {fromGst.code ? `, section code ${fromGst.code}` : ''}. Record the deduction in the challan it was paid with, or dismiss the item in the inbox with the reason.
+        </p>
+      )}
 
       {verifyNotice && (
         <div className="mb-4 flex items-center gap-2 rounded-xl bg-emerald-500/15 p-3 text-[12.5px] text-emerald-800 dark:text-emerald-300">

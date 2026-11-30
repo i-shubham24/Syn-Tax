@@ -45,6 +45,9 @@ async function csrfHeader(): Promise<Record<string, string>> {
   }
 }
 
+/** Set by loginDemo: this session is the sample firm, so the workspace shows the sample snapshot. */
+export const SAMPLE_FIRM_KEY = 'synextax_sample_firm';
+
 export interface UserSession {
   id: string;
   firmId: string;
@@ -220,6 +223,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return false;
       }
 
+      sessionStorage.removeItem(SAMPLE_FIRM_KEY);
       setToken(data.accessToken);
       const u: UserSession = {
         id: data.user.id,
@@ -277,6 +281,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
 
       if (data.accessToken && data.user) {
+        sessionStorage.removeItem(SAMPLE_FIRM_KEY);
         setToken(data.accessToken);
         const u: UserSession = {
           id: data.user.id,
@@ -413,6 +418,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return false;
       }
 
+      sessionStorage.removeItem(SAMPLE_FIRM_KEY);
       setToken(data.accessToken);
       const u: UserSession = {
         id: data.user.id,
@@ -466,6 +472,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (res.ok) {
         const data = await res.json().catch(() => null);
         if (data && data.user) {
+          // The workspace keeps the sample snapshot for this session (see WorkspaceContext).
+          sessionStorage.setItem(SAMPLE_FIRM_KEY, '1');
           setToken(data.accessToken || `mem_session_${data.user.id}`);
           const u: UserSession = {
             id: data.user.id,
@@ -508,6 +516,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     sessionStorage.setItem('synextax_session', JSON.stringify(fallback));
     localStorage.setItem('synextax_session', JSON.stringify(fallback));
     sessionStorage.setItem('synextax_offline_demo', '1');
+    sessionStorage.setItem(SAMPLE_FIRM_KEY, '1');
     sessionStorage.setItem('synextax_offline_demo_role', role);
     setIsLoading(false);
   }, []);
@@ -594,7 +603,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(null);
     setToken(null);
     // Nothing that identifies the session is left in the browser.
-    for (const k of ['synextax_session', 'synextax_offline_demo', 'synextax_offline_demo_role', 'synextax_token', 'synextax_challenge_token', 'synextax_locked']) {
+    for (const k of ['synextax_session', 'synextax_offline_demo', 'synextax_offline_demo_role', 'synextax_token', 'synextax_challenge_token', 'synextax_locked', SAMPLE_FIRM_KEY]) {
       sessionStorage.removeItem(k);
       localStorage.removeItem(k);
     }

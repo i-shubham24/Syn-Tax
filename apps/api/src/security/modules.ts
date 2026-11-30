@@ -30,6 +30,11 @@ const ROUTE_MODULES: Array<[string, Module]> = [
   ['/api/v1/practice/fees', 'FEES'],
   ['/api/v1/practice/tasks', 'PRACTICE'],
   ['/api/v1/practice', 'DOCUMENTS'],
+  // Handoff views that show one product's records: the purchase register (GST) or challans (TDS).
+  ['/api/v1/handoffs/supplier-tds', 'GST'],
+  ['/api/v1/handoffs/vendor-nature', 'GST'],
+  ['/api/v1/handoffs/challans', 'TDS'],
+  ['/api/v1/handoffs/bank', 'TDS'],
   ['/api/v1/gst', 'GST'],
   ['/api/v1/billing', 'GST'],
   ['/api/v1/recon', 'GST'],
@@ -39,6 +44,10 @@ const ROUTE_MODULES: Array<[string, Module]> = [
 ];
 
 const ROUTE_SUITES: Array<[string, Suite]> = [
+  ['/api/v1/handoffs/supplier-tds', 'GST'],
+  ['/api/v1/handoffs/vendor-nature', 'GST'],
+  ['/api/v1/handoffs/challans', 'TDS'],
+  ['/api/v1/handoffs/bank', 'TDS'],
   ['/api/v1/gst', 'GST'],
   ['/api/v1/billing', 'GST'],
   ['/api/v1/recon', 'GST'],

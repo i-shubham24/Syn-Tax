@@ -28,9 +28,9 @@ const TABS: Array<{ id: Tab; label: string; icon: React.ComponentType<{ classNam
 ];
 
 export default function GstReportsPage() {
-  const { activeEntity, activeClient, activePeriod } = useWorkspace();
+  const { activeEntity, activeClient, activePeriod, snapshot } = useWorkspace();
   const { authFetch } = useAuth();
-  const gstin = activeClient?.gstin ?? activeEntity?.gstins[0]?.gstin ?? '03AABCS1429B1Z2';
+  const gstin = activeClient?.gstin ?? activeEntity?.gstins[0]?.gstin ?? snapshot.entities.find((e) => e.gstins.length)?.gstins[0]?.gstin ?? '';
 
   const defaultFy = Number(activePeriod.slice(5, 7)) >= 4 ? Number(activePeriod.slice(0, 4)) : Number(activePeriod.slice(0, 4)) - 1;
   const [fy, setFy] = useState<number>(defaultFy || 2025);

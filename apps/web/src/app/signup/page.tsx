@@ -69,7 +69,7 @@ export default function SignupPage() {
   return (
     <AuthFrame
       title={<span className="whitespace-nowrap">Start your trial</span>}
-      subtitle="Fourteen days with every GST and TDS module. No card needed, data stays in India."
+      subtitle="Fourteen days with every GST and TDS module. No card needed."
       switchLabel="Sign in"
       switchHref="/login"
       aside={<PilotCard />}

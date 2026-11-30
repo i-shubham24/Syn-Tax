@@ -1,9 +1,11 @@
 'use client';
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { SAMPLE_FIRM_KEY } from '../context/AuthContext';
 import { SAMPLE_SNAPSHOT } from './sample-data';
 import { NO_FILTERS, type Filters } from './selectors';
 import type { DataSource, Entity, WorkspaceSnapshot } from './types';
+import { sortHandoffs, type Handoff, type HandoffStatus } from '@synextax/tax-engine';
 
 /**
  * Workspace state shared by every authenticated screen:
@@ -36,6 +38,12 @@ interface WorkspaceValue {
   setFilters: (f: Filters) => void;
   errors: CapturedError[];
   captureError: (source: string, message: string) => void;
+  /** Accept, complete, dismiss (with a reason) or reopen a handoff. Returns an error message, or null. */
+  resolveHandoff: (key: string, status: HandoffStatus, note?: string) => Promise<string | null>;
+  /** Re-checks one client for a tax year on live data and reloads the inbox. Sample data is already checked. */
+  rescanHandoffs: (entityId: string, taxYear: string) => Promise<string | null>;
+  /** Sample data only: replaces one client's items of one kind after a check is re-run in the browser. */
+  replaceHandoffs: (entityId: string, kind: Handoff['kind'], next: Handoff[]) => void;
 }
 
 const WorkspaceContext = createContext<WorkspaceValue | null>(null);
@@ -81,7 +89,21 @@ async function loadFromApi(token: string): Promise<WorkspaceSnapshot> {
       pendingMismatch: 0,
     })),
   );
-  return { ...SAMPLE_SNAPSHOT, groups: tree.groups.map((g) => ({ id: g.id, name: g.name })), entities };
+  // Handoffs between products are live data; if the inbox cannot be read, show none rather than sample items.
+  // Bring every client's handoffs up to date once per browser session, then load open and closed items.
+  try {
+    if (sessionStorage.getItem('synextax_scanned') !== '1') {
+      await fetch(`${API_BASE}/api/v1/handoffs/scan-all`, { method: 'POST', headers: { Authorization: `Bearer ${token}` } });
+      sessionStorage.setItem('synextax_scanned', '1');
+    }
+  } catch {
+    /* a failed scan leaves the inbox as it was */
+  }
+  const handoffs = await fetch(`${API_BASE}/api/v1/handoffs?status=ALL&limit=500`, { headers: { Authorization: `Bearer ${token}` } })
+    .then((r) => (r.ok ? r.json() : { handoffs: [] }))
+    .then((j: { handoffs?: WorkspaceSnapshot['handoffs'] }) => j.handoffs ?? [])
+    .catch(() => []);
+  return { ...SAMPLE_SNAPSHOT, groups: tree.groups.map((g) => ({ id: g.id, name: g.name })), entities, handoffs };
 }
 
 export function WorkspaceProvider({ token, children }: { token: string | null; children: React.ReactNode }) {
@@ -115,6 +137,14 @@ export function WorkspaceProvider({ token, children }: { token: string | null; c
     // A real session token is a JWT (three dot-separated parts); demo local sessions are not.
     if (!token || token.split('.').length !== 3) {
       return;
+    }
+    // The sample firm signs in with a real token, but the API only holds its client master, with
+    // none of the filings, ledgers or deadlines. Swapping in those clients would empty every screen,
+    // so the sample firm keeps the sample snapshot it was promised.
+    try {
+      if (sessionStorage.getItem(SAMPLE_FIRM_KEY) === '1') return;
+    } catch {
+      /* storage unavailable */
     }
     let cancelled = false;
     loadFromApi(token)
@@ -159,9 +189,67 @@ export function WorkspaceProvider({ token, children }: { token: string | null; c
     [activeClient, snapshot.entities],
   );
 
+  const resolveHandoff = useCallback(
+    async (key: string, status: HandoffStatus, note?: string) => {
+      if (status === 'DISMISSED' && !note?.trim()) return 'Say why it is being dismissed.';
+      const item = snapshot.handoffs.find((h) => h.key === key);
+      if (!item) return 'That item is no longer in the inbox.';
+      if (source === 'api' && item.id && token) {
+        try {
+          const res = await fetch(`${API_BASE}/api/v1/handoffs/${item.id}`, {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status, note: note?.trim() || undefined }),
+          });
+          if (!res.ok) return ((await res.json().catch(() => ({}))) as { error?: string }).error ?? `The server answered ${res.status}.`;
+        } catch (err) {
+          captureError('handoff-resolve', (err as Error).message);
+          return 'Could not reach the server. Nothing was changed.';
+        }
+      }
+      setSnapshot((s) => ({ ...s, handoffs: s.handoffs.map((h) => (h.key === key ? { ...h, status, note: note?.trim() || h.note } : h)) }));
+      return null;
+    },
+    [snapshot.handoffs, source, token, captureError],
+  );
+
+  const rescanHandoffs = useCallback(
+    async (entityId: string, taxYear: string) => {
+      if (source !== 'api' || !token) return null;
+      try {
+        const res = await fetch(`${API_BASE}/api/v1/handoffs/scan`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ entityId, taxYear }),
+        });
+        if (!res.ok) return `The check could not run (${res.status}).`;
+        const list = await fetch(`${API_BASE}/api/v1/handoffs?status=ALL&limit=500`, { headers: { Authorization: `Bearer ${token}` } }).then((r) => r.json());
+        setSnapshot((s) => ({ ...s, handoffs: list.handoffs ?? s.handoffs }));
+        return null;
+      } catch (err) {
+        captureError('handoff-scan', (err as Error).message);
+        return 'Could not reach the server.';
+      }
+    },
+    [source, token, captureError],
+  );
+
+  const replaceHandoffs = useCallback((entityId: string, kind: Handoff['kind'], next: Handoff[]) => {
+    setSnapshot((s) => {
+      const kept = s.handoffs.filter((h) => !(h.entityId === entityId && h.kind === kind));
+      // Keep what a person already decided on an item that is raised again.
+      const prior = new Map(s.handoffs.map((h) => [h.key, h]));
+      const merged = next.map((h) => {
+        const p = prior.get(h.key);
+        return p && p.status !== 'OPEN' ? { ...h, status: p.status, note: p.note } : h;
+      });
+      return { ...s, handoffs: sortHandoffs([...kept, ...merged]) };
+    });
+  }, []);
+
   const value = useMemo<WorkspaceValue>(
-    () => ({ snapshot, source, sourceNote, activeClient, activeEntity, setActiveClient, activePeriod, setActivePeriod, filters, setFilters, errors, captureError }),
-    [snapshot, source, sourceNote, activeClient, activeEntity, setActiveClient, activePeriod, setActivePeriod, filters, errors, captureError],
+    () => ({ snapshot, source, sourceNote, activeClient, activeEntity, setActiveClient, activePeriod, setActivePeriod, filters, setFilters, errors, captureError, resolveHandoff, rescanHandoffs, replaceHandoffs }),
+    [snapshot, source, sourceNote, activeClient, activeEntity, setActiveClient, activePeriod, setActivePeriod, filters, errors, captureError, resolveHandoff, rescanHandoffs, replaceHandoffs],
   );
 
   return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>;

@@ -21,6 +21,7 @@ import {
 import { GstCommandBar } from '../../../../components/gst/GstCommandBar';
 import { useWorkspace } from '../../../../workspace/WorkspaceContext';
 import { useAuth } from '../../../../context/AuthContext';
+import { SupplierTdsPanel } from '../../../../components/links/SupplierTdsPanel';
 
 type ReconStatus =
   | 'EXACT_MATCH'
@@ -921,8 +922,14 @@ export default function ReconPage() {
             <button className="px-4 py-2 rounded-lg bg-pos-muted hover:bg-pos-muted text-pos-ink font-semibold transition-colors">
               Export GSTR-2B Recon (Excel)
             </button>
-            <button className="px-4 py-2 rounded-lg bg-pos-accent hover:bg-pos-accent-deep text-white font-semibold transition-colors shadow-[0_6px_14px_-6px_rgba(47,138,224,0.8)]">
-              Push Actions to GSTN IMS Portal
+            {/* Sending IMS actions needs a GSP connection; until one exists the button says so instead of pretending. */}
+            <button
+              type="button"
+              disabled
+              title="Take these actions on the GST portal's IMS page for now. Sending them from SynTax starts once a GSP is connected."
+              className="px-4 py-2 rounded-lg bg-pos-muted text-pos-ink/50 font-semibold cursor-not-allowed"
+            >
+              Send actions to the portal (needs a GSP)
             </button>
           </div>
         </div>
@@ -1000,6 +1007,9 @@ export default function ReconPage() {
           </div>
         </div>
       )}
+
+      {/* GST to TDS: the same purchase register read for section 393 */}
+      <SupplierTdsPanel />
     </div>
   );
 }

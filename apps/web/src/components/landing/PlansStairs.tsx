@@ -24,12 +24,13 @@ export const ALL_IN_ONE_PLANS: PlanTier[] = [
     period: '/ yr',
     blurb: 'For a CA working alone or with 1-2 staff.',
     quota: '50 GSTINs · 25 TANs · 3 seats',
-    suites: ['SynTax GST', 'SynTax TDS', 'SynTax Sign', 'SynTax Desk'],
+    suites: ['SynTax GST', 'SynTax TDS', 'SynTax Income tax', 'SynTax Sign', 'SynTax Desk'],
     features: [
       'GSTR-1, 2B recon, IMS & Rule 88A 3B',
       'Dual-Act TDS (1961 & 2025) + Protean FVU',
+      'ITR-1 to ITR-6, no limit on returns',
       'USB token DSC signing without Java',
-      'Unified Client Master & audit trail',
+      'One client list & audit trail',
     ],
   },
   {
@@ -39,9 +40,10 @@ export const ALL_IN_ONE_PLANS: PlanTier[] = [
     period: '/ yr',
     blurb: 'For firms managing a few hundred clients.',
     quota: '200 GSTINs · 100 TANs · Unlimited seats',
-    suites: ['SynTax GST', 'SynTax TDS', 'SynTax Sign', 'SynTax Desk'],
+    suites: ['SynTax GST', 'SynTax TDS', 'SynTax Income tax', 'SynTax Sign', 'SynTax Desk'],
     features: [
       'Everything in Solo, scaled to 200 GSTINs',
+      'Income-tax returns with no limit',
       'Unlimited staff & partner logins',
       'Role & client-level access controls',
       'Priority support until 10 PM in filing week',
@@ -55,9 +57,10 @@ export const ALL_IN_ONE_PLANS: PlanTier[] = [
     period: '/ yr',
     blurb: 'For multi-partner and multi-branch firms.',
     quota: '600 GSTINs · 300 TANs · Unlimited seats',
-    suites: ['SynTax GST', 'SynTax TDS', 'SynTax Sign', 'SynTax Desk'],
+    suites: ['SynTax GST', 'SynTax TDS', 'SynTax Income tax', 'SynTax Sign', 'SynTax Desk'],
     features: [
       'Everything in Growth, scaled to 600 GSTINs',
+      'Income-tax returns with no limit',
       'Named account manager & priority SLA',
       'Assisted Tally & Busy data migration',
       'Early access to Client WhatsApp Portal',
@@ -93,7 +96,7 @@ export const STANDALONE_PLANS: PlanTier[] = [
       'Date-routed 1961 & 2025 Act statements',
       'ITNS 281 / 281N challans matched to CSI',
       'Checked with Protean FVU 1.2 & 9.5',
-      'Form 130 / 131 batch PAdES signing',
+      'Form 130 / 131 PDFs checked before sending',
     ],
   },
 ];
@@ -126,7 +129,7 @@ export function PlansStairs({ standaloneDefault = false }: { standaloneDefault?:
                   : 'text-white/70 hover:text-white'
               }`}
             >
-              All four suites
+              All products
             </button>
             <button
               type="button"
@@ -146,7 +149,7 @@ export function PlansStairs({ standaloneDefault = false }: { standaloneDefault?:
         <div className="mt-3.5 flex items-center justify-between text-[12px] text-white/60">
           <p>
             {tab === 'all'
-              ? 'Every all-in-one plan includes GST, TDS, signing and Desk on one client list.'
+              ? 'Every all-in-one plan includes GST, TDS, income tax, signing and Desk on one client list.'
               : 'Start with GST or TDS alone. Add the other later with clients already set up.'}
           </p>
           <span className="hidden md:inline font-mono text-[11px] text-white/40">/ FY 2026-27 /</span>

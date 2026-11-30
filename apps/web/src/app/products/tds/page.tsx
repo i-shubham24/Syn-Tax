@@ -7,6 +7,7 @@ import { CutoverDemo } from '../../../components/products/tds/CutoverDemo';
 import { JsonLd } from '../../../components/seo/JsonLd';
 import { buildPageMetadata, SEO_PAGES } from '../../../seo/meta';
 import { buildBreadcrumbSchema, buildSuiteSchema } from '../../../seo/schema';
+import { WorksWith } from '../../../components/products/WorksWith';
 
 export const metadata: Metadata = buildPageMetadata(SEO_PAGES.tds);
 
@@ -144,6 +145,8 @@ export default function TdsProductPage() {
             </div>
           </div>
         </section>
+
+        <WorksWith product="TDS" titleId="works-with-title" />
 
         <RulesPanel
           titleId="checks-title"

@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { DscSigningPanel } from '../../../components/audit/DscSigningPanel';
 import { useWorkspace } from '../../../workspace/WorkspaceContext';
+import { SignQueue } from '../../../components/links/SignQueue';
 
 interface CustodyItem {
   id: string;
@@ -112,11 +113,11 @@ export default function DscSignHubPage() {
               <KeyRound className="h-4 w-4" />
             </span>
             <h1 className="font-display text-[22px] font-semibold text-pos-ink">
-              SynTax Sign Hub
+              Sign
             </h1>
           </div>
           <p className="mt-1 text-[13px] text-pos-ink/70">
-            Zero-Java Go 1.27 USB token agent, FIPS 140-3 detection, office custody radar &amp; TRACES batch PAdES signing.
+            The signer app on this PC, the office’s DSC tokens and their expiry, and everything waiting for a signature.
           </p>
         </div>
 
@@ -138,6 +139,8 @@ export default function DscSignHubPage() {
         </div>
       </div>
 
+
+      <SignQueue />
       {/* Expiry Radar Alert Strip (45/15/7 Days) */}
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="rounded-2xl border border-pos-line bg-pos-surface p-4 shadow-sm flex items-start gap-3">
@@ -207,7 +210,7 @@ export default function DscSignHubPage() {
                   USB Token Signing Console
                 </h2>
                 <p className="text-[12px] text-pos-ink/65">
-                  Direct connection with local Go 1.27 loopback agent over origin-pinned HTTPS.
+                  Talks only to the SynTax signer app on this PC. The PIN goes to the token&rsquo;s own driver.
                 </p>
               </div>
               <span className="rounded-lg bg-sky/15 px-2.5 py-1 text-[11px] font-mono text-sky-deep font-medium">

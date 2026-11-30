@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Download, Printer } from 'lucide-react';
 import { useAuth } from '../../../../context/AuthContext';
 import { ASSESSMENT_YEARS, STATUS_LABEL, btnQuiet, inr, niceDate, type Ay } from '../../../../components/itr/returns/returnsShared';
+import { HandoffInbox } from '../../../../components/links/HandoffInbox';
 
 interface Row {
   entityId: string; name: string; pan: string; constitution: string; returnId: string | null; form: string | null; regime: string | null;
@@ -93,8 +94,25 @@ export default function AssesseeRegisterPage() {
       </div>
 
       {!status && rows.length > 0 && (
-        <p className="text-[13px] text-pos-ink/70">{rows.length} clients: {count('FILED')} filed, {count('READY')} ready to file, {count('DRAFT')} in draft, {count('NONE')} not started.</p>
+        /* Returns by stage, in the order the work moves; a tile filters the register to that stage. */
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4" aria-label="Returns by stage">
+          {(
+            [
+              ['NONE', 'Not started', 'bg-pos-surface text-pos-ink ring-1 ring-inset ring-pos-line'],
+              ['DRAFT', 'In draft', 'bg-pos-ink text-pos-surface'],
+              ['READY', 'Ready to file', 'bg-sky text-white dark:text-[#141416]'],
+              ['FILED', 'Filed', 'bg-mint text-[#141416]'],
+            ] as const
+          ).map(([s, label, cls]) => (
+            <button key={s} type="button" onClick={() => setStatus(s)} className={`flex min-h-[96px] flex-col rounded-[14px] p-4 text-left transition-transform hover:-translate-y-0.5 ${cls}`}>
+              <span className="text-[12.5px] font-medium">{label}</span>
+              <span className="mt-auto text-[28px] font-semibold leading-none tracking-[-0.03em] tabular-nums">{count(s)}</span>
+              <span className="mt-1 text-[11.5px] opacity-75">of {rows.length} clients</span>
+            </button>
+          ))}
+        </div>
       )}
+      <HandoffInbox to="ITR" title="From GST and TDS" empty="No turnover or TDS credit is waiting to go into a return." limit={4} />
       {error && <p className="text-[13px] text-[#dc2626]">{error}</p>}
 
       <div className="pos-card relative w-full min-w-0 max-w-full overflow-hidden">

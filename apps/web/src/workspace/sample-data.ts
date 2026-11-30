@@ -5,6 +5,7 @@
  * a multi-state PAN without ISD, and a TDS statement near its correction wall.
  */
 import { calculateGstinChecksum } from '@synextax/tax-engine';
+import { SAMPLE_HANDOFFS } from './sample-links';
 import type { Entity, FilingCell, FilingState, Obligation, WorkspaceSnapshot } from './types';
 
 /** Builds a GSTIN with a valid Mod-36 checksum. */
@@ -197,4 +198,5 @@ export const SAMPLE_SNAPSHOT: WorkspaceSnapshot = {
     { key: 'RCM cash', value: 62_700 },
     { key: 'TDS deposited', value: 189_800 },
   ],
+  handoffs: SAMPLE_HANDOFFS,
 };

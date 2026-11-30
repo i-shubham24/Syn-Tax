@@ -7,6 +7,7 @@ import { ClientDemo } from '../../../components/products/desk/ClientDemo';
 import { JsonLd } from '../../../components/seo/JsonLd';
 import { buildPageMetadata, SEO_PAGES } from '../../../seo/meta';
 import { buildBreadcrumbSchema, buildSuiteSchema } from '../../../seo/schema';
+import { WorksWith } from '../../../components/products/WorksWith';
 
 export const metadata: Metadata = buildPageMetadata(SEO_PAGES.desk);
 
@@ -15,7 +16,7 @@ const ONBOARD = [
   {
     when: 'Day one',
     title: 'Add the client once',
-    body: 'Enter the PAN, then the GSTINs and TANs under it, or import the whole list from Excel. SmartBiz TDS files can come in as they are, and the client is created from them.',
+    body: 'Enter the PAN, then the GSTINs and TANs under it, or import the whole list from Excel. TDS statement files (.txt) from your current software can come in as they are, and the client is created from them.',
   },
   {
     when: 'Same day',
@@ -170,6 +171,8 @@ export default function DeskProductPage() {
             </div>
           </div>
         </section>
+
+        <WorksWith product="Desk" titleId="works-with-title" />
 
         <RulesPanel
           titleId="records-title"

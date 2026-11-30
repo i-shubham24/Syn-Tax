@@ -20,6 +20,7 @@ import { enforceModules } from './security/modules.js';
 import { registerIdempotency } from './plugins/idempotency.js';
 import { practiceRoutes } from './routes/practice.routes.js';
 import { complianceRoutes } from './routes/compliance.routes.js';
+import { handoffsRoutes } from './routes/handoffs.routes.js';
 import { auditRoutes } from './routes/audit.routes.js';
 import { reconRoutes } from './routes/recon.routes.js';
 import { tdsRoutes } from './routes/tds.routes.js';
@@ -195,6 +196,7 @@ export function buildApp(): FastifyInstance {
   app.register(clientMasterRoutes, { prefix: '/api/v1/client-master' });
   app.register(clientImportRoutes, { prefix: '/api/v1/client-master/import' });
   app.register(complianceRoutes, { prefix: '/api/v1/compliance' });
+  app.register(handoffsRoutes, { prefix: '/api/v1/handoffs' });
   app.register(auditRoutes, { prefix: '/api/v1/audit' });
   app.register(reconRoutes, { prefix: '/api/v1/recon' });
   app.register(tdsRoutes, { prefix: '/api/v1/tds' });

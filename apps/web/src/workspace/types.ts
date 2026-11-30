@@ -2,7 +2,10 @@
  * Workspace domain types for the web app. Shapes mirror the API's
  * /api/v1/client-master/tree response so the live adapter is a mapping, not a rewrite.
  */
-import type { FipsProfile, TokenState, ImsAction } from '@synextax/tax-engine';
+import type { FipsProfile, TokenState, ImsAction, Handoff } from '@synextax/tax-engine';
+
+/** A handoff as the workspace holds it: the API adds its row id, client name and resolution note. */
+export type WorkspaceHandoff = Handoff & { id?: string; entityName?: string; note?: string | null };
 
 export type Role = 'PARTNER' | 'MANAGER' | 'STAFF' | 'CLIENT';
 export type FilingCategory = 'REGULAR_MONTHLY' | 'QRMP' | 'COMPOSITION' | 'ISD';
@@ -152,6 +155,8 @@ export interface WorkspaceSnapshot {
   velocity: number[];
   /** Firm-wide tax composition for the active period (Rs). */
   composition: Array<{ key: string; value: number }>;
+  /** Work one product has handed to another (GST to TDS, TDS to income tax, ...). */
+  handoffs: WorkspaceHandoff[];
 }
 
 export type DataSource = 'sample' | 'api';

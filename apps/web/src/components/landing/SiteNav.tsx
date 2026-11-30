@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { ChevronDown, Menu, X, ReceiptText, Percent, KeyRound, Building2, Sparkles } from 'lucide-react';
+import { ChevronDown, Menu, X, ReceiptText, Percent, KeyRound, Building2, Calculator, Sparkles } from 'lucide-react';
 import { PillButton, Wordmark } from './primitives';
 
 interface ProductItem {
@@ -18,31 +18,36 @@ const PRODUCTS: ProductItem[] = [
   {
     name: 'SynTax GST',
     href: '/products/gst',
-    tagline: 'Dirty Excel cleaner, 4-pass 2B recon, IMS console & hard-locked 3B set-off',
+    tagline: 'GSTR-1 and 3B, IMS before the 14th, and 2B matched against the purchase register',
     icon: ReceiptText,
   },
   {
     name: 'SynTax TDS',
     href: '/products/tds',
-    tagline: 'Dual-Act cutover router, ITNS 281N 20-section challans & isolated FVU farm',
+    tagline: '1961 and 2025 Act statements by date, 281N challans, FVU checks and TRACES files',
     icon: Percent,
   },
   {
     name: 'SynTax Sign',
     href: '/products/sign',
-    tagline: 'Zero-Java Go 1.27 USB DSC agent, FIPS 140-3 detection & batch PAdES signing',
+    tagline: 'Sign returns with the office USB DSC, no Java, and see when each token expires',
     icon: KeyRound,
   },
   {
     name: 'SynTax Desk',
     href: '/products/desk',
-    tagline: 'Unified 4-tier Client Master, 10-min migration wizard, MCA Rule 3(6) & DPDP consent',
+    tagline: 'One client list for every product, staff roles, client documents and the audit trail',
     icon: Building2,
+  },
+  {
+    name: 'SynTax Income tax',
+    href: '/products/income-tax',
+    tagline: 'ITR-1 to ITR-6 with both regimes, Form 16, 26AS and AIS, and schema-checked JSON',
+    icon: Calculator,
   },
 ];
 
 const ROADMAP_PREVIEWS = [
-  { name: 'SynTax Direct', desc: 'ITR-1 to 6, AIS/TIS & Capital Gains' },
   { name: 'SynTax Litigate', desc: 'ASMT-10/DRC-01 & AI Reply Drafter' },
 ];
 

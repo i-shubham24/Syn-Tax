@@ -58,7 +58,7 @@ export function fitSerpTitle(rawTitle: string): string {
 
 const DEFAULT_PADDING_SLOTS = [
   'Built for Indian CA firms',
-  'Hosted in AWS Mumbai',
+  'GST, TDS and income tax in one place',
   '14-day free trial',
 ];
 
@@ -196,6 +196,12 @@ export const SEO_PAGES = {
     description:
       'Sign approved GST and TDS returns directly with your Class 3 USB DSC token without Java. Check signed Form 130 and 131 PDFs and back up Tally data locally.',
   },
+  incomeTax: {
+    path: '/products/income-tax',
+    title: 'SynTax Income Tax | ITR-1 to ITR-6 for CA Firms',
+    description:
+      'Compute both tax regimes, read Form 16, 26AS, AIS and broker reports, carry TDS credit and GST turnover from your own records, and export schema-checked ITR JSON.',
+  },
   desk: {
     path: '/products/desk',
     title: 'SynTax Desk | CA Client Master & Audit Trail',
@@ -206,11 +212,11 @@ export const SEO_PAGES = {
     path: '/pricing',
     title: 'Pricing | SynTax CA Plans From ₹4,999 India',
     description:
-      'One annual firm price with zero per-PC fees. All four suites start at ₹8,999 a year, GST + Sign at ₹5,999 and TDS + Sign at ₹4,999, with a 14-day trial.',
+      'One annual firm price with zero per-PC fees. Every product, income tax included, from ₹8,999 a year, GST + Sign at ₹5,999 and TDS + Sign at ₹4,999, with a 14-day trial.',
   },
   switch: {
     path: '/switch',
-    title: 'Switch to SynTax | Migrate Tally & SmartBiz',
+    title: 'Switch to SynTax | Move From Desktop Tax Software',
     description:
       'Bring your CA client master from Excel, import historical 1961 and 2025 TDS files and upload Tally or Busy purchase registers with a full audit trail.',
   },
@@ -236,7 +242,7 @@ export const SEO_PAGES = {
     path: '/privacy',
     title: 'Privacy Notice | SynTax DPDP Act Compliance',
     description:
-      'Read how Synex Labs collects, processes and protects account and client tax records in AWS Mumbai under the Digital Personal Data Protection Act, 2023.',
+      'Read how Synex Labs collects, processes and protects account and client tax records under the Digital Personal Data Protection Act, 2023.',
   },
   terms: {
     path: '/terms',

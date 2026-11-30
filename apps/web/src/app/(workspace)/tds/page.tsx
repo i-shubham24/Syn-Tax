@@ -27,6 +27,7 @@ import {
 import { useAuth } from '../../../context/AuthContext';
 import { CustomDropdown, CustomSelect } from '../../../components/ui/CustomSelect';
 import { DualActReconCockpit } from '../../../components/tds/DualActReconCockpit';
+import { TdsHome } from '../../../components/suite/SuiteHomes';
 
 
 interface SectionAllocation {
@@ -444,6 +445,8 @@ export default function TdsPage() {
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
+      <TdsHome />
+
       {/* Top Breadcrumb & Metadata Header */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-pos-line pb-4">
         <div>

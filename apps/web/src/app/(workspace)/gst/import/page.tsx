@@ -61,7 +61,7 @@ const SAMPLE_REGISTER_CSV = [
 ].join('\n');
 
 export default function GstImportSanitizerPage() {
-  const { activeEntity, activeClient, activePeriod } = useWorkspace();
+  const { activeEntity, activeClient, activePeriod, snapshot } = useWorkspace();
   const { authFetch } = useAuth();
   const [selectedFile, setSelectedFile] = useState<{ fileName: string; content: string } | null>(null);
   const [report, setReport] = useState<RegisterReport | null>(null);
@@ -72,7 +72,7 @@ export default function GstImportSanitizerPage() {
   const [twoBError, setTwoBError] = useState<string | null>(null);
   const [loadingTwoB, setLoadingTwoB] = useState(false);
 
-  const gstin = activeClient?.gstin ?? activeEntity?.gstins[0]?.gstin ?? '03AABCS1429B1Z2';
+  const gstin = activeClient?.gstin ?? activeEntity?.gstins[0]?.gstin ?? snapshot.entities.find((e) => e.gstins.length)?.gstins[0]?.gstin ?? '';
   const period = activePeriod;
 
   const submitRegisterFile = async (fileName: string, content: string, commit: boolean) => {

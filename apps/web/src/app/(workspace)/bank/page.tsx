@@ -19,6 +19,7 @@ import {
 } from '@synextax/tax-engine';
 import { ColumnMapping } from '@/components/bank/ColumnMapping';
 import { OcrNotice, RowReview } from '@/components/bank/RowReview';
+import { TaxPaymentsPanel } from '../../../components/links/TaxPaymentsPanel';
 
 const inr = (v: string | number) => `₹${Number(v).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
 const nice = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
@@ -337,6 +338,7 @@ export default function BankPage() {
               ))}</tbody>
             </table>
           </section>
+          <TaxPaymentsPanel lines={final} />
           <p className="flex items-center gap-1.5 text-[12px] text-pos-ink/55"><Landmark className="h-4 w-4" /> In Tally: Gateway, Import, Vouchers, and choose the downloaded file. Ledgers that do not exist yet in Tally must be created first, or the import lists them as errors.</p>
         </>
       )}

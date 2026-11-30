@@ -266,13 +266,13 @@ export default function SettingsPage() {
                 <div className={`p-4 rounded-xl border space-y-3 ${
                   currentPlan === 'SOLO' ? 'border-pos-accent bg-pos-muted shadow-md' : 'border-pos-line bg-pos-surface'
                 }`}>
-                  <div className="font-semibold text-sm text-pos-ink">SOLO CA</div>
+                  <div className="font-semibold text-sm text-pos-ink">Solo</div>
                   <div className="text-lg font-semibold text-pos-ink">Annual license <span className="text-xs font-normal text-pos-ink/60">+ GST</span></div>
                   <ul className="space-y-1.5 text-[12px] text-pos-ink/70 font-sans">
-                    <li>• Up to 10 Active Clients</li>
-                    <li>• Sub-second GSTR-2B Recon</li>
-                    <li>• Dual-Act TDS Form 140</li>
-                    <li>• Single Class 3 USB Bridge</li>
+                    <li>• 50 GSTINs, 25 TANs, 3 people</li>
+                    <li>• GST, TDS, income tax, signing and Desk</li>
+                    <li>• No limit on income-tax returns</li>
+                    <li>• Unlimited DSC signatures</li>
                   </ul>
                   <button
                     type="button"
@@ -288,15 +288,15 @@ export default function SettingsPage() {
                   currentPlan === 'GROWTH' ? 'border-pos-accent bg-pos-muted shadow-md' : 'border-pos-line bg-pos-surface'
                 }`}>
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-sm text-pos-ink">GROWTH PRACTICE</span>
+                    <span className="font-semibold text-sm text-pos-ink">Growth</span>
                     <span className="text-[12px] bg-pos-accent text-white font-semibold px-2 py-0.5 rounded">POPULAR</span>
                   </div>
                   <div className="text-lg font-semibold text-pos-ink">Annual license <span className="text-xs font-normal text-pos-ink/60">+ GST</span></div>
                   <ul className="space-y-1.5 text-[12px] text-pos-ink/70 font-sans">
-                    <li>• Up to 50 Active Clients</li>
-                    <li>• Statutory Maker-Checker RBAC</li>
-                    <li>• Automated IMS 48hr Deemed Scan</li>
-                    <li>• Up to 5 Concurrent Staff DSCs</li>
+                    <li>• 200 GSTINs, 100 TANs, no limit on people</li>
+                    <li>• Everything in Solo</li>
+                    <li>• Client-level access for staff</li>
+                    <li>• Support until 10 PM in filing weeks</li>
                   </ul>
                   <button
                     type="button"
@@ -311,13 +311,13 @@ export default function SettingsPage() {
                 <div className={`p-4 rounded-xl border space-y-3 ${
                   currentPlan === 'SCALE' ? 'border-pos-accent bg-pos-muted shadow-md' : 'border-pos-line bg-pos-surface'
                 }`}>
-                  <div className="font-semibold text-sm text-pos-ink">ENTERPRISE SCALE</div>
+                  <div className="font-semibold text-sm text-pos-ink">Scale</div>
                   <div className="text-lg font-semibold text-pos-ink">Annual license <span className="text-xs font-normal text-pos-ink/60">+ GST</span></div>
                   <ul className="space-y-1.5 text-[12px] text-pos-ink/70 font-sans">
-                    <li>• Unlimited Active Clients</li>
-                    <li>• Multi-branch ICAI FRN Hub</li>
-                    <li>• Dedicated Protean FVU Farm</li>
-                    <li>• Custom MCA Rule 3 Ledger Vault</li>
+                    <li>• 600 GSTINs, 300 TANs, no limit on people</li>
+                    <li>• Everything in Growth</li>
+                    <li>• A named account manager</li>
+                    <li>• We move your Tally and Busy data</li>
                   </ul>
                   <button
                     type="button"

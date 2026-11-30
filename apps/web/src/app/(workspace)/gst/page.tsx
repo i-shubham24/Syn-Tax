@@ -22,6 +22,7 @@ import {
   Building,
 } from 'lucide-react';
 import { useAuth } from '../../../context/AuthContext';
+import { GstHome } from '../../../components/suite/SuiteHomes';
 
 interface InvoiceRow {
   id: string;
@@ -118,7 +119,7 @@ const SAMPLE_INVOICES: InvoiceRow[] = [
 ];
 
 export default function MasterInvoicesPage() {
-  const { user } = useAuth();
+  const { user, authFetch } = useAuth();
   const [rows, setRows] = useState<InvoiceRow[]>(SAMPLE_INVOICES);
   const [filterStatus, setFilterStatus] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -141,7 +142,7 @@ export default function MasterInvoicesPage() {
     let cancelled = false;
     async function loadSales() {
       try {
-        const res = await fetch('/api/v1/gst/sales', { credentials: 'include' });
+        const res = await authFetch('/api/v1/gst/sales');
         if (!res.ok) return;
         const json = await res.json();
         if (!cancelled && json.data && json.data.invoices && json.data.invoices.length > 0) {
@@ -171,7 +172,7 @@ export default function MasterInvoicesPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [authFetch]);
 
   const selectedRow = rows.find((r) => r.id === selectedRowId) || rows[0];
 
@@ -194,6 +195,9 @@ export default function MasterInvoicesPage() {
 
   return (
     <div className="space-y-4 max-w-[1600px] mx-auto font-sans">
+      <GstHome />
+
+      <h2 className="pt-4 text-[15px] font-semibold text-pos-ink">Sales register</h2>
       
       {/* 1. Filter Toolbar Row */}
       <div className="flex flex-wrap items-center justify-between gap-4 bg-white dark:bg-[#17191C] p-3 sm:p-4 rounded-2xl border border-[#E5E7EB] dark:border-[#24272B] shadow-sm">
