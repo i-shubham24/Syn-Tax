@@ -62,11 +62,14 @@ export default function LoginPage() {
 
   const handleDemo = async (r: Role) => {
     setError(null);
+    setBusy(true);
     try {
       await loginDemo(r);
       router.push('/dashboard');
-    } catch {
-      router.push('/dashboard');
+    } catch (err: any) {
+      setError(err?.message || 'Demo workspace is currently unavailable. Please sign in with your firm account.');
+    } finally {
+      setBusy(false);
     }
   };
 

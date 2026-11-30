@@ -124,10 +124,11 @@ export function SiteNav() {
         aria-hidden
         className={`pointer-events-none absolute inset-x-0 top-0 -z-10 h-[108px] transition-opacity duration-300 ${blurred && !open ? 'opacity-100' : 'opacity-0'}`}
         style={{
-          backdropFilter: 'blur(10px)',
-          WebkitBackdropFilter: 'blur(10px)',
-          maskImage: 'linear-gradient(to bottom, #000 45%, transparent)',
-          WebkitMaskImage: 'linear-gradient(to bottom, #000 45%, transparent)',
+          background: dark ? 'rgba(20, 20, 22, 0.92)' : 'rgba(255, 255, 255, 0.95)',
+          backdropFilter: 'blur(12px)',
+          WebkitBackdropFilter: 'blur(12px)',
+          maskImage: 'linear-gradient(to bottom, #000 76px, transparent)',
+          WebkitMaskImage: 'linear-gradient(to bottom, #000 76px, transparent)',
         }}
       />
       <div className="mx-auto flex h-[76px] max-w-[1480px] items-center justify-between px-6 sm:px-10">

@@ -30,7 +30,40 @@ const TABS: Array<{ id: Tab; label: string; icon: React.ComponentType<{ classNam
 export default function GstReportsPage() {
   const { activeEntity, activeClient, activePeriod, snapshot } = useWorkspace();
   const { authFetch } = useAuth();
-  const gstin = activeClient?.gstin ?? activeEntity?.gstins[0]?.gstin ?? snapshot.entities.find((e) => e.gstins.length)?.gstins[0]?.gstin ?? '';
+  const workspaceGstin = activeClient?.gstin ?? activeEntity?.gstins[0]?.gstin ?? snapshot.entities.find((e) => e.gstins.length)?.gstins[0]?.gstin ?? '';
+  const [liveGstins, setLiveGstins] = useState<Array<{ gstin: string; name: string }>>([]);
+  const [selectedGstin, setSelectedGstin] = useState<string>(workspaceGstin);
+  const [regsReady, setRegsReady] = useState<boolean>(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    authFetch('/api/v1/gst/registrations')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (cancelled) return;
+        if (d?.registrations?.length) {
+          const regs = d.registrations as Array<{ gstin: string; name: string }>;
+          setLiveGstins(regs);
+          setSelectedGstin((prev) => (regs.some((x) => x.gstin === prev) ? prev : regs[0].gstin));
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setRegsReady(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [authFetch]);
+
+  useEffect(() => {
+    if (!workspaceGstin) return;
+    if (liveGstins.length === 0 || liveGstins.some((x) => x.gstin === workspaceGstin)) {
+      setSelectedGstin(workspaceGstin);
+    }
+  }, [workspaceGstin, liveGstins]);
+
+  const gstin = selectedGstin || workspaceGstin;
 
   const defaultFy = Number(activePeriod.slice(5, 7)) >= 4 ? Number(activePeriod.slice(0, 4)) : Number(activePeriod.slice(0, 4)) - 1;
   const [fy, setFy] = useState<number>(defaultFy || 2025);
@@ -50,6 +83,7 @@ export default function GstReportsPage() {
   const [loading, setLoading] = useState(false);
 
   const loadTab = useCallback(async () => {
+    if (tab !== 'filed' && (!regsReady || !gstin)) return;
     setLoading(true);
     setError(null);
     try {
@@ -89,7 +123,7 @@ export default function GstReportsPage() {
     } finally {
       setLoading(false);
     }
-  }, [authFetch, fy, gstin, rangeFrom, rangeTo, suiteFilter, tab]);
+  }, [authFetch, fy, gstin, rangeFrom, rangeTo, regsReady, suiteFilter, tab]);
 
   useEffect(() => {
     void loadTab();
@@ -119,6 +153,22 @@ export default function GstReportsPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {liveGstins.length > 0 && (
+            <label className="text-[12px] text-pos-ink/70 flex items-center gap-1.5">
+              <span>GSTIN:</span>
+              <select
+                value={gstin}
+                onChange={(e) => setSelectedGstin(e.target.value)}
+                className="rounded-xl border border-pos-line bg-pos-surface px-2.5 py-1.5 font-mono text-[12px] font-semibold text-pos-ink"
+              >
+                {liveGstins.map((g) => (
+                  <option key={g.gstin} value={g.gstin}>
+                    {g.gstin} ({g.name})
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <label className="text-[12px] text-pos-ink/70 flex items-center gap-1.5">
             <span>FY Start:</span>
             <select

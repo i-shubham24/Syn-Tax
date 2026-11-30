@@ -12,6 +12,7 @@ const DEMO = [
 
 export function AuthGate({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isLoading, loginDemo } = useAuth();
+  const [demoError, setDemoError] = React.useState<string | null>(null);
 
   if (isLoading) {
     return (
@@ -42,7 +43,10 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
               <button
                 key={d.role}
                 type="button"
-                onClick={() => loginDemo(d.role).catch((e: Error) => alert(e.message))}
+                onClick={() => {
+                  setDemoError(null);
+                  void loginDemo(d.role).catch((e: Error) => setDemoError(e.message));
+                }}
                 className="group flex w-full items-center justify-between rounded-[10px] border border-[#ececee] bg-white p-3.5 text-left transition-colors hover:border-pos-accent/50 hover:bg-pos-tint"
               >
                 <span>
@@ -56,6 +60,11 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
               </button>
             ))}
           </div>
+          {demoError && (
+            <p role="alert" className="mt-3 rounded-[10px] border border-red-200 bg-red-50 px-3 py-2 text-[12.5px] text-red-700">
+              {demoError}
+            </p>
+          )}
 
           <div className="mt-6 flex items-center justify-between border-t border-[#ececee] pt-4 text-[13px]">
             <Link href="/login" className="flex items-center gap-1.5 font-medium text-pos-accent hover:underline">

@@ -120,30 +120,30 @@ export function SupplierTdsPanel() {
         </p>
       ) : (
         <div className="mt-3 overflow-x-auto">
-          <table className="w-full min-w-[760px] text-left text-[12.5px]">
+          <table className="w-full min-w-[600px] text-left text-[12px]">
             <thead>
               <tr>
-                <th className="px-3 py-2 font-medium">Supplier</th>
-                <th className="py-2 pr-3 font-medium">Nature</th>
-                <th className="py-2 pr-3 text-right font-medium">Bills this year</th>
-                <th className="py-2 pr-3 font-medium">Section</th>
-                <th className="py-2 pr-3 text-right font-medium">TDS</th>
+                <th className="px-2 py-2 font-medium">Supplier</th>
+                <th className="py-2 pr-2 font-medium">Nature</th>
+                <th className="py-2 pr-2 text-right font-medium">Bills</th>
+                <th className="py-2 pr-2 font-medium">Section</th>
+                <th className="py-2 pr-2 text-right font-medium">TDS</th>
                 <th className="py-2 font-medium">Status</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-pos-line">
               {flags.map((f) => (
                 <tr key={`${f.vendorPan}-${f.sectionCode}`} className="align-top">
-                  <td className="py-2.5 pr-3">
+                  <td className="py-2.5 pr-2">
                     <span className="block font-medium text-pos-ink">{f.vendorName}</span>
-                    <span className="ident block font-mono text-[11.5px] text-pos-ink/50">{f.vendorGstin}</span>
+                    <span className="ident block font-mono text-[11px] text-pos-ink/50">{f.vendorGstin}</span>
                     {f.notes.map((n) => (
-                      <span key={n} className="mt-1 block max-w-xs text-[11.5px] leading-[1.45] text-pos-ink/55">
+                      <span key={n} className="mt-1 block max-w-[220px] text-[11px] leading-[1.4] text-pos-ink/55">
                         {n}
                       </span>
                     ))}
                   </td>
-                  <td className="py-2.5 pr-3">
+                  <td className="py-2.5 pr-2">
                     <label className="sr-only" htmlFor={`nature-${f.vendorPan}-${f.sectionCode}`}>
                       Nature of payment to {f.vendorName}
                     </label>
@@ -151,7 +151,7 @@ export function SupplierTdsPanel() {
                       id={`nature-${f.vendorPan}-${f.sectionCode}`}
                       value={f.markedNone ? 'NONE' : f.basis === 'CONFIRMED' ? f.nature : ''}
                       onChange={(e) => void confirm(f.vendorPan, e.target.value as PaymentNature | 'NONE')}
-                      className="h-8 max-w-[190px] rounded-full border border-pos-line bg-pos-surface px-2.5 text-[12px] text-pos-ink outline-none focus:border-sky"
+                      className="h-8 max-w-[150px] rounded-full border border-pos-line bg-pos-surface px-2 text-[11.5px] text-pos-ink outline-none focus:border-sky"
                     >
                       {f.basis !== 'CONFIRMED' && !f.markedNone && <option value="">{NATURE_LABEL[f.nature]} ({BASIS[f.basis]})</option>}
                       {(Object.keys(NATURE_LABEL) as PaymentNature[]).map((n) => (
@@ -162,24 +162,24 @@ export function SupplierTdsPanel() {
                       <option value="NONE">No TDS on this supplier</option>
                     </select>
                   </td>
-                  <td className="py-2.5 pr-3 text-right tabular-nums text-pos-ink">
+                  <td className="py-2.5 pr-2 text-right tabular-nums text-pos-ink whitespace-nowrap">
                     {inr(f.yearTotal)}
-                    <span className="block text-[11.5px] text-pos-ink/50">
+                    <span className="block text-[11px] text-pos-ink/50">
                       {f.billCount} bill{f.billCount === 1 ? '' : 's'}
                       {f.crossedOn ? `, crossed ${f.crossedOn.slice(8)}/${f.crossedOn.slice(5, 7)}` : ''}
                     </span>
                   </td>
-                  <td className="py-2.5 pr-3 text-pos-ink/70">
+                  <td className="py-2.5 pr-2 text-pos-ink/70 whitespace-nowrap">
                     {f.section}
-                    <span className="block text-[11.5px] text-pos-ink/50">
+                    <span className="block text-[11px] text-pos-ink/50">
                       code {f.sectionCode}, {f.rate}%
                     </span>
                   </td>
-                  <td className="py-2.5 pr-3 text-right font-semibold tabular-nums text-pos-ink">
+                  <td className="py-2.5 pr-2 text-right font-semibold tabular-nums text-pos-ink whitespace-nowrap">
                     {f.tdsExpected > 0 ? inr(f.tdsExpected) : '–'}
-                    {f.recordedBase > 0 && <span className="block text-[11.5px] font-normal text-pos-ink/50">{inr(f.recordedBase)} recorded</span>}
+                    {f.recordedBase > 0 && <span className="block text-[11px] font-normal text-pos-ink/50">{inr(f.recordedBase)} rec.</span>}
                   </td>
-                  <td className="py-2.5">
+                  <td className="py-2.5 whitespace-nowrap">
                     <span className={`inline-block rounded-full px-2 py-0.5 text-[11.5px] font-medium ${STATUS[f.status].chip}`}>{STATUS[f.status].word}</span>
                   </td>
                 </tr>

@@ -403,7 +403,7 @@ export async function gstReportsRoutes(fastify: FastifyInstance) {
           net_cash_paid: string;
         }>(
           `SELECT f.id, f.return_type, e.legal_name, g.gstin, f.return_period, f.filed_at, f.arn,
-                  u.full_name AS signer_name, f.workflow_status::text AS workflow_status,
+                  u.display_name AS signer_name, f.workflow_status::text AS workflow_status,
                   f.gross_tax_liability::text, f.total_itc_claimed::text, f.net_cash_paid::text
            FROM public.gst_filings f
            JOIN public.entities e ON e.id = f.entity_id
@@ -449,7 +449,7 @@ export async function gstReportsRoutes(fastify: FastifyInstance) {
         }>(
           `SELECT t.id, t.form_code, t.return_type, t.correction_no, e.legal_name, tr.tan,
                   t.tax_year, t.quarter, t.filed_at, t.latest_accepted_token_15digit AS token_no,
-                  u.full_name AS signer_name, t.workflow_status::text AS workflow_status,
+                  u.display_name AS signer_name, t.workflow_status::text AS workflow_status,
                   t.total_tax_deposited::text
            FROM public.tds_returns t
            JOIN public.entities e ON e.id = t.entity_id

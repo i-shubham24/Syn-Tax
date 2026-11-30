@@ -39,7 +39,8 @@ async function tryProxy(request: Request, endpoint: string): Promise<Response | 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 25000);
   try {
-    const targetUrl = `${rawApiUrl.replace(/\/+$/, '')}/api/${endpoint}`;
+    const search = new URL(request.url).search;
+    const targetUrl = `${rawApiUrl.replace(/\/+$/, '')}/api/${endpoint}${search}`;
     const reqHeaders = new Headers(request.headers);
     reqHeaders.delete('host');
 

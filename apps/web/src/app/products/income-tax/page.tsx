@@ -21,24 +21,24 @@ function RegimeCard() {
   ];
   return (
     <figure className="w-full max-w-[460px] rounded-[22px] bg-white p-5 shadow-[0_24px_60px_-28px_rgba(20,20,22,0.35)] ring-1 ring-hairline">
-      <figcaption className="flex items-center justify-between text-[12.5px] text-ink-soft">
+      <figcaption className="flex items-center justify-between gap-2 text-[12.5px] text-ink-soft">
         <span>Sample salaried client, AY 2026-27</span>
-        <span className="rounded-full bg-mint px-2 py-0.5 text-[11px] font-semibold text-ink">New regime lower</span>
+        <span className="shrink-0 whitespace-nowrap rounded-full bg-mint px-2.5 py-0.5 text-[11px] font-semibold text-ink">New regime lower</span>
       </figcaption>
       <table className="mt-4 w-full text-[13px]">
         <thead>
           <tr className="text-left text-ink-soft">
             <th className="pb-2 font-medium" />
-            <th className="pb-2 text-right font-medium">New</th>
-            <th className="pb-2 text-right font-medium">Old</th>
+            <th className="pb-2 pl-3 text-right font-medium">New</th>
+            <th className="pb-2 pl-3 text-right font-medium">Old</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-hairline">
           {rows.map(([k, a, b]) => (
             <tr key={k}>
-              <td className="py-2 text-ink/75">{k}</td>
-              <td className="py-2 text-right tabular-nums text-ink">₹{a}</td>
-              <td className="py-2 text-right tabular-nums text-ink/55">₹{b}</td>
+              <td className="py-2 pr-2 text-ink/75">{k}</td>
+              <td className="py-2 pl-3 text-right whitespace-nowrap tabular-nums text-ink">₹{a}</td>
+              <td className="py-2 pl-3 text-right whitespace-nowrap tabular-nums text-ink/55">₹{b}</td>
             </tr>
           ))}
         </tbody>

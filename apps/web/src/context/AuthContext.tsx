@@ -447,15 +447,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const loginDemo = useCallback(async (role: 'PARTNER' | 'STAFF' = 'PARTNER'): Promise<void> => {
     setIsLoading(true);
+    let apiUnreachable = false;
     try {
       let csrfToken = 'synextax-demo-csrf-token';
       try {
         const csrfRes = await fetch('/api/v1/auth/csrf');
-        if (csrfRes.ok) {
+        if (csrfRes.status >= 500) {
+          apiUnreachable = true;
+        } else if (csrfRes.ok) {
           const cData = await csrfRes.json().catch(() => null);
           if (cData?.csrfToken) csrfToken = cData.csrfToken;
         }
-      } catch {}
+      } catch {
+        apiUnreachable = true;
+      }
 
       const demoHeaders: Record<string, string> = {
         'Content-Type': 'application/json',
@@ -469,7 +474,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         body: JSON.stringify({ role }),
       });
 
-      if (res.ok) {
+      if (res.status >= 500) {
+        apiUnreachable = true;
+      } else if (res.ok) {
         const data = await res.json().catch(() => null);
         if (data && data.user) {
           // The workspace keeps the sample snapshot for this session (see WorkspaceContext).
@@ -499,6 +506,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
       }
     } catch {
+      apiUnreachable = true;
       /* Live demo API unreachable; check explicit dev/preview opt-in before offline fallback */
     }
 
@@ -506,7 +514,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setUser(null);
       setToken(null);
       setIsLoading(false);
-      throw new Error('Demo workspace is disabled in production. Please sign in with your firm account.');
+      throw new Error(
+        apiUnreachable
+          ? 'The SynTax server cannot be reached right now. Please try again in a moment.'
+          : 'Demo workspace is disabled in production. Please sign in with your firm account.',
+      );
     }
 
     /* Offline fallback (development / explicit NEXT_PUBLIC_ENABLE_DEMO_WORKSPACE preview only) */
