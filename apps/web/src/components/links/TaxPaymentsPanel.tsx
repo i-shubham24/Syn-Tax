@@ -27,7 +27,7 @@ export function TaxPaymentsPanel({ lines }: { lines: BankDebit[] }) {
   const clientName = snapshot.entities.find((e) => e.id === entityId)?.legalName;
   const [challans, setChallans] = useState<RecordedChallan[]>(source === 'api' ? [] : SAMPLE_CHALLANS);
   // Kinds of payment SynTax holds challans for; the rest are shown as not checked.
-  const [checked, setChecked] = useState<TaxPaymentKind[]>(source === 'api' ? ['TDS'] : ['GST', 'TDS', 'INCOME_TAX']);
+  const [checked, setChecked] = useState<TaxPaymentKind[]>(source === 'api' ? [] : ['GST', 'TDS', 'INCOME_TAX']);
   const [sent, setSent] = useState<string | null>(null);
   const dates = lines.map((l) => l.date).filter(Boolean).sort();
   const from = dates[0];
@@ -85,7 +85,7 @@ export function TaxPaymentsPanel({ lines }: { lines: BankDebit[] }) {
           </h2>
           <p className="mt-0.5 text-[12.5px] text-pos-ink/55">
             {clientName}: {matches.filter((m) => m.status === 'MATCHED').length} of {matches.filter((m) => m.status !== 'NOT_CHECKED').length} match a challan recorded in SynTax by reference, or by amount within five days.
-            {matches.some((m) => m.status === 'NOT_CHECKED') ? ' GST and income-tax payments are not checked: SynTax does not hold those challans yet.' : ''}
+            {matches.some((m) => m.status === 'NOT_CHECKED') ? ' Payments of a kind this client has nothing recorded for (no filed GSTR-3B, TDS challan or saved return) are shown as not checked.' : ''}
           </p>
         </div>
         {unmatched.length > 0 && !sent && (

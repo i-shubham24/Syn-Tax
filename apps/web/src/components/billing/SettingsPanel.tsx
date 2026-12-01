@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { btnCls, currentFy, DOC_LABEL, errorText, Field, fyLabel, inputCls, Notice, type Series, th, td } from './shared';
+import { Select } from '../ui/Select';
 
 interface SellerForm {
   address1: string;
@@ -97,14 +98,14 @@ export function SettingsPanel({ gstin, onChanged }: { gstin: string; onChanged: 
         </table>
         <form onSubmit={addSeries} className="grid gap-3 border-t border-pos-line p-4 sm:grid-cols-6">
           <Field label="Financial year">
-            <select value={ns.fy} onChange={(e) => setNs({ ...ns, fy: Number(e.target.value) })} className={inputCls}>
+            <Select value={ns.fy} onChange={(e) => setNs({ ...ns, fy: Number(e.target.value) })} className={inputCls}>
               {[currentFy() + 1, currentFy(), currentFy() - 1].map((y) => <option key={y} value={y}>{fyLabel(y)}</option>)}
-            </select>
+            </Select>
           </Field>
           <Field label="Document">
-            <select value={ns.docType} onChange={(e) => setNs({ ...ns, docType: e.target.value })} className={inputCls}>
+            <Select value={ns.docType} onChange={(e) => setNs({ ...ns, docType: e.target.value })} className={inputCls}>
               {Object.entries(DOC_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-            </select>
+            </Select>
           </Field>
           <Field label="Prefix"><input maxLength={15} value={ns.prefix} onChange={(e) => setNs({ ...ns, prefix: e.target.value.toUpperCase() })} placeholder="AT/26-27/" className={`${inputCls} font-mono`} /></Field>
           <Field label="Digits"><input type="number" min={1} max={10} value={ns.padWidth} onChange={(e) => setNs({ ...ns, padWidth: Number(e.target.value) })} className={inputCls} /></Field>

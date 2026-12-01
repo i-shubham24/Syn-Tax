@@ -17,6 +17,7 @@ import {
 import { GstCommandBar } from '../../../../components/gst/GstCommandBar';
 import { useWorkspace } from '../../../../workspace/WorkspaceContext';
 import { useAuth } from '../../../../context/AuthContext';
+import { PageHead } from '../../../../components/ui/Workspace';
 
 interface InvoiceItem {
   id: string;
@@ -125,6 +126,8 @@ export default function Gstr1Page() {
   return (
     <div className="mx-auto max-w-7xl">
       <GstCommandBar currentStep="VALIDATED" />
+      <PageHead title="GSTR-1" description="Sales for the month, checked invoice by invoice and ready as JSON for the portal." />
+
 
       {/* Screen B Layout: 72% Table + 28% Floating Inspector */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 w-full min-w-0">
@@ -136,9 +139,9 @@ export default function Gstr1Page() {
                 key={tab}
                 type="button"
                 onClick={() => setActiveTab(tab)}
-                className={`rounded-lg px-3 py-1.5 text-[12px] font-semibold whitespace-nowrap transition-colors ${
+                className={`rounded-full px-3 py-1.5 text-[12px] font-semibold whitespace-nowrap transition-colors ${
                   activeTab === tab
-                    ? 'bg-pos-accent text-white shadow-xs'
+                    ? 'bg-pos-ink text-pos-surface shadow-xs'
                     : 'text-pos-ink/70 hover:bg-pos-muted hover:text-pos-ink'
                 }`}
               >
@@ -148,9 +151,9 @@ export default function Gstr1Page() {
           </div>
 
           {/* Alert Banner for single-shot GSTR-1A */}
-          <div className="flex items-center justify-between rounded-xl border border-sky-500/30 bg-sky-500/10 p-3.5 text-[12.5px] text-pos-ink">
+          <div className="flex items-center justify-between rounded-xl border border-sky/40 bg-sky/10 p-3.5 text-[12.5px] text-pos-ink">
             <div className="flex items-center gap-2.5">
-              <ShieldCheck className="h-4 w-4 text-sky-600 shrink-0" />
+              <ShieldCheck className="h-4 w-4 text-sky-deep shrink-0" />
               <span>
                 <strong>Single-Shot GSTR-1A Active:</strong> Unlocked between GSTR-1 filing and GSTR-3B offset.
               </span>
@@ -170,17 +173,17 @@ export default function Gstr1Page() {
           </div>
 
           {amendmentSuccess && (
-            <div className="flex items-center gap-2 rounded-xl bg-emerald-500/15 p-3 text-[12.5px] text-emerald-800 dark:text-emerald-300">
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+            <div className="flex items-center gap-2 rounded-xl bg-mint/25 p-3 text-[12.5px] text-[#147a3a] dark:text-mint">
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#147a3a] dark:text-mint" />
               <span>{amendmentSuccess}</span>
             </div>
           )}
 
           {/* 72% Outward Invoices TanStack Table */}
-          <div className="overflow-hidden rounded-2xl border border-pos-line bg-pos-surface shadow-sm">
+          <div className="overflow-hidden pos-card">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-[13px]">
-                <thead className="bg-[#141619] text-white text-[11.5px] uppercase tracking-wider font-semibold">
+                <thead className="bg-pos-ink text-pos-surface text-[11.5px] font-semibold">
                   <tr>
                     <th className="px-4 py-3">Doc Ref</th>
                     <th className="px-4 py-3">Buyer &amp; GSTIN</th>
@@ -232,16 +235,16 @@ export default function Gstr1Page() {
                           <td className="px-4 py-3 text-right font-mono text-[12.5px] tabular-nums text-pos-ink">
                             &#8377;{Number(inv.taxable_value).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                           </td>
-                          <td className="px-4 py-3 text-right font-mono text-[12.5px] tabular-nums text-emerald-600 font-semibold">
+                          <td className="px-4 py-3 text-right font-mono text-[12.5px] tabular-nums text-[#147a3a] dark:text-mint font-semibold">
                             &#8377;{Number(taxTotal).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                           </td>
                           <td className="px-3 py-3 text-center">
                             {inv.is_amendment ? (
-                              <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10.5px] font-bold text-amber-700">
+                              <span className="rounded-full bg-sky/15 px-2 py-0.5 text-[10.5px] font-bold text-sky-deep dark:text-sky">
                                 R{inv.revision_no} GSTR-1A
                               </span>
                             ) : (
-                              <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10.5px] font-bold text-emerald-700">
+                              <span className="rounded-full bg-mint/25 px-2 py-0.5 text-[10.5px] font-bold text-[#147a3a] dark:text-mint">
                                 Validated
                               </span>
                             )}
@@ -258,9 +261,9 @@ export default function Gstr1Page() {
 
         {/* 28% Floating Right Inspector Card */}
         <div className="xl:col-span-4 w-full min-w-0 space-y-4">
-          <div className="rounded-2xl border border-pos-line bg-pos-surface p-5 shadow-sm space-y-4">
+          <div className="pos-card p-5 shadow-sm space-y-4">
             <div className="flex items-center justify-between border-b border-pos-line pb-3">
-              <span className="text-[12px] font-bold uppercase tracking-wider text-pos-ink/60">Selected Invoice</span>
+              <span className="text-[12px] font-bold text-pos-ink/60">Selected Invoice</span>
               <span className="font-mono text-[13px] font-bold text-pos-accent">
                 {selectedInvoice?.invoice_num ?? 'N/A'}
               </span>
@@ -312,7 +315,7 @@ export default function Gstr1Page() {
                   </div>
                   <div className="flex justify-between border-t border-pos-line pt-2 font-bold text-[13px]">
                     <span className="text-pos-ink">Total Value:</span>
-                    <span className="font-mono text-emerald-600 tabular-nums">
+                    <span className="font-mono text-[#147a3a] dark:text-mint tabular-nums">
                       &#8377;{Number(selectedInvoice.total_invoice_value).toFixed(2)}
                     </span>
                   </div>
@@ -342,7 +345,7 @@ export default function Gstr1Page() {
       {/* GSTR-1A Amendment Modal Drawer */}
       {gstr1aOpen && selectedInvoice && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl border border-pos-line bg-pos-surface p-6 shadow-xl space-y-4 text-pos-ink">
+          <div className="w-full max-w-md pos-card p-6 shadow-xl space-y-4 text-pos-ink">
             <div className="flex items-center justify-between border-b border-pos-line pb-3">
               <div>
                 <h3 className="font-display font-semibold text-[16px]">GSTR-1A Invoice Amendment</h3>
@@ -389,14 +392,14 @@ export default function Gstr1Page() {
               <button
                 type="button"
                 onClick={() => setGstr1aOpen(false)}
-                className="rounded-xl border border-pos-line px-4 py-2 text-[12.5px] font-semibold text-pos-ink hover:bg-pos-muted"
+                className="rounded-full border border-pos-line px-4 py-2 text-[12.5px] font-semibold text-pos-ink hover:bg-pos-muted"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleApplyGstr1a}
-                className="rounded-xl bg-emerald-600 px-4 py-2 text-[12.5px] font-semibold text-white hover:bg-emerald-700"
+                className="rounded-full bg-mint text-[#141416] px-4 py-2 text-[12.5px] font-semibold hover:opacity-90"
               >
                 Save GSTR-1A Amendment
               </button>

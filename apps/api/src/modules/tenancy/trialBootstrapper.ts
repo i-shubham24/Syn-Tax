@@ -171,7 +171,11 @@ export async function bootstrapTrialWorkspace(client: pg.PoolClient, { firmId, p
   // TDS quarter that contains the active GST month (Q3 = Oct to Dec).
   const taxYear = pm >= 4 ? py : py - 1;
   const quarter = (pm >= 4 && pm <= 6 ? 1 : pm >= 7 && pm <= 9 ? 2 : pm >= 10 ? 3 : 4) as 1 | 2 | 3 | 4;
-  const depositDate = pm === 12 ? `${py + 1}-01-07` : `${py}-${String(pm + 1).padStart(2, '0')}-07`;
+  // Deposited by the 7th of the next month, but never after today: from the 1st to the 6th the due
+  // date is still ahead, and a challan dated in the future cannot go into a statement.
+  const dueDate = pm === 12 ? `${py + 1}-01-07` : `${py}-${String(pm + 1).padStart(2, '0')}-07`;
+  const todayIst = new Date(now.getTime() + 330 * 60_000).toISOString().slice(0, 10);
+  const depositDate = dueDate < todayIst ? dueDate : todayIst;
 
   // Official Form 140 section codes (Protean file format 1.2, Annexure 2; see tax-engine form140Codes).
   const sections: Array<{ code: string; deductees: Array<[string, string, string, string]> }> = [

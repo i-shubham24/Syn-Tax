@@ -6,6 +6,7 @@ import { PRACTICE_SERVICES, type ClientLedger } from '@synextax/tax-engine';
 import { useAuth } from '../../../context/AuthContext';
 import { TaskBoard, type TaskStatus } from '../../../components/practice/TaskBoard';
 import { PracticeCalendar } from '../../../components/practice/PracticeCalendar';
+import { Select } from '../../../components/ui/Select';
 
 type Tab = 'tasks' | 'board' | 'calendar' | 'fees';
 interface Task { id: string; entity_id: string; client: string; kind: string; reference: string | null; title: string; period_label: string; due_date: string; status: 'OPEN' | 'IN_PROGRESS' | 'DONE' | 'NOT_APPLICABLE'; assignee: string | null; overdue: boolean; updated_at?: string }
@@ -104,10 +105,10 @@ export default function PracticePage() {
       <div className="flex flex-wrap gap-2" role="tablist">
         {([['tasks', 'Tasks and due dates', CalendarCheck], ['board', 'Task board', Columns3], ['calendar', 'Calendar', CalendarDays], ['fees', 'Fees and receipts', IndianRupee]] as const).map(([id, label, Icon]) => (
           <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => { setTab(id); setMessage(null); }}
-            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-[13.5px] ${tab === id ? 'bg-pos-accent text-white' : 'border border-pos-line text-pos-ink/70 hover:bg-pos-tint'}`}><Icon className="h-4 w-4" /> {label}</button>
+            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-[13.5px] ${tab === id ? 'bg-pos-ink text-pos-surface' : 'border border-pos-line text-pos-ink/70 hover:bg-pos-tint'}`}><Icon className="h-4 w-4" /> {label}</button>
         ))}
       </div>
-      {message && <p role="status" className={`rounded-[10px] px-3 py-2 text-[13px] ${message.tone === 'ok' ? 'bg-[#22a356]/10 text-[#15803d]' : 'bg-[#dc2626]/5 text-[#dc2626]'}`}>{message.text}</p>}
+      {message && <p role="status" className={`rounded-[10px] px-3 py-2 text-[13px] ${message.tone === 'ok' ? 'bg-mint text-[#141416]/10 text-[#147a3a] dark:text-mint' : 'bg-pos-red/5 text-pos-red'}`}>{message.text}</p>}
 
       {tab === 'board' && (
         <>
@@ -128,7 +129,7 @@ export default function PracticePage() {
             <label className="flex flex-col gap-1">From<input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className={input} /></label>
             <label className="flex flex-col gap-1">To<input type="date" value={to} onChange={(e) => setTo(e.target.value)} className={input} /></label>
             <label className="flex items-center gap-2 pb-2"><input type="checkbox" checked={onlyPending} onChange={(e) => setOnlyPending(e.target.checked)} /> Only open tasks</label>
-            {lead && <button type="button" onClick={generate} className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-pos-accent px-4 py-2 text-[13px] font-medium text-white"><RefreshCw className="h-4 w-4" /> Add tasks from due dates</button>}
+            {lead && <button type="button" onClick={generate} className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-pos-ink px-4 py-2 text-[13px] font-medium text-pos-surface"><RefreshCw className="h-4 w-4" /> Add tasks from due dates</button>}
           </div>
           <section className="pos-card overflow-x-auto">
             {tasks.length ? (
@@ -136,12 +137,12 @@ export default function PracticePage() {
                 <thead className="text-pos-ink/55"><tr><th className={th}>Due</th><th className={th}>Client</th><th className={th}>Task</th><th className={th}>GSTIN or TAN</th><th className={th}>Assigned</th><th className={th}>Status</th></tr></thead>
                 <tbody>{tasks.map((t) => (
                   <tr key={t.id} className="border-t border-pos-line">
-                    <td className={`${td} whitespace-nowrap ${t.overdue ? 'font-medium text-[#dc2626]' : ''}`}>{nice(t.due_date)}{t.overdue ? ' (overdue)' : ''}</td>
+                    <td className={`${td} whitespace-nowrap ${t.overdue ? 'font-medium text-pos-red' : ''}`}>{nice(t.due_date)}{t.overdue ? ' (overdue)' : ''}</td>
                     <td className={td}>{t.client}</td><td className={td}>{t.title}</td><td className={`${td} font-mono text-[12px]`}>{t.reference ?? ''}</td><td className={td}>{t.assignee ?? ''}</td>
                     <td className={td}>
-                      <select aria-label={`Status of ${t.title} for ${t.client}`} value={t.status} onChange={(e) => setStatus(t.id, e.target.value as Task['status'])} className={`${input} h-8`}>
+                      <Select aria-label={`Status of ${t.title} for ${t.client}`} value={t.status} onChange={(e) => setStatus(t.id, e.target.value as Task['status'])} className={`${input} h-8`}>
                         {(Object.keys(STATUS_LABEL) as Task['status'][]).map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
-                      </select>
+                      </Select>
                     </td>
                   </tr>
                 ))}</tbody>
@@ -159,7 +160,7 @@ export default function PracticePage() {
               <thead className="text-pos-ink/55"><tr><th className={th}>Client</th><th className={`${th} text-right`}>Outstanding</th><th className={`${th} text-right`}>Up to 30 days</th><th className={`${th} text-right`}>31 to 90</th><th className={`${th} text-right`}>Over 90</th><th className={th} /></tr></thead>
               <tbody>{clients.map((c) => (
                 <tr key={c.entityId} className={`border-t border-pos-line ${selected === c.entityId ? 'bg-pos-tint' : ''}`}>
-                  <td className={td}>{c.name}</td><td className={num}>{inr(c.outstanding)}</td><td className={num}>{inr(c.ageing.upTo30)}</td><td className={num}>{inr(c.ageing.days31to90)}</td><td className={`${num} ${Number(c.ageing.over90) > 0 ? 'text-[#dc2626]' : ''}`}>{inr(c.ageing.over90)}</td>
+                  <td className={td}>{c.name}</td><td className={num}>{inr(c.outstanding)}</td><td className={num}>{inr(c.ageing.upTo30)}</td><td className={num}>{inr(c.ageing.days31to90)}</td><td className={`${num} ${Number(c.ageing.over90) > 0 ? 'text-pos-red' : ''}`}>{inr(c.ageing.over90)}</td>
                   <td className={td}><button type="button" onClick={() => setSelected(c.entityId)} className="text-[12px] text-pos-accent">Open ledger</button></td>
                 </tr>
               ))}</tbody>
@@ -173,12 +174,12 @@ export default function PracticePage() {
                   <h3 className="text-[14px] font-semibold text-pos-ink">Issue a fee invoice</h3>
                   <div className="grid gap-2 sm:grid-cols-2">
                     <label className="text-[12px] text-pos-ink/60">Date<input type="date" required value={inv.date} onChange={(e) => setInv({ ...inv, date: e.target.value })} className={`${input} w-full`} /></label>
-                    <label className="text-[12px] text-pos-ink/60">Service (SAC)<select value={inv.sac} onChange={(e) => setInv({ ...inv, sac: e.target.value })} className={`${input} w-full`}>{PRACTICE_SERVICES.map((s) => <option key={s.sac} value={s.sac}>{s.sac} {s.label}</option>)}</select></label>
+                    <label className="text-[12px] text-pos-ink/60">Service (SAC)<Select value={inv.sac} onChange={(e) => setInv({ ...inv, sac: e.target.value })} className={`${input} w-full`}>{PRACTICE_SERVICES.map((s) => <option key={s.sac} value={s.sac}>{s.sac} {s.label}</option>)}</Select></label>
                     <label className="text-[12px] text-pos-ink/60 sm:col-span-2">Description<input required maxLength={120} placeholder="e.g. GST returns, October to December" value={inv.description} onChange={(e) => setInv({ ...inv, description: e.target.value })} className={`${input} w-full`} /></label>
                     <label className="text-[12px] text-pos-ink/60">Fee before GST (₹)<input required inputMode="decimal" value={inv.amount} onChange={(e) => setInv({ ...inv, amount: e.target.value })} className={`${input} w-full`} /></label>
                   </div>
                   <p className="text-[12px] text-pos-ink/55">GST at 18% is added when the firm has a GSTIN: CGST and SGST for a client in the same state, IGST otherwise. Numbers run in one series per financial year.</p>
-                  <button type="submit" className="inline-flex items-center gap-1.5 rounded-full bg-pos-accent px-4 py-2 text-[13px] font-medium text-white"><Plus className="h-4 w-4" /> Issue invoice</button>
+                  <button type="submit" className="inline-flex items-center gap-1.5 rounded-full bg-pos-ink px-4 py-2 text-[13px] font-medium text-pos-surface"><Plus className="h-4 w-4" /> Issue invoice</button>
                 </form>
               )}
               <form className="pos-card space-y-2 p-4" onSubmit={(e) => { e.preventDefault(); post('/api/v1/practice/fees/receipts', { entityId: selected, date: rec.date, amount: Number(rec.amount), mode: rec.mode, reference: rec.reference }, 'Receipt recorded.'); setRec({ ...rec, amount: '', reference: '' }); }}>
@@ -186,7 +187,7 @@ export default function PracticePage() {
                 <div className="grid gap-2 sm:grid-cols-2">
                   <label className="text-[12px] text-pos-ink/60">Date<input type="date" required value={rec.date} onChange={(e) => setRec({ ...rec, date: e.target.value })} className={`${input} w-full`} /></label>
                   <label className="text-[12px] text-pos-ink/60">Amount (₹)<input required inputMode="decimal" value={rec.amount} onChange={(e) => setRec({ ...rec, amount: e.target.value })} className={`${input} w-full`} /></label>
-                  <label className="text-[12px] text-pos-ink/60">Mode<select value={rec.mode} onChange={(e) => setRec({ ...rec, mode: e.target.value })} className={`${input} w-full`}>{['UPI', 'BANK', 'CHEQUE', 'CASH', 'OTHER'].map((m) => <option key={m} value={m}>{m === 'BANK' ? 'Bank transfer' : m.charAt(0) + m.slice(1).toLowerCase()}</option>)}</select></label>
+                  <label className="text-[12px] text-pos-ink/60">Mode<Select value={rec.mode} onChange={(e) => setRec({ ...rec, mode: e.target.value })} className={`${input} w-full`}>{['UPI', 'BANK', 'CHEQUE', 'CASH', 'OTHER'].map((m) => <option key={m} value={m}>{m === 'BANK' ? 'Bank transfer' : m.charAt(0) + m.slice(1).toLowerCase()}</option>)}</Select></label>
                   <label className="text-[12px] text-pos-ink/60">UTR or cheque no.<input maxLength={40} value={rec.reference} onChange={(e) => setRec({ ...rec, reference: e.target.value })} className={`${input} w-full`} /></label>
                 </div>
                 <button type="submit" className="rounded-full border border-pos-line px-4 py-2 text-[13px] text-pos-ink">Record payment</button>

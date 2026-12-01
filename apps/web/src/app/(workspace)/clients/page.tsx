@@ -25,6 +25,7 @@ import {
 import { maskPan } from '@synextax/tax-engine';
 import { useAuth } from '../../../context/AuthContext';
 import { DeskHome } from '../../../components/suite/DeskHome';
+import { Select } from '../../../components/ui/Select';
 
 interface ClientItem {
   id: string;
@@ -104,6 +105,9 @@ const CLIENTS_LIST: ClientItem[] = [
   },
 ];
 
+/** PRIVATE_LIMITED -> Private limited */
+const humanConstitution = (c: string) => (c ? c.charAt(0) + c.slice(1).toLowerCase().replace(/_/g, ' ') : '');
+
 export default function ClientsMasterPage() {
   const { user, authFetch } = useAuth();
   const [clients, setClients] = useState<ClientItem[]>(CLIENTS_LIST);
@@ -158,7 +162,7 @@ export default function ClientsMasterPage() {
                   tan: ent.tanRegistrations?.[0]?.tan ?? ent.tans?.[0]?.tan,
                   accountingSoftware: ent.accountingSoftware || 'TallyPrime TDL',
                   status: 'ACTIVE',
-                  statusLabel: primaryGst?.cancellationStatus === 'APPLIED' ? 'Cancellation 3-Day Window' : 'Active Master',
+                  statusLabel: primaryGst?.cancellationStatus === 'APPLIED' ? 'Cancellation applied' : 'Active',
                 });
               }
             }
@@ -292,8 +296,7 @@ export default function ClientsMasterPage() {
   };
 
   const filteredClients = clients.filter((cl) => {
-    if (filterGroup === 'TEXTILE' && !cl.groupName.includes('Textile')) return false;
-    if (filterGroup === 'HEALTHCARE' && !cl.groupName.includes('Healthcare')) return false;
+    if (filterGroup !== 'ALL' && cl.groupName !== filterGroup) return false;
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
       return (
@@ -316,23 +319,15 @@ export default function ClientsMasterPage() {
           <h2 className="text-[20px] font-semibold tracking-tight text-pos-ink">
             Client master
           </h2>
-          <p className="text-xs text-[#646A73] dark:text-[#9BA1AA]">
-            Unified 4-tier practice hierarchy: Client Groups, Legal Entities, GSTINs, and TANs.
+          <p className="text-xs text-pos-ink/60">
+            Every client with its PAN, GSTINs and TANs. Choose one to see and edit its registrations.
           </p>
         </div>
 
         <div className="flex items-center gap-3">
           <Link
-            href="/gst"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#2F8AE0] hover:bg-[#1F73C4] text-white font-mono text-xs font-semibold transition-colors shadow-sm"
-          >
-            <Receipt className="w-3.5 h-3.5" />
-            <span>Open Invoices Register</span>
-          </Link>
-
-          <Link
             href="/clients/import"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white font-mono text-xs font-semibold transition-colors shadow-sm"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-mint hover:opacity-90 text-[#141416] font-mono text-xs font-semibold transition-colors shadow-sm"
           >
             <Plus className="w-4 h-4" />
             <span>Add or import clients</span>
@@ -341,21 +336,20 @@ export default function ClientsMasterPage() {
       </div>
 
       {/* Filter Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 bg-white dark:bg-[#17191C] p-3 sm:p-4 rounded-2xl border border-[#E5E7EB] dark:border-[#24272B] shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-4 bg-pos-surface p-3 sm:p-4 rounded-2xl border border-pos-line shadow-sm">
         
         <div className="flex items-center gap-2 overflow-x-auto text-xs">
           {[
-            { id: 'ALL', label: 'All Groups (4)' },
-            { id: 'TEXTILE', label: 'Textiles Group' },
-            { id: 'HEALTHCARE', label: 'Healthcare Group' },
+            { id: 'ALL', label: `All groups (${clients.length})` },
+            ...[...new Set(clients.map((c) => c.groupName).filter(Boolean))].map((g) => ({ id: g, label: g })),
           ].map((tab) => (
             <button
               key={tab.id}
               onClick={() => setFilterGroup(tab.id)}
               className={`px-3 py-1.5 rounded-lg font-semibold transition-colors whitespace-nowrap ${
                 filterGroup === tab.id
-                  ? 'bg-[#2F8AE0] text-white shadow-sm'
-                  : 'text-[#646A73] dark:text-[#9BA1AA] hover:bg-[#FAFAFB] dark:hover:bg-slate-800'
+                  ? 'bg-pos-ink text-pos-surface shadow-sm'
+                  : 'text-pos-ink/60 hover:bg-pos-muted'
               }`}
             >
               {tab.label}
@@ -369,15 +363,15 @@ export default function ClientsMasterPage() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search Entity name, PAN, GSTIN, or contact..."
-              className="w-full bg-[#FAFAFB] dark:bg-[#0E0F10] border border-[#E5E7EB] dark:border-[#24272B] rounded-full pl-3.5 pr-8 py-1.5 text-xs font-sans text-[#0E0F10] dark:text-white focus:outline-none focus:border-[#2F8AE0]"
+              placeholder="Search by name, PAN, GSTIN or contact"
+              className="w-full bg-pos-muted border border-pos-line rounded-full pl-3.5 pr-8 py-1.5 text-xs font-sans text-pos-ink focus:outline-none focus:border-sky"
             />
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-3.5 h-3.5 text-pos-ink/40 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           </div>
 
           <button
             type="button"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#E5E7EB] dark:border-[#24272B] bg-white dark:bg-[#17191C] text-xs font-mono text-[#0E0F10] dark:text-white"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-pos-line bg-pos-surface text-xs font-mono text-pos-ink"
           >
             <Filter className="w-3.5 h-3.5" />
             <span>Filter</span>
@@ -387,74 +381,74 @@ export default function ClientsMasterPage() {
       </div>
 
       {/* Main 72% Table + 28% Floating Summary Split */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         
         {/* Left Client Table (8 cols) */}
-        <div className="lg:col-span-8 bg-white dark:bg-[#17191C] rounded-2xl border border-[#E5E7EB] dark:border-[#24272B] overflow-hidden shadow-sm flex flex-col">
+        <div className="xl:col-span-8 bg-pos-surface rounded-2xl border border-pos-line overflow-hidden shadow-sm flex flex-col">
           
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               
               {/* Solid Obsidian Header */}
               <thead>
-                <tr className="bg-[#141619] text-white text-[12px] tracking-wider">
-                  <th className="py-3 px-4 rounded-tl-xl">Entity Name & Group</th>
-                  <th className="py-3 px-3">PAN & Constitution</th>
-                  <th className="py-3 px-3">Primary Contact</th>
-                  <th className="py-3 px-3">Registration Codes</th>
-                  <th className="py-3 px-4 text-center rounded-tr-xl">Compliance Radar</th>
+                <tr className="bg-pos-ink text-pos-surface text-[12px]">
+                  <th className="py-3 px-4 rounded-tl-xl">Client</th>
+                  <th className="py-3 px-3">PAN</th>
+                  <th className="py-3 px-3">Contact</th>
+                  <th className="py-3 px-3">GSTIN and TAN</th>
+                  <th className="py-3 px-4 text-center rounded-tr-xl">Status</th>
                 </tr>
               </thead>
 
               {/* Table Rows */}
-              <tbody className="divide-y divide-[#E5E7EB] dark:divide-[#24272B]">
+              <tbody className="divide-y divide-pos-line">
                 {filteredClients.map((cl, idx) => {
                   const isSelected = cl.id === selectedClientId;
-                  const zebraBg = idx % 2 === 0 ? 'bg-white dark:bg-[#17191C]' : 'bg-[#F9FAFB] dark:bg-[#121417]';
-                  const rowBg = isSelected ? 'bg-[#ECF4FD] dark:bg-[#2F8AE0]/15' : zebraBg;
+                  const zebraBg = idx % 2 === 0 ? 'bg-pos-surface' : 'bg-pos-muted';
+                  const rowBg = isSelected ? 'bg-sky/10' : zebraBg;
 
-                  let statusPill = 'bg-[#DCFCE7] text-[#15803D] dark:bg-[#15803D]/20 dark:text-[#5fe88a]';
-                  if (cl.status === 'WARNING') statusPill = 'bg-[#FEF3C7] text-[#B45309] dark:bg-[#B45309]/20 dark:text-[#f2b53a]';
-                  if (cl.status === 'RECONCILED') statusPill = 'bg-[#ECF4FD] text-[#2F8AE0] dark:bg-[#2F8AE0]/20 dark:text-[#52B0F8]';
+                  let statusPill = 'bg-mint/25 text-[#147a3a] dark:text-mint';
+                  if (cl.status === 'WARNING') statusPill = 'bg-sky/15 text-sky-deep dark:text-sky';
+                  if (cl.status === 'RECONCILED') statusPill = 'bg-sky/10 text-sky-deep dark:text-sky';
 
                   return (
                     <tr
                       key={cl.id}
                       onClick={() => setSelectedClientId(cl.id)}
-                      className={`cursor-pointer transition-colors h-14 ${rowBg} hover:bg-[#ECF4FD]/70`}
+                      className={`cursor-pointer transition-colors h-14 ${rowBg} hover:bg-sky/10`}
                     >
                       <td className="py-3 px-4">
-                        <div className="font-semibold text-xs text-[#0E0F10] dark:text-white leading-tight">
+                        <div className="font-semibold text-xs text-pos-ink leading-tight">
                           {cl.entityName}
                         </div>
-                        <div className="text-[12px] text-[#646A73] dark:text-[#9BA1AA] mt-0.5">
+                        <div className="text-[12px] text-pos-ink/60 mt-0.5">
                           {cl.groupName}
                         </div>
                       </td>
 
                       <td className="py-3 px-3">
-                        <div className=" font-semibold text-[#0E0F10] dark:text-white">{maskPan(cl.pan)}</div>
-                        <div className="text-[12px] text-[#646A73] dark:text-[#9BA1AA]">{cl.constitution}</div>
+                        <div className=" font-semibold text-pos-ink">{maskPan(cl.pan)}</div>
+                        <div className="text-[12px] text-pos-ink/60">{humanConstitution(cl.constitution)}</div>
                       </td>
 
                       <td className="py-3 px-3">
-                        <div className="text-[#0E0F10] dark:text-white font-medium">{cl.primaryContact}</div>
-                        <div className="text-[12px] text-[#646A73] dark:text-[#9BA1AA]">
+                        <div className="text-pos-ink font-medium">{cl.primaryContact}</div>
+                        <div className="text-[12px] text-pos-ink/60">
                           {cl.contactMobile}
                         </div>
                       </td>
 
                       <td className="py-3 px-3 font-mono text-[12px]">
                         {cl.gstin && (
-                          <div className="text-[#2F8AE0] font-semibold">GSTIN: {cl.gstin}</div>
+                          <div className="text-sky-deep dark:text-sky font-semibold">GSTIN: {cl.gstin}</div>
                         )}
                         {cl.tan && (
-                          <div className="text-[#13A83C] font-semibold">TAN: {cl.tan}</div>
+                          <div className="text-[#147a3a] dark:text-mint font-semibold">TAN: {cl.tan}</div>
                         )}
                       </td>
 
                       <td className="py-3 px-4 text-center">
-                        <span className={`inline-block px-2.5 py-0.5 rounded-full text-[12px] font-mono font-semibold ${statusPill}`}>
+                        <span className={`inline-block px-2.5 py-0.5 rounded-full text-[12px] font-medium ${statusPill}`}>
                           {cl.statusLabel}
                         </span>
                       </td>
@@ -465,39 +459,38 @@ export default function ClientsMasterPage() {
             </table>
           </div>
 
-          <div className="p-3 bg-white dark:bg-[#17191C] border-t border-[#E5E7EB] dark:border-[#24272B] text-xs text-[#646A73] dark:text-[#9BA1AA] flex justify-between items-center">
-            <span>4 Client Entities registered under Verma & Associates CA</span>
-            <span className="text-[#16A34A] font-semibold">DPDP Consent Artifacts Verified</span>
+          <div className="p-3 bg-pos-surface border-t border-pos-line text-xs text-pos-ink/60 flex justify-between items-center">
+            <span>
+              {filteredClients.length === clients.length ? `${clients.length} clients` : `${filteredClients.length} of ${clients.length} clients`}
+            </span>
           </div>
 
         </div>
 
         {/* Right Floating Client Inspector (4 cols) */}
-        <div className="lg:col-span-4 bg-white dark:bg-[#17191C] rounded-2xl border border-[#E5E7EB] dark:border-[#24272B] shadow-sm overflow-hidden space-y-4">
+        <div className="xl:col-span-4 bg-pos-surface rounded-2xl border border-pos-line shadow-sm overflow-hidden space-y-4">
           
           {/* Header Bar */}
-          <div className="bg-[#2F8AE0] text-white p-4 flex items-center justify-between">
+          <div className="flex items-center justify-between border-b border-pos-line p-4">
             <div>
-              <span className="text-[12px] font-semibold text-white/80 block">Selected client</span>
-              <span className="text-sm font-semibold text-white">{selectedClient.entityName}</span>
+              <span className="block text-[12px] text-pos-ink/55">Selected client</span>
+              <span className="text-[15px] font-semibold text-pos-ink">{selectedClient.entityName}</span>
             </div>
-            <div className="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center text-white">
-              <Building className="w-4 h-4" />
-            </div>
+            <Building className="h-4 w-4 text-pos-ink/40" />
           </div>
 
           <div className="p-4 space-y-4">
             
             {/* Quick Details Box */}
-            <div className="p-3 rounded-xl bg-[#FAFAFB] dark:bg-[#0E0F10] border border-[#E5E7EB] dark:border-[#24272B] space-y-1.5 text-xs">
-              <div className="flex justify-between text-[#646A73] dark:text-[#9BA1AA]">
+            <div className="p-3 rounded-xl bg-pos-muted border border-pos-line space-y-1.5 text-xs">
+              <div className="flex justify-between text-pos-ink/60">
                 <span>Constitution:</span>
-                <span className="text-[#0E0F10] dark:text-white font-semibold">{selectedClient.constitution}</span>
+                <span className="text-pos-ink font-semibold">{selectedClient.constitution}</span>
               </div>
-              <div className="flex items-center justify-between text-[#646A73] dark:text-[#9BA1AA]">
+              <div className="flex items-center justify-between text-pos-ink/60">
                 <span>Permanent PAN:</span>
                 <div className="flex items-center gap-1.5">
-                  <span className="font-mono text-[#0E0F10] dark:text-white font-semibold">
+                  <span className="font-mono text-pos-ink font-semibold">
                     {revealedPan && selectedClient.id === selectedClientId ? revealedPan : maskPan(selectedClient.pan)}
                   </span>
                   <button
@@ -517,32 +510,32 @@ export default function ClientsMasterPage() {
                 </div>
               </div>
               {revealFeedback && (
-                <div className="rounded-lg bg-emerald-500/10 p-2 text-[11px] text-emerald-700 dark:text-emerald-400">
+                <div className="rounded-lg bg-mint/25 p-2 text-[11px] text-[#147a3a] dark:text-mint">
                   {revealFeedback}
                 </div>
               )}
-              <div className="flex justify-between text-[#646A73] dark:text-[#9BA1AA]">
+              <div className="flex justify-between text-pos-ink/60">
                 <span>Accounting Stack:</span>
-                <span className="text-[#2F8AE0] font-semibold">{selectedClient.accountingSoftware}</span>
+                <span className="text-sky-deep dark:text-sky font-semibold">{selectedClient.accountingSoftware}</span>
               </div>
-              <div className="flex justify-between text-[#646A73] dark:text-[#9BA1AA]">
+              <div className="flex justify-between text-pos-ink/60">
                 <span>Filing Frequency:</span>
-                <span className="text-[#16A34A] font-semibold">Monthly GSTR-1 & 3B</span>
+                <span className="text-[#147a3a] dark:text-mint font-semibold">Monthly GSTR-1 & 3B</span>
               </div>
             </div>
 
             {/* Nov 5, 2026 GSTIN Cancellation & LUT Tracker */}
             {selectedClient.gstin && (
-              <div className="p-3 rounded-xl bg-[#FAFAFB] dark:bg-[#0E0F10] border border-[#E5E7EB] dark:border-[#24272B] space-y-2.5 text-xs">
+              <div className="p-3 rounded-xl bg-pos-muted border border-pos-line space-y-2.5 text-xs">
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-[#0E0F10] dark:text-white">GSTIN Cancellation &amp; LUT Tracker</span>
+                  <span className="font-semibold text-pos-ink">GSTIN Cancellation &amp; LUT Tracker</span>
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-black/5 dark:bg-white/10">
                     {selectedClient.portalStatus ?? 'ACTIVE'}
                   </span>
                 </div>
 
                 <div className="grid grid-cols-2 gap-1.5">
-                  <select
+                  <Select
                     value={cancelStatusDraft}
                     onChange={(e) => setCancelStatusDraft(e.target.value as any)}
                     className="rounded-lg border border-pos-line bg-pos-surface px-2 py-1 text-[11px] text-pos-ink"
@@ -553,7 +546,7 @@ export default function ClientsMasterPage() {
                     <option value="AUTO_APPROVED">Auto-Approved (3 Working Days)</option>
                     <option value="APPROVED">Approved / Cancelled</option>
                     <option value="REJECTED">Rejected</option>
-                  </select>
+                  </Select>
                   <input
                     value={cancelArnDraft}
                     onChange={(e) => setCancelArnDraft(e.target.value)}
@@ -562,7 +555,7 @@ export default function ClientsMasterPage() {
                   />
                 </div>
                 {selectedClient.autoApprovalDueAt && (
-                  <p className="text-[11px] text-amber-600 font-medium">
+                  <p className="text-[11px] text-sky-deep dark:text-sky font-medium">
                     Nov 5 Rule Auto-Approval Target: {String(selectedClient.autoApprovalDueAt).slice(0, 10)}
                   </p>
                 )}
@@ -597,7 +590,7 @@ export default function ClientsMasterPage() {
                 >
                   Save LUT (Form RFD-11)
                 </button>
-                {trackerMsg && <p className="text-[11px] text-emerald-600">{trackerMsg}</p>}
+                {trackerMsg && <p className="text-[11px] text-[#147a3a] dark:text-mint">{trackerMsg}</p>}
               </div>
             )}
 
@@ -605,34 +598,34 @@ export default function ClientsMasterPage() {
             <div className="grid grid-cols-2 gap-2 text-xs">
               <Link
                 href="/gst"
-                className="p-2.5 rounded-xl bg-[#FAFAFB] dark:bg-[#0E0F10] border border-[#E5E7EB] dark:border-[#24272B] hover:border-[#2F8AE0] transition-colors flex items-center justify-between"
+                className="p-2.5 rounded-xl bg-pos-muted border border-pos-line hover:border-sky transition-colors flex items-center justify-between"
               >
                 <span>Sales Invoices</span>
-                <ChevronRight className="w-3.5 h-3.5 text-[#2F8AE0]" />
+                <ChevronRight className="w-3.5 h-3.5 text-sky-deep dark:text-sky" />
               </Link>
 
               <Link
                 href="/gst/recon-2b"
-                className="p-2.5 rounded-xl bg-[#FAFAFB] dark:bg-[#0E0F10] border border-[#E5E7EB] dark:border-[#24272B] hover:border-[#2F8AE0] transition-colors flex items-center justify-between"
+                className="p-2.5 rounded-xl bg-pos-muted border border-pos-line hover:border-sky transition-colors flex items-center justify-between"
               >
                 <span>2B Recon & IMS</span>
-                <ChevronRight className="w-3.5 h-3.5 text-[#2F8AE0]" />
+                <ChevronRight className="w-3.5 h-3.5 text-sky-deep dark:text-sky" />
               </Link>
 
               <Link
                 href="/tds"
-                className="p-2.5 rounded-xl bg-[#FAFAFB] dark:bg-[#0E0F10] border border-[#E5E7EB] dark:border-[#24272B] hover:border-[#2F8AE0] transition-colors flex items-center justify-between"
+                className="p-2.5 rounded-xl bg-pos-muted border border-pos-line hover:border-sky transition-colors flex items-center justify-between"
               >
                 <span>Dual-Act TDS</span>
-                <ChevronRight className="w-3.5 h-3.5 text-[#2F8AE0]" />
+                <ChevronRight className="w-3.5 h-3.5 text-sky-deep dark:text-sky" />
               </Link>
 
               <Link
                 href="/audit"
-                className="p-2.5 rounded-xl bg-[#FAFAFB] dark:bg-[#0E0F10] border border-[#E5E7EB] dark:border-[#24272B] hover:border-[#2F8AE0] transition-colors flex items-center justify-between"
+                className="p-2.5 rounded-xl bg-pos-muted border border-pos-line hover:border-sky transition-colors flex items-center justify-between"
               >
                 <span>MCA Rule 3 Log</span>
-                <ChevronRight className="w-3.5 h-3.5 text-[#2F8AE0]" />
+                <ChevronRight className="w-3.5 h-3.5 text-sky-deep dark:text-sky" />
               </Link>
             </div>
 
@@ -640,7 +633,7 @@ export default function ClientsMasterPage() {
             <div className="pt-2">
               <Link
                 href="/gst"
-                className="w-full py-2.5 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-mono font-semibold transition-colors shadow-md flex items-center justify-center gap-2"
+                className="w-full py-2.5 rounded-xl bg-mint hover:opacity-90 text-[#141416] text-xs font-mono font-semibold transition-colors shadow-md flex items-center justify-center gap-2"
               >
                 <span>Open Active GSTR-3B Workspace</span>
                 <ExternalLink className="w-3.5 h-3.5" />
@@ -656,10 +649,10 @@ export default function ClientsMasterPage() {
       {/* DPDP Act 2023 Statutory PII Reveal Modal */}
       {revealModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md rounded-2xl border border-pos-line bg-white dark:bg-[#17191C] p-6 shadow-2xl space-y-4 text-pos-ink animate-in fade-in-50 zoom-in-95">
+          <div className="w-full max-w-md pos-card p-6 shadow-2xl space-y-4 text-pos-ink animate-in fade-in-50 zoom-in-95">
             <div className="flex items-center justify-between border-b border-pos-line pb-3">
               <div className="flex items-center gap-2">
-                <Lock className="w-5 h-5 text-amber-500" />
+                <Lock className="w-5 h-5 text-sky-deep dark:text-sky" />
                 <h3 className="font-display text-[15px] font-semibold">
                   DPDP Act 2023 Masked PAN Reveal
                 </h3>
@@ -678,7 +671,7 @@ export default function ClientsMasterPage() {
             </p>
 
             <div className="space-y-1.5">
-              <label className="text-[11px] font-semibold text-pos-ink/60 uppercase">
+              <label className="text-[11px] font-semibold text-pos-ink/60">
                 Access Justification / Purpose
               </label>
               <textarea
@@ -694,7 +687,7 @@ export default function ClientsMasterPage() {
               <button
                 type="button"
                 onClick={() => setRevealModalOpen(false)}
-                className="rounded-xl border border-pos-line px-4 py-2 text-[12px] font-medium text-pos-ink hover:bg-pos-muted"
+                className="rounded-full border border-pos-line px-4 py-2 text-[12px] font-medium text-pos-ink hover:bg-pos-muted"
               >
                 Cancel
               </button>
@@ -702,7 +695,7 @@ export default function ClientsMasterPage() {
                 type="button"
                 onClick={handleRevealPan}
                 disabled={revealing || !accessReason.trim()}
-                className="flex items-center gap-1.5 rounded-xl bg-pos-accent px-4 py-2 text-[12px] font-semibold text-white hover:bg-pos-accent/90 disabled:opacity-50"
+                className="flex items-center gap-1.5 rounded-full bg-pos-ink px-4 py-2 text-[12px] font-semibold text-pos-surface hover:bg-pos-ink/90 disabled:opacity-50"
               >
                 <Eye className="w-3.5 h-3.5" />
                 <span>{revealing ? 'Authorizing...' : 'Log & Unmask PAN'}</span>

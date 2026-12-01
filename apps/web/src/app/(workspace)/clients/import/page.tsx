@@ -18,6 +18,7 @@ import {
   type ValidatedRow,
 } from '@synextax/tax-engine';
 import { useAuth } from '../../../../context/AuthContext';
+import { Select } from '../../../../components/ui/Select';
 
 type Source = 'paste' | 'file' | 'gstins' | 'smartbiz';
 type Row = { raw: RawRow; sourceLine: number };
@@ -35,9 +36,9 @@ const EDITABLE: ImportField[] = ['legalName', 'pan', 'gstins', 'constitution', '
 const FIELD_OPTIONS = Object.entries(IMPORT_FIELD_LABELS) as Array<[ImportField, string]>;
 
 const chip: Record<ValidatedRow['status'], string> = {
-  GREEN: 'bg-[#5fe88a]/20 text-[#147a3a]',
-  AMBER: 'bg-[#f2b53a]/20 text-[#8a5a00]',
-  RED: 'bg-[#dc2626]/15 text-[#b91c1c]',
+  GREEN: 'bg-mint/25 text-[#147a3a]',
+  AMBER: 'bg-sky/15 text-sky-deep dark:text-sky',
+  RED: 'bg-[#dc2626]/15 text-pos-red',
 };
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const chipLabel: Record<ValidatedRow['status'], string> = { GREEN: 'Ready', AMBER: 'Cleaned', RED: 'Fix' };
@@ -214,7 +215,7 @@ export default function ClientImportPage() {
     return (
       <div className="pos-card mx-auto max-w-2xl p-8">
         <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#22a356]/15 text-[#22a356]">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-mint text-[#141416]/15 text-[#147a3a] dark:text-mint">
             <CheckCircle2 className="h-6 w-6" />
           </div>
           <div>
@@ -226,25 +227,25 @@ export default function ClientImportPage() {
         </div>
 
         <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="rounded-2xl border border-pos-line bg-pos-surface/60 p-4">
+          <div className="pos-card/60 p-4">
             <span className="text-[12px] font-medium text-pos-ink/60">Clients Provisioned</span>
             <div className="mt-1 font-mono text-[22px] font-semibold tabular-nums text-pos-ink">
               {smartBizResult.entitiesCreated}
             </div>
           </div>
-          <div className="rounded-2xl border border-pos-line bg-pos-surface/60 p-4">
+          <div className="pos-card/60 p-4">
             <span className="text-[12px] font-medium text-pos-ink/60">Returns Logged</span>
             <div className="mt-1 font-mono text-[22px] font-semibold tabular-nums text-pos-ink">
               {smartBizResult.returnsImported}
             </div>
           </div>
-          <div className="rounded-2xl border border-pos-line bg-pos-surface/60 p-4">
+          <div className="pos-card/60 p-4">
             <span className="text-[12px] font-medium text-pos-ink/60">Challans Verified</span>
             <div className="mt-1 font-mono text-[22px] font-semibold tabular-nums text-pos-ink">
               {smartBizResult.challansRecorded}
             </div>
           </div>
-          <div className="rounded-2xl border border-pos-line bg-pos-surface/60 p-4">
+          <div className="pos-card/60 p-4">
             <span className="text-[12px] font-medium text-pos-ink/60">Payees Mastered</span>
             <div className="mt-1 font-mono text-[22px] font-semibold tabular-nums text-pos-ink">
               {smartBizResult.deducteesLoaded}
@@ -253,8 +254,8 @@ export default function ClientImportPage() {
         </div>
 
         {smartBizResult.errors.length > 0 && (
-          <div className="mt-6 rounded-2xl border border-[#dc2626]/20 bg-[#dc2626]/5 p-4">
-            <div className="flex items-center gap-2 text-[13px] font-medium text-[#b91c1c]">
+          <div className="mt-6 rounded-2xl border border-[#dc2626]/20 bg-pos-red/5 p-4">
+            <div className="flex items-center gap-2 text-[13px] font-medium text-pos-red">
               <AlertCircle className="h-4 w-4" />
               <span>{smartBizResult.errors.length} files skipped or require attention</span>
             </div>
@@ -262,7 +263,7 @@ export default function ClientImportPage() {
               {smartBizResult.errors.map((e, idx) => (
                 <li key={idx} className="flex justify-between gap-4 font-mono">
                   <span className="truncate">{e.filename}</span>
-                  <span className="text-[#b91c1c]">{e.reason}</span>
+                  <span className="text-pos-red">{e.reason}</span>
                 </li>
               ))}
             </ul>
@@ -270,7 +271,7 @@ export default function ClientImportPage() {
         )}
 
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link href="/clients" className="rounded-full bg-pos-accent px-5 py-2.5 text-[14px] font-medium text-white">
+          <Link href="/clients" className="rounded-full bg-pos-ink px-5 py-2.5 text-[14px] font-medium text-pos-surface">
             Open Client Master
           </Link>
           <Link href="/tds" className="rounded-full border border-pos-line px-5 py-2.5 text-[14px] text-pos-ink hover:bg-pos-tint">
@@ -291,7 +292,7 @@ export default function ClientImportPage() {
   if (result) {
     return (
       <div className="pos-card mx-auto max-w-xl p-8">
-        <CheckCircle2 className="h-8 w-8 text-[#22a356]" />
+        <CheckCircle2 className="h-8 w-8 text-[#147a3a] dark:text-mint" />
         <h1 className="mt-4 text-[22px] font-semibold text-pos-ink">Clients imported</h1>
         <ul className="mt-4 space-y-1.5 text-[14px] text-pos-ink/75">
           <li>{plural(result.entitiesCreated, 'new client')}{result.entitiesUpdated ? `, ${plural(result.entitiesUpdated, 'existing client')} updated` : ''}</li>
@@ -300,7 +301,7 @@ export default function ClientImportPage() {
         </ul>
         <p className="mt-4 text-[13px] text-pos-ink/55">Each change is in the audit trail. Assign staff to the new clients from Client Master.</p>
         <div className="mt-6 flex gap-3">
-          <Link href="/clients" className="rounded-full bg-pos-accent px-5 py-2.5 text-[14px] font-medium text-white">Open Client Master</Link>
+          <Link href="/clients" className="rounded-full bg-pos-ink px-5 py-2.5 text-[14px] font-medium text-pos-surface">Open Client Master</Link>
           <button type="button" onClick={() => { setResult(null); setRows([]); setText(''); }} className="rounded-full border border-pos-line px-5 py-2.5 text-[14px] text-pos-ink">
             Import more
           </button>
@@ -338,7 +339,7 @@ export default function ClientImportPage() {
               aria-selected={source === id}
               onClick={() => setSource(id)}
               className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-[13.5px] transition-colors ${
-                source === id ? 'bg-pos-accent text-white' : 'border border-pos-line text-pos-ink/70 hover:bg-pos-tint'
+                source === id ? 'bg-pos-ink text-pos-surface' : 'border border-pos-line text-pos-ink/70 hover:bg-pos-tint'
               }`}
             >
               <Icon className="h-4 w-4" /> {label}
@@ -406,13 +407,13 @@ export default function ClientImportPage() {
               type="button"
               disabled={!text.trim()}
               onClick={() => load(text, source)}
-              className="mt-3 rounded-full bg-pos-accent px-5 py-2.5 text-[14px] font-medium text-white disabled:opacity-40"
+              className="mt-3 rounded-full bg-pos-ink px-5 py-2.5 text-[14px] font-medium text-pos-surface disabled:opacity-40"
             >
               Check rows
             </button>
           </div>
         )}
-        {message && <p role="status" className="mt-3 text-[13.5px] text-[#b45309]">{message}</p>}
+        {message && <p role="status" className="mt-3 text-[13.5px] text-sky-deep dark:text-sky">{message}</p>}
       </div>
 
       {table && columns.length > 0 && (
@@ -423,7 +424,7 @@ export default function ClientImportPage() {
             {table[headerIndex].map((h, i) => (
               <label key={i} className="flex items-center gap-2 rounded-full border border-pos-line px-3 py-1.5 text-[12.5px]">
                 <span className="max-w-[10rem] truncate text-pos-ink/70">{h || `Column ${i + 1}`}</span>
-                <select
+                <Select
                   value={columns[i] ?? ''}
                   onChange={(e) => remap(i, (e.target.value || null) as ImportField | null)}
                   className="bg-transparent text-pos-accent outline-none"
@@ -431,7 +432,7 @@ export default function ClientImportPage() {
                 >
                   <option value="">Ignore</option>
                   {FIELD_OPTIONS.map(([f, label]) => <option key={f} value={f}>{label}</option>)}
-                </select>
+                </Select>
               </label>
             ))}
           </div>
@@ -463,7 +464,7 @@ export default function ClientImportPage() {
                 type="button"
                 disabled={busy || counts.GREEN + counts.AMBER === 0}
                 onClick={commit}
-                className="rounded-full bg-[#22a356] px-5 py-2 text-[13.5px] font-medium text-white disabled:opacity-40"
+                className="rounded-full bg-mint text-[#141416] px-5 py-2 text-[13.5px] font-medium text-white disabled:opacity-40"
               >
                 {busy ? 'Saving' : `Save ${counts.GREEN + counts.AMBER} clients${counts.RED ? `, skip ${counts.RED} to fix` : ''}`}
               </button>
@@ -494,19 +495,19 @@ export default function ClientImportPage() {
                             value={rows[r.index].raw[f] ?? (f === 'pan' ? r.record.pan : '')}
                             onChange={(e) => edit(r.index, f, e.target.value)}
                             className={`w-full min-w-[7rem] rounded-md border bg-transparent px-2 py-1 outline-none focus:border-pos-accent ${
-                              errFields.has(f) ? 'border-[#dc2626]/60 bg-[#dc2626]/5' : 'border-transparent hover:border-pos-line'
+                              errFields.has(f) ? 'border-[#dc2626]/60 bg-pos-red/5' : 'border-transparent hover:border-pos-line'
                             } ${['pan', 'gstins', 'tan'].includes(f) ? 'ident font-mono' : ''}`}
                           />
                         </td>
                       ))}
                       <td className="max-w-[22rem] px-3 py-2 text-pos-ink/65">
                         {r.issues.map((i, k) => (
-                          <div key={k} className={i.level === 'error' ? 'text-[#b91c1c]' : ''}>{i.message}</div>
+                          <div key={k} className={i.level === 'error' ? 'text-pos-red' : ''}>{i.message}</div>
                         ))}
                         {r.record.pan && !r.issues.length && <span className="text-pos-ink/60">PAN {maskPan(r.record.pan)}</span>}
                       </td>
                       <td className="px-2 py-2">
-                        <button type="button" aria-label={`Remove line ${r.sourceLine}`} onClick={() => setRows((p) => p.filter((_, i) => i !== r.index))} className="rounded p-1 text-pos-ink/60 hover:text-[#dc2626]">
+                        <button type="button" aria-label={`Remove line ${r.sourceLine}`} onClick={() => setRows((p) => p.filter((_, i) => i !== r.index))} className="rounded p-1 text-pos-ink/60 hover:text-pos-red">
                           <Trash2 className="h-4 w-4" />
                         </button>
                       </td>

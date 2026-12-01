@@ -3,6 +3,7 @@
 import React from 'react';
 import { Columns3 } from 'lucide-react';
 import { CG_ROLES, CG_SOURCE_NAMES, type CgRole, type CgSource } from '@synextax/tax-engine';
+import { Select } from '../ui/Select';
 
 const select = 'h-8 rounded-[8px] border border-pos-line bg-pos-surface px-2 text-[12px] text-pos-ink outline-none focus:border-pos-accent';
 
@@ -44,10 +45,10 @@ export function CgColumnMapping(props: {
             <tr>{Array.from({ length: width }, (_, i) => (
               <th key={i} className="px-2 pb-2 text-left align-bottom font-normal">
                 <span className="mb-1 block max-w-[160px] truncate text-pos-ink/60" title={header[i] ?? ''}>{header[i] || `Column ${i + 1}`}</span>
-                <select aria-label={`Column ${i + 1} holds`} value={roles[i] ?? 'ignore'} className={select}
+                <Select aria-label={`Column ${i + 1} holds`} value={roles[i] ?? 'ignore'} className={select}
                   onChange={(e) => { const next = Array.from({ length: width }, (_, k) => roles[k] ?? 'ignore'); next[i] = e.target.value as CgRole; props.onRoles(next); }}>
                   {CG_ROLES.map((r) => <option key={r.role} value={r.role}>{r.label}</option>)}
-                </select>
+                </Select>
               </th>
             ))}</tr>
           </thead>

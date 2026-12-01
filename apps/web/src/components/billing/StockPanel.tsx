@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { btnCls, dmy, errorText, Field, inputCls, inr, type Item, Notice, th, thr, td, tdr, today } from './shared';
+import { Select } from '../ui/Select';
 
 interface StockRow {
   itemId: string;
@@ -100,7 +101,7 @@ export function StockPanel({ gstin, items }: { gstin: string; items: Item[] }) {
       <form onSubmit={add} className="pos-card space-y-3 p-4">
         <h3 className="text-[14px] font-semibold text-pos-ink">Enter a purchase</h3>
         <div className="grid gap-3 sm:grid-cols-4">
-          <Field label="Item"><select required value={form.itemId || goods[0]?.id || ''} onChange={(e) => setForm({ ...form, itemId: e.target.value })} className={inputCls}>{goods.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</select></Field>
+          <Field label="Item"><Select required value={form.itemId || goods[0]?.id || ''} onChange={(e) => setForm({ ...form, itemId: e.target.value })} className={inputCls}>{goods.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</Select></Field>
           <Field label="Supplier"><input required minLength={2} maxLength={100} value={form.supplierName} onChange={(e) => setForm({ ...form, supplierName: e.target.value })} className={inputCls} /></Field>
           <Field label="Supplier GSTIN"><input maxLength={15} value={form.supplierGstin} onChange={(e) => setForm({ ...form, supplierGstin: e.target.value.toUpperCase() })} className={`${inputCls} font-mono`} /></Field>
           <Field label="Bill number"><input required maxLength={32} value={form.billNo} onChange={(e) => setForm({ ...form, billNo: e.target.value })} className={inputCls} /></Field>

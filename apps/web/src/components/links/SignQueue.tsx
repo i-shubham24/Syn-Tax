@@ -28,12 +28,13 @@ export function SignQueue() {
     () =>
       snapshot.filings
         .filter((c) => c.state === 'CLIENT_APPROVED' && LABEL[c.obligation])
-        .map((c) => {
-          const e = snapshot.entities.find((x) => x.id === c.entityId)!;
-          const dsc = [...e.dscs].sort((a, b) => b.validTo.localeCompare(a.validTo))[0];
-          return { c, e, dsc, left: dsc ? daysUntil(today, dsc.validTo) : null };
-        })
-        .filter((r) => r.e),
+        .flatMap((c) => {
+          // A filing whose client is not in the snapshot (a stale or partial load) is skipped, not fatal.
+          const e = snapshot.entities.find((x) => x.id === c.entityId);
+          if (!e) return [];
+          const dsc = [...(e.dscs ?? [])].sort((a, b) => b.validTo.localeCompare(a.validTo))[0];
+          return [{ c, e, dsc, left: dsc ? daysUntil(today, dsc.validTo) : null }];
+        }),
     [snapshot, today],
   );
 

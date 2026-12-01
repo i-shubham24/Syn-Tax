@@ -5,6 +5,7 @@ import { FileJson, Plus, Trash2 } from 'lucide-react';
 import type { CgSale } from '@synextax/tax-engine';
 import { ExportResult, Fields, PERSON_FIELDS, RegimeAndSection, inputCls, num, personBody, selectCls, useItrExport, useSoftwareId, type Details } from './itrShared';
 import { FilledFrom, fillsOf, useDraftDetails, useDraftRegime, useDraftSales } from './itrDraftStore';
+import { Select } from '../ui/Select';
 
 type Sale = { kind: '111A' | '112A' | 'STCG' | 'LTCG'; date: string; saleValue: string; cost: string; expenses: string; isin: string; name: string; before2018: boolean; fmv: string };
 const blank = (): Sale => ({ kind: '112A', date: '', saleValue: '', cost: '', expenses: '', isin: '', name: '', before2018: false, fmv: '' });
@@ -106,7 +107,7 @@ export function Itr2Export({ values }: { values: Record<string, string> }) {
         {sales.map((s, k) => (
           <div key={k} className="grid items-end gap-2 sm:grid-cols-4 xl:grid-cols-8">
             <label className="text-[12px] text-pos-ink/60 xl:col-span-2">Kind
-              <select value={s.kind} onChange={(e) => setSale(k, { kind: e.target.value as Sale['kind'] })} className={`${selectCls} w-full`}>{KINDS.map(([key, l]) => <option key={key} value={key}>{l}</option>)}</select>
+              <Select value={s.kind} onChange={(e) => setSale(k, { kind: e.target.value as Sale['kind'] })} className={`${selectCls} w-full`}>{KINDS.map(([key, l]) => <option key={key} value={key}>{l}</option>)}</Select>
             </label>
             <label className="text-[12px] text-pos-ink/60">Date of sale<input type="date" value={s.date} onChange={(e) => setSale(k, { date: e.target.value })} className={inputCls} /></label>
             <label className="text-[12px] text-pos-ink/60">Sale value<input inputMode="decimal" value={s.saleValue} onChange={(e) => setSale(k, { saleValue: e.target.value.replace(/[^0-9]/g, '') })} className={`${inputCls} font-mono`} /></label>

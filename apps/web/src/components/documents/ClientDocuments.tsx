@@ -5,6 +5,7 @@ import { ChevronRight, Download, Eye, Folder, FolderPlus, History, Lock, Share2,
 import { useAuth } from '../../context/AuthContext';
 import { DocumentPanel } from './DocumentPanel';
 import { fileSize, openFile, when } from './docFiles';
+import { Select } from '../ui/Select';
 
 export interface DocFolder { id: string; parentId: string | null; name: string; version: string }
 export interface DocRow {
@@ -101,10 +102,10 @@ export function ClientDocuments({ clients }: { clients: Array<{ id: string; name
           <p className="text-[12.5px] text-pos-ink/55">Returns, computations and notices kept per client. Every upload is a new version; nothing is overwritten.</p>
         </div>
         <label className="flex flex-col gap-1 text-[12px] text-pos-ink/55">Client
-          <select value={entityId} onChange={(e) => setEntityId(e.target.value)} className="h-10 min-w-[14rem] rounded-full border border-pos-line bg-pos-surface px-3 text-[13px] text-pos-ink">
+          <Select value={entityId} onChange={(e) => setEntityId(e.target.value)} className="h-10 min-w-[14rem] rounded-full border border-pos-line bg-pos-surface px-3 text-[13px] text-pos-ink">
             <option value="">Choose a client</option>
             {clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
+          </Select>
         </label>
       </div>
 

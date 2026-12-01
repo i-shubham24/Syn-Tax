@@ -7,6 +7,7 @@ import { NATURE_LABEL, purchaseTdsHandoffs, tdsOnPurchases, type PaymentNature, 
 import { useAuth } from '../../context/AuthContext';
 import { useWorkspace } from '../../workspace/WorkspaceContext';
 import { SAMPLE_PURCHASE_CHECK } from '../../workspace/sample-links';
+import { Select } from '../ui/Select';
 
 const inr = (v: number) => `₹${Math.round(v).toLocaleString('en-IN')}`;
 const TAX_YEAR = '2026-27';
@@ -147,7 +148,7 @@ export function SupplierTdsPanel() {
                     <label className="sr-only" htmlFor={`nature-${f.vendorPan}-${f.sectionCode}`}>
                       Nature of payment to {f.vendorName}
                     </label>
-                    <select
+                    <Select
                       id={`nature-${f.vendorPan}-${f.sectionCode}`}
                       value={f.markedNone ? 'NONE' : f.basis === 'CONFIRMED' ? f.nature : ''}
                       onChange={(e) => void confirm(f.vendorPan, e.target.value as PaymentNature | 'NONE')}
@@ -160,7 +161,7 @@ export function SupplierTdsPanel() {
                         </option>
                       ))}
                       <option value="NONE">No TDS on this supplier</option>
-                    </select>
+                    </Select>
                   </td>
                   <td className="py-2.5 pr-2 text-right tabular-nums text-pos-ink whitespace-nowrap">
                     {inr(f.yearTotal)}

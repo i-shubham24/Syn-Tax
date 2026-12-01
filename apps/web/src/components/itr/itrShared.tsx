@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
+import { Select } from '../ui/Select';
 
 export const inputCls = 'h-9 w-full rounded-[10px] border border-pos-line bg-pos-surface px-3 text-[13px] text-pos-ink outline-none focus:border-pos-accent';
 export const selectCls = 'h-9 rounded-[10px] border border-pos-line bg-pos-surface px-2 text-[13px] text-pos-ink';
@@ -96,10 +97,10 @@ export function RegimeAndSection({ regime, setRegime, section, setSection }: { r
   return (
     <>
       <label className="flex items-center gap-2">Regime
-        <select value={regime} onChange={(e) => setRegime(e.target.value as 'NEW' | 'OLD')} className={selectCls}><option value="NEW">New</option><option value="OLD">Old (opting out)</option></select>
+        <Select value={regime} onChange={(e) => setRegime(e.target.value as 'NEW' | 'OLD')} className={selectCls}><option value="NEW">New</option><option value="OLD">Old (opting out)</option></Select>
       </label>
       <label className="flex items-center gap-2">Return
-        <select value={section} onChange={(e) => setSection(Number(e.target.value) as 11 | 12 | 17)} className={selectCls}><option value={11}>On time, 139(1)</option><option value={12}>Belated, 139(4)</option><option value={17}>Revised, 139(5)</option></select>
+        <Select value={section} onChange={(e) => setSection(Number(e.target.value) as 11 | 12 | 17)} className={selectCls}><option value={11}>On time, 139(1)</option><option value={12}>Belated, 139(4)</option><option value={17}>Revised, 139(5)</option></Select>
       </label>
     </>
   );

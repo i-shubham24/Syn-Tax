@@ -5,6 +5,7 @@ import { CheckCircle2, Plus } from 'lucide-react';
 import type { CertificateFinding, DefaultAnalysis, DepositMonth, RateFinding, SectionLine } from '@synextax/tax-engine';
 import { CertificatesView, type CertificateRow } from './CertificatesView';
 import { useAuth } from '../../context/AuthContext';
+import { Select } from '../ui/Select';
 
 interface StatementLine { id: string; form: string; quarter: string; dueDate: string; filedOn: string | null; state: 'ON_TIME' | 'LATE' | 'OVERDUE' | 'NOT_DUE' | 'FILED_DATE_UNKNOWN'; daysLate: number }
 interface Declaration { id: string; pan: string; name: string; identificationNo: string | null; receivedOn: string; seniorCitizen: boolean; incomeNature: string | null; estimatedIncome: string; estimatedTotalIncome: string; status: 'ACTIVE' | 'WITHDRAWN' }
@@ -99,9 +100,9 @@ export function RegistersPanel({ tan }: { tan: string }) {
         </div>
         <label className="flex items-center gap-2 text-[13px] text-pos-ink/60">
           Year
-          <select value={year} onChange={(e) => setYear(Number(e.target.value))} className="rounded-full border border-pos-line bg-pos-surface px-3 py-1.5 text-pos-ink">
+          <Select value={year} onChange={(e) => setYear(Number(e.target.value))} className="rounded-full border border-pos-line bg-pos-surface px-3 py-1.5 text-pos-ink">
             {Array.from({ length: 6 }, (_, i) => thisYear - i).map((y) => <option key={y} value={y}>{y < 2026 ? 'FY' : 'TY'} {y}-{String((y + 1) % 100).padStart(2, '0')}</option>)}
-          </select>
+          </Select>
         </label>
       </div>
 

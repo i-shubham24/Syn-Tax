@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Copy, Download, HardDrive, Plus } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { Select } from '../ui/Select';
 
 interface Device { id: string; name: string; tokenHint: string; agentVersion: string | null; lastSeenAt: string | null; revokedAt: string | null; createdAt: string }
 interface Rule {
@@ -186,12 +187,12 @@ export function BackupsPanel() {
         {active.length > 0 && (
           <form onSubmit={addRule} className="grid grid-cols-1 gap-3 rounded-lg border border-pos-line p-3 sm:grid-cols-3">
             <label className="block space-y-1"><span className="block text-xs font-semibold text-pos-ink">Computer</span>
-              <select className={input} required value={form.deviceId} onChange={(e) => setForm({ ...form, deviceId: e.target.value })}>
+              <Select className={input} required value={form.deviceId} onChange={(e) => setForm({ ...form, deviceId: e.target.value })}>
                 <option value="">Choose</option>{active.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-              </select>
+              </Select>
             </label>
             <label className="block space-y-1"><span className="block text-xs font-semibold text-pos-ink">Software</span>
-              <select className={input} value={form.product} onChange={(e) => setForm({ ...form, product: e.target.value })}>{PRODUCTS.map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+              <Select className={input} value={form.product} onChange={(e) => setForm({ ...form, product: e.target.value })}>{PRODUCTS.map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select>
             </label>
             <label className="block space-y-1"><span className="block text-xs font-semibold text-pos-ink">Name</span>
               <input className={input} required maxLength={80} value={form.label} placeholder="Sharma Traders accounts" onChange={(e) => setForm({ ...form, label: e.target.value })} />

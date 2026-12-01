@@ -6,6 +6,7 @@ import { useAuth } from '../../../context/AuthContext';
 import { ChecklistFiles } from '../../../components/documents/ChecklistFiles';
 import { ClientDocuments } from '../../../components/documents/ClientDocuments';
 import { ReminderSettings } from '../../../components/documents/ReminderSettings';
+import { Select } from '../../../components/ui/Select';
 
 type Status = 'MISSING' | 'RECEIVED' | 'ACCEPTED' | 'REJECTED' | 'NOT_NEEDED';
 interface Item { id: string; label: string; status: Status; version?: string }
@@ -15,10 +16,10 @@ type Gaps = Record<'OVERDUE' | 'THIS_WEEK' | 'LATER', GapRow[]>;
 
 const STATUS_LABEL: Record<Status, string> = { MISSING: 'Missing', RECEIVED: 'Received', ACCEPTED: 'Accepted', REJECTED: 'Sent back', NOT_NEEDED: 'Not needed' };
 const STATUS_CHIP: Record<Status, string> = {
-  MISSING: 'bg-[#dc2626]/10 text-[#b91c1c]',
+  MISSING: 'bg-[#dc2626]/10 text-pos-red',
   RECEIVED: 'bg-[#2f8ae0]/10 text-[#1f6fc4]',
-  ACCEPTED: 'bg-[#5fe88a]/20 text-[#147a3a]',
-  REJECTED: 'bg-[#f2b53a]/20 text-[#8a5a00]',
+  ACCEPTED: 'bg-mint/25 text-[#147a3a]',
+  REJECTED: 'bg-sky/15 text-sky-deep dark:text-sky',
   NOT_NEEDED: 'bg-pos-muted text-pos-ink/60',
 };
 const nice = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' });
@@ -80,8 +81,8 @@ export default function DocumentsPage() {
   }
 
   const columns: Array<[keyof Gaps, string, string]> = [
-    ['OVERDUE', 'Overdue', 'text-[#dc2626]'],
-    ['THIS_WEEK', 'Due this week', 'text-[#b45309]'],
+    ['OVERDUE', 'Overdue', 'text-pos-red'],
+    ['THIS_WEEK', 'Due this week', 'text-sky-deep dark:text-sky'],
     ['LATER', 'Later', 'text-pos-ink/60'],
   ];
 
@@ -119,7 +120,7 @@ export default function DocumentsPage() {
                   </div>
                   <ul className="mt-2 list-disc pl-4 text-[12.5px] text-pos-ink/70">{g.outstanding.map((o) => <li key={o}>{o}</li>)}</ul>
                   <div className="mt-2.5 flex gap-2">
-                    <button type="button" onClick={() => remind(g.id, 'WHATSAPP')} className="inline-flex items-center gap-1.5 rounded-full bg-[#22a356] px-3 py-1.5 text-[12px] font-medium text-white"><MessageCircle className="h-3.5 w-3.5" /> WhatsApp</button>
+                    <button type="button" onClick={() => remind(g.id, 'WHATSAPP')} className="inline-flex items-center gap-1.5 rounded-full bg-mint text-[#141416] px-3 py-1.5 text-[12px] font-medium text-white"><MessageCircle className="h-3.5 w-3.5" /> WhatsApp</button>
                     <button type="button" onClick={() => remind(g.id, 'EMAIL')} className="inline-flex items-center gap-1.5 rounded-full border border-pos-line px-3 py-1.5 text-[12px] text-pos-ink/70"><Mail className="h-3.5 w-3.5" /> Email</button>
                     {g.lastReminder && <span className="self-center text-[12.5px] text-pos-ink/60">reminded {new Date(g.lastReminder).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</span>}
                   </div>
@@ -130,7 +131,7 @@ export default function DocumentsPage() {
         ))}
       </div>
 
-      {message && <p role="status" className="text-[13.5px] text-[#b45309]">{message}</p>}
+      {message && <p role="status" className="text-[13.5px] text-sky-deep dark:text-sky">{message}</p>}
       {preview && (
         <div className="pos-card p-4">
           <p className="text-[12.5px] font-medium text-pos-ink/60">Reminder text {preview.link ? '(opened in a new tab; send it there)' : ''}</p>
@@ -141,15 +142,15 @@ export default function DocumentsPage() {
 
       <form onSubmit={create} className="pos-card flex flex-wrap items-end gap-3 p-4" aria-label="New checklist">
         <label className="flex flex-col gap-1 text-[12px] text-pos-ink/55">Client
-          <select required value={form.entityId} onChange={(e) => setForm({ ...form, entityId: e.target.value })} className="h-10 min-w-[14rem] rounded-full border border-pos-line bg-pos-surface px-3 text-[13px] text-pos-ink">
+          <Select required value={form.entityId} onChange={(e) => setForm({ ...form, entityId: e.target.value })} className="h-10 min-w-[14rem] rounded-full border border-pos-line bg-pos-surface px-3 text-[13px] text-pos-ink">
             <option value="">Choose</option>
             {clients.map((c) => <option key={c.id} value={c.id}>{c.legal_name ?? c.legalName}</option>)}
-          </select>
+          </Select>
         </label>
         <label className="flex flex-col gap-1 text-[12px] text-pos-ink/55">Service
-          <select value={form.service} onChange={(e) => setForm({ ...form, service: e.target.value })} className="h-10 rounded-full border border-pos-line bg-pos-surface px-3 text-[13px] text-pos-ink">
+          <Select value={form.service} onChange={(e) => setForm({ ...form, service: e.target.value })} className="h-10 rounded-full border border-pos-line bg-pos-surface px-3 text-[13px] text-pos-ink">
             {services.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
-          </select>
+          </Select>
         </label>
         <label className="flex flex-col gap-1 text-[12px] text-pos-ink/55">Period
           <input required placeholder="Nov 2026" value={form.periodLabel} onChange={(e) => setForm({ ...form, periodLabel: e.target.value })} className="h-10 w-32 rounded-full border border-pos-line bg-pos-surface px-3 text-[13px] text-pos-ink" />
@@ -165,7 +166,7 @@ export default function DocumentsPage() {
           <details key={k.id} className="pos-card p-4" open={k.status === 'OPEN' && lists.length <= 3}>
             <summary className="cursor-pointer text-[13.5px] text-pos-ink">
               <span className="font-medium">{k.clientName}</span>, {services.find((s) => s.id === k.service)?.label ?? k.service}, {k.periodLabel}
-              <span className={`ml-2 rounded-full px-2 py-0.5 text-[12px] ${k.status === 'COMPLETE' ? 'bg-[#5fe88a]/20 text-[#147a3a]' : 'bg-pos-muted text-pos-ink/60'}`}>{k.status === 'COMPLETE' ? 'Complete' : `Due ${nice(k.dueDate)}`}</span>
+              <span className={`ml-2 rounded-full px-2 py-0.5 text-[12px] ${k.status === 'COMPLETE' ? 'bg-mint/25 text-[#147a3a]' : 'bg-pos-muted text-pos-ink/60'}`}>{k.status === 'COMPLETE' ? 'Complete' : `Due ${nice(k.dueDate)}`}</span>
             </summary>
             <ul className="mt-3 divide-y divide-pos-line">
               {k.items.map((i) => (
@@ -173,9 +174,9 @@ export default function DocumentsPage() {
                   <span className="text-pos-ink">{i.label}</span>
                   <span className="flex items-center gap-2">
                     <span className={`rounded-full px-2 py-0.5 text-[12px] font-medium ${STATUS_CHIP[i.status]}`}>{STATUS_LABEL[i.status]}</span>
-                    <select aria-label={`Status of ${i.label}`} value={i.status} onChange={(e) => setItem(i.id, e.target.value as Status)} className="rounded-full border border-pos-line bg-pos-surface px-2 py-1 text-[12px] text-pos-ink">
+                    <Select aria-label={`Status of ${i.label}`} value={i.status} onChange={(e) => setItem(i.id, e.target.value as Status)} className="rounded-full border border-pos-line bg-pos-surface px-2 py-1 text-[12px] text-pos-ink">
                       {(Object.keys(STATUS_LABEL) as Status[]).map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
-                    </select>
+                    </Select>
                   </span>
                 </li>
               ))}

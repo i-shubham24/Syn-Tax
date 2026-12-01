@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { FileJson } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { FilledFrom, fillsOf, useDraftDetails, useDraftRegime } from './itrDraftStore';
+import { Select } from '../ui/Select';
 
 const input = 'h-9 w-full rounded-[10px] border border-pos-line bg-pos-surface px-3 text-[13px] text-pos-ink outline-none focus:border-pos-accent';
 const num = (v: string | undefined) => (v ? Number(v) : undefined);
@@ -78,15 +79,15 @@ export function Itr1Export({ values, age }: { values: Record<string, string>; ag
       {ineligible.length > 0 && <p className="text-[13px] text-[#dc2626]">ITR-1 does not cover business income, short-term gains, other long-term gains or HRA exemption entered above; use ITR-2, ITR-3 or ITR-4.</p>}
       <div className="flex flex-wrap gap-4 text-[13px] text-pos-ink/70">
         <label className="flex items-center gap-2">Regime
-          <select value={regime} onChange={(e) => setRegime(e.target.value as 'NEW' | 'OLD')} className="h-9 rounded-[10px] border border-pos-line bg-pos-surface px-2 text-pos-ink"><option value="NEW">New</option><option value="OLD">Old (opting out)</option></select>
+          <Select value={regime} onChange={(e) => setRegime(e.target.value as 'NEW' | 'OLD')} className="h-9 rounded-[10px] border border-pos-line bg-pos-surface px-2 text-pos-ink"><option value="NEW">New</option><option value="OLD">Old (opting out)</option></Select>
         </label>
         <label className="flex items-center gap-2">Return
-          <select value={section} onChange={(e) => setSection(Number(e.target.value) as 11 | 12 | 17)} className="h-9 rounded-[10px] border border-pos-line bg-pos-surface px-2 text-pos-ink"><option value={11}>On time, 139(1)</option><option value={12}>Belated, 139(4)</option><option value={17}>Revised, 139(5)</option></select>
+          <Select value={section} onChange={(e) => setSection(Number(e.target.value) as 11 | 12 | 17)} className="h-9 rounded-[10px] border border-pos-line bg-pos-surface px-2 text-pos-ink"><option value={11}>On time, 139(1)</option><option value={12}>Belated, 139(4)</option><option value={17}>Revised, 139(5)</option></Select>
         </label>
         <label className="flex items-center gap-2">Employer
-          <select value={d.employerCategory} onChange={(e) => setD({ ...d, employerCategory: e.target.value })} className="h-9 rounded-[10px] border border-pos-line bg-pos-surface px-2 text-pos-ink">
+          <Select value={d.employerCategory} onChange={(e) => setD({ ...d, employerCategory: e.target.value })} className="h-9 rounded-[10px] border border-pos-line bg-pos-surface px-2 text-pos-ink">
             {[['OTH', 'Others'], ['CGOV', 'Central Government'], ['SGOV', 'State Government'], ['PSU', 'Public sector'], ['PE', 'Pensioner, Central Govt'], ['PESG', 'Pensioner, State Govt'], ['PEPS', 'Pensioner, PSU'], ['PEO', 'Pensioner, others'], ['NA', 'Not applicable']].map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-          </select>
+          </Select>
         </label>
       </div>
       <FilledFrom fills={filled} />

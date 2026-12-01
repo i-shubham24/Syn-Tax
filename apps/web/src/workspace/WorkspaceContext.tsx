@@ -6,6 +6,7 @@ import { SAMPLE_SNAPSHOT } from './sample-data';
 import { NO_FILTERS, type Filters } from './selectors';
 import type { DataSource, Entity, WorkspaceSnapshot } from './types';
 import { sortHandoffs, type Handoff, type HandoffStatus } from '@synextax/tax-engine';
+import { setSampleIds } from '../lib/sampleIds';
 
 /**
  * Workspace state shared by every authenticated screen:
@@ -57,59 +58,55 @@ const ACTIVE_KEY = 'synextax_active_client';
 const PERIOD_KEY = 'synextax_active_period';
 const DEFAULT_PERIOD = '2026-10';
 
+/** An empty firm: what a live workspace shows while it loads or if the API cannot be read. */
+const EMPTY_SNAPSHOT: WorkspaceSnapshot = {
+  firm: { id: '', name: '', frn: '' },
+  staff: [],
+  groups: [],
+  entities: [],
+  filings: [],
+  openReturns: [],
+  filedStatements: [],
+  ims: [],
+  notifications: [],
+  activePeriod: SAMPLE_SNAPSHOT.activePeriod,
+  outflow: [],
+  velocity: [],
+  composition: [],
+  handoffs: [],
+};
+
 /**
- * Live adapter: maps /api/v1/client-master/tree onto the snapshot. Only entities, GSTINs and
- * TANs exist on the API today, so the rest of the snapshot stays sample until those endpoints land.
+ * Live workspace: whether this browser reads the firm's own data. On when the build sets
+ * NEXT_PUBLIC_DATA_SOURCE=api; a tester can also switch one browser over with
+ * localStorage.synextax_data_source = 'api' (or back with 'sample'). The sample firm keeps the
+ * sample snapshot unless a tester has asked for live data explicitly.
  */
-async function loadFromApi(token: string): Promise<WorkspaceSnapshot> {
-  const res = await fetch(`${API_BASE}/api/v1/client-master/tree`, { headers: { Authorization: `Bearer ${token}` } });
-  if (!res.ok) throw new Error(`Client master returned ${res.status}`);
-  const tree = (await res.json()) as {
-    groups: Array<{ id: string; name: string; entities: Array<{ id: string; legalName: string; pan: string; constitution: string; gstRegistrations: Array<{ gstin: string; stateCode?: string }>; tanRegistrations: Array<{ tan: string }> }> }>;
-  };
-  const entities: Entity[] = tree.groups.flatMap((g) =>
-    g.entities.map((e) => ({
-      id: e.id,
-      groupId: g.id,
-      legalName: e.legalName,
-      pan: e.pan,
-      constitution: (e.constitution as Entity['constitution']) ?? 'PRIVATE_LIMITED',
-      assignedTo: SAMPLE_SNAPSHOT.staff[2].id,
-      gstins: e.gstRegistrations.map((r) => ({
-        gstin: r.gstin,
-        stateCode: r.stateCode ?? r.gstin.slice(0, 2),
-        type: 'REGULAR' as const,
-        filingCategory: 'REGULAR_MONTHLY' as const,
-        portalStatus: 'ACTIVE' as const,
-        token: { state: 'NOT_ENABLED' as const, expiresAt: null },
-      })),
-      tans: e.tanRegistrations.map((t) => ({ tan: t.tan, branch: '', lastFiledQuarter: '', lastToken: '' })),
-      dscs: [],
-      itcReconciled: 0,
-      pendingMismatch: 0,
-    })),
-  );
-  // Handoffs between products are live data; if the inbox cannot be read, show none rather than sample items.
-  // Bring every client's handoffs up to date once per browser session, then load open and closed items.
+function wantsLiveData(): boolean {
   try {
-    if (sessionStorage.getItem('synextax_scanned') !== '1') {
-      await fetch(`${API_BASE}/api/v1/handoffs/scan-all`, { method: 'POST', headers: { Authorization: `Bearer ${token}` } });
-      sessionStorage.setItem('synextax_scanned', '1');
-    }
+    const override = localStorage.getItem('synextax_data_source');
+    if (override === 'api') return true;
+    if (override === 'sample') return false;
+    if (sessionStorage.getItem(SAMPLE_FIRM_KEY) === '1') return false;
   } catch {
-    /* a failed scan leaves the inbox as it was */
+    /* storage unavailable */
   }
-  const handoffs = await fetch(`${API_BASE}/api/v1/handoffs?status=ALL&limit=500`, { headers: { Authorization: `Bearer ${token}` } })
-    .then((r) => (r.ok ? r.json() : { handoffs: [] }))
-    .then((j: { handoffs?: WorkspaceSnapshot['handoffs'] }) => j.handoffs ?? [])
-    .catch(() => []);
-  return { ...SAMPLE_SNAPSHOT, groups: tree.groups.map((g) => ({ id: g.id, name: g.name })), entities, handoffs };
+  return WANT_API;
+}
+
+/** Reads the firm's workspace from GET /api/v1/workspace/snapshot, already in WorkspaceSnapshot shape. */
+async function loadFromApi(token: string): Promise<WorkspaceSnapshot> {
+  const res = await fetch(`${API_BASE}/api/v1/workspace/snapshot`, { headers: { Authorization: `Bearer ${token}` } });
+  if (!res.ok) throw new Error(`Workspace returned ${res.status}`);
+  return (await res.json()) as WorkspaceSnapshot;
 }
 
 export function WorkspaceProvider({ token, children }: { token: string | null; children: React.ReactNode }) {
-  const [snapshot, setSnapshot] = useState<WorkspaceSnapshot>(SAMPLE_SNAPSHOT);
-  const [source, setSource] = useState<DataSource>('sample');
-  const [sourceNote, setSourceNote] = useState<string | null>(WANT_API ? 'Connecting to the API' : null);
+  // A live firm starts empty, never on the sample clients, so a real firm never sees invented work.
+  const [live] = useState(wantsLiveData);
+  const [snapshot, setSnapshot] = useState<WorkspaceSnapshot>(live ? EMPTY_SNAPSHOT : SAMPLE_SNAPSHOT);
+  const [source, setSource] = useState<DataSource>(live ? 'api' : 'sample');
+  const [sourceNote, setSourceNote] = useState<string | null>(live ? 'Loading your workspace' : null);
   const [activeClient, setActiveClientState] = useState<ActiveClient | null>(() => {
     try {
       const raw = sessionStorage.getItem(ACTIVE_KEY);
@@ -134,17 +131,9 @@ export function WorkspaceProvider({ token, children }: { token: string | null; c
   }, []);
 
   useEffect(() => {
-    // A real session token is a JWT (three dot-separated parts); demo local sessions are not.
-    if (!token || token.split('.').length !== 3) {
+    // A real session token is a JWT (three dot-separated parts); offline demo sessions are not.
+    if (!live || !token || token.split('.').length !== 3) {
       return;
-    }
-    // The sample firm signs in with a real token, but the API only holds its client master, with
-    // none of the filings, ledgers or deadlines. Swapping in those clients would empty every screen,
-    // so the sample firm keeps the sample snapshot it was promised.
-    try {
-      if (sessionStorage.getItem(SAMPLE_FIRM_KEY) === '1') return;
-    } catch {
-      /* storage unavailable */
     }
     let cancelled = false;
     loadFromApi(token)
@@ -153,6 +142,28 @@ export function WorkspaceProvider({ token, children }: { token: string | null; c
         setSnapshot(s);
         setSource('api');
         setSourceNote(null);
+        // Bring every client's handoffs up to date once per browser session, after the workspace is
+        // on screen, then reload so new findings appear. The scan never holds up the first load.
+        let scanned = true;
+        try {
+          scanned = sessionStorage.getItem('synextax_scanned') === '1';
+        } catch {
+          /* storage unavailable: scan anyway */
+          scanned = false;
+        }
+        if (!scanned) {
+          fetch(`${API_BASE}/api/v1/handoffs/scan-all`, { method: 'POST', headers: { Authorization: `Bearer ${token}` } })
+            .then((r) => {
+              if (!r.ok) return;
+              try {
+                sessionStorage.setItem('synextax_scanned', '1');
+              } catch {
+                /* storage unavailable */
+              }
+              return loadFromApi(token).then((fresh) => !cancelled && setSnapshot(fresh));
+            })
+            .catch(() => undefined);
+        }
       })
       .catch((err: Error) => {
         if (cancelled) return;
@@ -162,7 +173,12 @@ export function WorkspaceProvider({ token, children }: { token: string | null; c
     return () => {
       cancelled = true;
     };
-  }, [token, captureError]);
+  }, [live, token, captureError]);
+
+  // While sample data is on screen, its GSTINs and TANs are answered locally by authFetch.
+  useEffect(() => {
+    setSampleIds(source === 'sample' ? snapshot.entities.flatMap((e) => [...e.gstins.map((g) => g.gstin), ...e.tans.map((t) => t.tan)]) : []);
+  }, [source, snapshot.entities]);
 
   const setActiveClient = useCallback((c: ActiveClient | null) => {
     setActiveClientState(c);

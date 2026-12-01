@@ -28,6 +28,7 @@ import { useAuth } from '../../../context/AuthContext';
 import { CustomDropdown, CustomSelect } from '../../../components/ui/CustomSelect';
 import { DualActReconCockpit } from '../../../components/tds/DualActReconCockpit';
 import { TdsHome } from '../../../components/suite/SuiteHomes';
+import { Segmented } from '../../../components/ui/Workspace';
 
 
 interface SectionAllocation {
@@ -447,82 +448,43 @@ export default function TdsPage() {
     <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
       <TdsHome />
 
-      {/* Top Breadcrumb & Metadata Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-pos-line pb-4">
+      {/* The working area below the TDS home: one challan at a time, or the 1961 and 2025 Act comparison. */}
+      <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="flex items-center gap-2 text-xs text-pos-accent">
-            <Percent className="w-4 h-4" />
-            <span>TDS and TCS under the 1961 and 2025 Acts</span>
-          </div>
-          <h1 className="text-xl sm:text-2xl font-semibold text-pos-ink tracking-tight mt-1">
-            {viewMode === 'dualActRecon' ? 'TRACES Conso Auto-Ingestion & Dual-Act Cockpit' : 'Challan Allocation & Deductee Compliance Engine'}
-          </h1>
-          <p className="text-xs text-pos-ink/70 mt-0.5">
-            Client: <span className="font-semibold text-pos-ink">{entityName}</span> | TAN: <span className="font-mono font-semibold text-pos-accent">{tan}</span> | Quarter: <span className="font-semibold">{quarter} ({taxYear})</span>
-          </p>
-          <div className="mt-2 flex items-center gap-2">
-            <Link href="/tds/health" className="inline-flex items-center gap-1.5 rounded-full border border-pos-line px-3 py-1 text-xs font-semibold text-pos-accent hover:bg-pos-tint">
+          <h2 className="text-[18px] font-semibold tracking-[-0.02em] text-pos-ink">
+            {viewMode === 'dualActRecon' ? 'Compare the 1961 and 2025 Acts' : 'Work on a challan'}
+          </h2>
+          <p className="mt-0.5 text-[13px] text-pos-ink/60">
+            {entityName}, TAN <span className="ident font-mono">{tan}</span>, {quarter} {taxYear}.{' '}
+            <Link href="/tds/health" className="text-pos-ink underline decoration-pos-ink/30 underline-offset-4 hover:decoration-pos-ink">
               TDS health and past statements
             </Link>
-          </div>
+          </p>
         </div>
-
-        {/* View Mode & Regime Switcher */}
-        <div className="flex flex-col sm:flex-row items-end sm:items-center gap-2">
-          {/* View Mode Switcher */}
-          <div className="flex items-center p-1 rounded-lg bg-pos-muted border border-pos-line text-xs font-semibold">
-            <button
-              onClick={() => setViewMode('allocator')}
-              className={`px-3 py-1.5 rounded-md transition-colors ${
-                viewMode === 'allocator'
-                  ? 'bg-pos-surface text-pos-ink border border-pos-line shadow-sm'
-                  : 'text-pos-ink/60 hover:text-pos-ink'
-              }`}
-            >
-              Challan Allocator
-            </button>
-            <button
-              onClick={() => setViewMode('dualActRecon')}
-              className={`px-3 py-1.5 rounded-md transition-colors flex items-center gap-1.5 ${
-                viewMode === 'dualActRecon'
-                  ? 'bg-pos-accent text-white shadow-sm font-semibold'
-                  : 'text-pos-ink/60 hover:text-pos-ink'
-              }`}
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Dual-Act 2025 Recon</span>
-            </button>
-          </div>
-
+        <div className="flex flex-wrap items-center gap-2">
+          <Segmented
+            label="View"
+            value={viewMode}
+            onChange={setViewMode}
+            options={[
+              ['allocator', 'Challan and deductees'],
+              ['dualActRecon', 'Compare Acts'],
+            ]}
+          />
           {viewMode === 'allocator' && (
-            <div className="flex items-center p-1 rounded-lg bg-pos-muted border border-pos-line text-xs font-semibold">
-              <button
-                onClick={() => setStatutoryRegime('IT_ACT_2025')}
-                className={`px-3 py-1.5 rounded-md transition-colors flex items-center gap-1.5 ${
-                  statutoryRegime === 'IT_ACT_2025'
-                    ? 'bg-pos-accent text-white font-semibold shadow-sm'
-                    : 'text-pos-ink/60 hover:text-pos-ink'
-                }`}
-              >
-                <ShieldCheck className="w-3.5 h-3.5" />
-                <span>IT Act 2025</span>
-              </button>
-              <button
-                onClick={() => {
-                  setStatutoryRegime('IT_ACT_1961');
-                  if (allocations.length > 1) {
-                    setAllocations([allocations[0]]);
-                  }
-                }}
-                className={`px-3 py-1.5 rounded-md transition-colors flex items-center gap-1.5 ${
-                  statutoryRegime === 'IT_ACT_1961'
-                    ? 'bg-pos-accent text-white font-semibold shadow-sm'
-                    : 'text-pos-ink/60 hover:text-pos-ink'
-                }`}
-              >
-                <span>IT Act 1961</span>
-              </button>
-            </div>
+            <Segmented
+              label="Act"
+              value={statutoryRegime}
+              onChange={(v) => {
+                setStatutoryRegime(v);
+                // The 1961 Act allows one section per challan.
+                if (v === 'IT_ACT_1961' && allocations.length > 1) setAllocations([allocations[0]]);
+              }}
+              options={[
+                ['IT_ACT_2025', '2025 Act'],
+                ['IT_ACT_1961', '1961 Act'],
+              ]}
+            />
           )}
         </div>
       </div>
@@ -539,74 +501,14 @@ export default function TdsPage() {
         <>
 
 
-      {/* Return Summary Ribbon */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-pos-surface border border-pos-line rounded-xl p-4 shadow-sm">
-          <div className="flex items-center justify-between text-xs text-pos-ink/60 font-semibold">
-            <span>Statutory Return Form</span>
-            <span className="font-mono font-semibold text-pos-accent">{statutoryRegime === 'IT_ACT_2025' ? 'Act 2025' : 'Act 1961'}</span>
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-semibold text-pos-ink">
-              {statutoryRegime === 'IT_ACT_2025' ? 'Form 140' : 'Form 26Q'}
-            </span>
-            <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
-              {returnSummary.workflowStatus}
-            </span>
-          </div>
-          <p className="text-[12px] text-pos-ink/60 mt-1">Single quarterly unified statement</p>
-        </div>
-
-        <div className="bg-pos-surface border border-pos-line rounded-xl p-4 shadow-sm">
-          <div className="flex items-center justify-between text-xs text-pos-ink/60 font-semibold">
-            <span>Validated Deductees</span>
-            <User className="w-3.5 h-3.5 text-pos-accent" />
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-semibold text-pos-ink">{deductees.length}</span>
-            <span className="text-xs text-pos-ink/60 font-medium">Assessees</span>
-          </div>
-          <p className="text-[12px] text-emerald-600 font-semibold mt-1">100% PAN & Section checked</p>
-        </div>
-
-        <div className="bg-pos-surface border border-pos-line rounded-xl p-4 shadow-sm">
-          <div className="flex items-center justify-between text-xs text-pos-ink/60 font-semibold">
-            <span>Total Challan Tax</span>
-            <FileSpreadsheet className="w-3.5 h-3.5 text-[#3A6FE8]" />
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-semibold text-pos-ink font-mono">
-              ₹{totalAllocatedTax.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-            </span>
-          </div>
-          <p className="text-[12px] text-pos-ink/60 mt-1">Allocated across {allocations.length} section lines</p>
-        </div>
-
-        <div className="bg-pos-surface border border-pos-line rounded-xl p-4 shadow-sm">
-          <div className="flex items-center justify-between text-xs text-pos-ink/60 font-semibold">
-            <span>Correction Freeze Window</span>
-            <Clock className="w-3.5 h-3.5 text-[#C2410C]" />
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-semibold text-pos-ink font-mono">
-              {returnSummary.daysToCorrectionExpiry}d
-            </span>
-            <span className="text-xs font-semibold text-pos-ink/60">remaining</span>
-          </div>
-          <p className="text-[12px] text-[#C2410C] font-medium mt-1">
-            2-Year Freeze: {returnSummary.correctionWindowExpiresAt}
-          </p>
-        </div>
-      </div>
-
       {/* CSI Match Notification Banner */}
       {csiFeedback && (
-        <div className="p-3.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between gap-3 text-xs text-emerald-800">
+        <div className="p-3.5 rounded-lg bg-mint/25 border border-mint/50 flex items-center justify-between gap-3 text-xs text-[#147a3a] dark:text-mint">
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-[#147a3a] dark:text-mint shrink-0" />
             <span className="font-mono font-semibold">{csiFeedback}</span>
           </div>
-          <span className="text-[12px] font-mono font-semibold px-2 py-0.5 rounded bg-emerald-600 text-white">
+          <span className="text-[12px] font-mono font-semibold px-2 py-0.5 rounded bg-mint text-[#141416]">
             OLTAS Verified
           </span>
         </div>
@@ -614,8 +516,8 @@ export default function TdsPage() {
 
       {/* FVU Dispatch Notification Card */}
       {fvuFeedback && (
-        <div role="status" className="p-4 rounded-xl bg-pos-surface border border-amber-500/40 shadow-lg">
-          <div className="flex items-center gap-2 text-xs font-semibold text-amber-600">
+        <div role="status" className="p-4 rounded-xl bg-pos-surface border border-sky/40 shadow-lg">
+          <div className="flex items-center gap-2 text-xs font-semibold text-sky-deep dark:text-sky">
             <ShieldCheck className="w-4 h-4" />
             <span>Queued for Protean FVU {fvuFeedback.fvuVersion}, not validated yet</span>
           </div>
@@ -624,10 +526,10 @@ export default function TdsPage() {
       )}
 
       {/* Grid: Left Column Deductee Calculator, Right Column ITNS 281N Challan Builder */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
         
         {/* Left Column: Live Statutory TDS & Rule 269 Calculator (5 cols) */}
-        <div className="lg:col-span-5 min-w-0 space-y-4">
+        <div className="xl:col-span-5 min-w-0 space-y-4">
           <div className="bg-pos-muted border border-pos-line rounded-xl p-5 space-y-4 shadow-sm">
             <div className="flex items-center justify-between border-b border-pos-line pb-3">
               <div className="flex items-center gap-2">
@@ -652,7 +554,7 @@ export default function TdsPage() {
                   value={calcPan}
                   onChange={(e) => setCalcPan(e.target.value.toUpperCase())}
                   placeholder="e.g. AABCP1332L"
-                  className="flex-1 bg-pos-surface border border-pos-line rounded-md px-3 py-2 text-xs font-mono font-semibold text-pos-ink uppercase focus:outline-none focus:border-pos-accent"
+                  className="flex-1 bg-pos-surface border border-pos-line rounded-full px-3 py-2 text-xs font-mono font-semibold text-pos-ink focus:outline-none focus:border-pos-accent"
                 />
                 <button
                   type="button"
@@ -666,7 +568,7 @@ export default function TdsPage() {
               {/* PAN Validation Feedback */}
               <div className="flex items-center gap-2 text-[12px] pt-1">
                 {isCompany ? (
-                  <span className="inline-flex items-center gap-1 text-[#3A6FE8]">
+                  <span className="inline-flex items-center gap-1 text-sky-deep dark:text-sky">
                     <Building2 className="w-3 h-3" />
                     <span>Company Assessee (Major Head 0020)</span>
                   </span>
@@ -677,7 +579,7 @@ export default function TdsPage() {
                   </span>
                 )}
                 {isProteanLiteral && (
-                  <span className="text-[#C2410C] font-semibold">[Section 206AA: 20% Penal Rate]</span>
+                  <span className="text-sky-deep dark:text-sky font-semibold">[Section 206AA: 20% Penal Rate]</span>
                 )}
               </div>
             </div>
@@ -707,7 +609,7 @@ export default function TdsPage() {
                   value={effectiveRate}
                   onChange={(e) => setCalcRate(e.target.value)}
                   disabled={isProteanLiteral}
-                  className="w-full bg-pos-surface border border-pos-line rounded-md px-3 py-2 text-xs font-mono font-semibold text-pos-ink focus:outline-none focus:border-pos-accent disabled:opacity-50"
+                  className="w-full bg-pos-surface border border-pos-line rounded-full px-3 py-2 text-xs font-mono font-semibold text-pos-ink focus:outline-none focus:border-pos-accent disabled:opacity-50"
                 />
               </div>
             </div>
@@ -719,7 +621,7 @@ export default function TdsPage() {
                 value={calcAmount}
                 onChange={(e) => setCalcAmount(e.target.value)}
                 placeholder="149994.70"
-                className="w-full bg-pos-surface border border-pos-line rounded-md px-3 py-2 text-xs font-mono font-semibold text-pos-ink focus:outline-none focus:border-pos-accent"
+                className="w-full bg-pos-surface border border-pos-line rounded-full px-3 py-2 text-xs font-mono font-semibold text-pos-ink focus:outline-none focus:border-pos-accent"
               />
             </div>
 
@@ -735,7 +637,7 @@ export default function TdsPage() {
                 max={24}
                 value={delayMonths}
                 onChange={(e) => setDelayMonths(parseInt(e.target.value) || 0)}
-                className="w-full bg-pos-surface border border-pos-line rounded-md px-3 py-2 text-xs font-mono font-semibold text-pos-ink focus:outline-none focus:border-pos-accent"
+                className="w-full bg-pos-surface border border-pos-line rounded-full px-3 py-2 text-xs font-mono font-semibold text-pos-ink focus:outline-none focus:border-pos-accent"
               />
             </div>
 
@@ -757,7 +659,7 @@ export default function TdsPage() {
                 <span>Rule 269 Interest Base:</span>
                 <span>₹{interestBaseRule269.toFixed(2)}</span>
               </div>
-              <div className="flex justify-between text-[#C2410C]">
+              <div className="flex justify-between text-sky-deep dark:text-sky">
                 <span>Rule 269 Interest (1.5%/mo):</span>
                 <span>₹{statutoryInterest.toFixed(2)}</span>
               </div>
@@ -771,7 +673,7 @@ export default function TdsPage() {
         </div>
 
         {/* Right Column: Multi-Section ITNS 281N Challan Builder (7 cols) */}
-        <div className="lg:col-span-7 min-w-0 space-y-4">
+        <div className="xl:col-span-7 min-w-0 space-y-4">
           <div className="bg-pos-muted border border-pos-line rounded-xl p-5 space-y-4 shadow-sm">
             <div className="flex items-center justify-between border-b border-pos-line pb-3">
               <div>
@@ -789,15 +691,15 @@ export default function TdsPage() {
 
               <div className="flex items-center gap-2">
                 {csiMatched ? (
-                  <span className="text-[12px] font-mono font-semibold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 border border-emerald-500/30 flex items-center gap-1">
+                  <span className="text-[12px] font-mono font-semibold px-2 py-0.5 rounded bg-mint/25 text-[#147a3a] dark:text-mint border border-mint/50 flex items-center gap-1">
                     <Check className="w-3 h-3" /> CSI Matched
                   </span>
                 ) : (
-                  <span className="text-[12px] font-mono font-semibold px-2 py-0.5 rounded bg-amber-500/10 text-amber-700 border border-amber-500/30">
+                  <span className="text-[12px] font-mono font-semibold px-2 py-0.5 rounded bg-sky/15 text-sky-deep dark:text-sky border border-sky/40">
                     CSI Pending
                   </span>
                 )}
-                <span className="text-xs font-mono font-semibold px-2.5 py-1 rounded bg-pos-surface border border-pos-line text-[#3A6FE8]">
+                <span className="text-xs font-mono font-semibold px-2.5 py-1 rounded bg-pos-surface border border-pos-line text-sky-deep dark:text-sky">
                   TAN: {tan}
                 </span>
               </div>
@@ -898,7 +800,7 @@ export default function TdsPage() {
                             }}
                           >
                             {SECTION_OPTIONS.map((o) => (
-                              <option key={o.code} value={o.code} className="bg-[#17191C] text-white">
+                              <option key={o.code} value={o.code} className="bg-pos-surface text-white">
                                 {o.code}
                               </option>
                             ))}
@@ -957,16 +859,16 @@ export default function TdsPage() {
                   type="button"
                   onClick={handleCsiMatch}
                   disabled={isMatchingCsi}
-                  className="px-3 py-1.5 rounded-lg bg-pos-muted hover:bg-pos-line text-pos-ink font-semibold transition-colors flex items-center gap-1.5 border border-pos-line disabled:opacity-50"
+                  className="px-3 py-1.5 rounded-full bg-pos-muted hover:bg-pos-line text-pos-ink font-semibold transition-colors flex items-center gap-1.5 border border-pos-line disabled:opacity-50"
                 >
-                  <UploadCloud className="w-3.5 h-3.5 text-[#3A6FE8]" />
+                  <UploadCloud className="w-3.5 h-3.5 text-sky-deep dark:text-sky" />
                   <span>{isMatchingCsi ? 'Matching...' : 'Match NSDL CSI File'}</span>
                 </button>
                 <button
                   type="button"
                   onClick={handleFvuDispatch}
                   disabled={isDispatchingFvu}
-                  className="px-3.5 py-1.5 rounded-lg bg-pos-accent hover:bg-pos-accent-deep text-white font-semibold transition-colors shadow-md flex items-center gap-1.5 disabled:opacity-50"
+                  className="px-3.5 py-1.5 rounded-full bg-pos-ink hover:bg-pos-ink-deep text-pos-surface font-semibold transition-colors shadow-md flex items-center gap-1.5 disabled:opacity-50"
                 >
                   <FileCheck2 className="w-3.5 h-3.5" />
                   <span>{isDispatchingFvu ? 'Processing...' : 'Prepare FVU File'}</span>
@@ -1047,11 +949,11 @@ export default function TdsPage() {
                   </td>
                   <td className="py-2.5 px-3 text-center">
                     {d.status === 'OPERATIVE' ? (
-                      <span className="inline-flex items-center gap-1 text-[12px] font-semibold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
+                      <span className="inline-flex items-center gap-1 text-[12px] font-semibold px-2 py-0.5 rounded bg-mint/25 text-[#147a3a] dark:text-mint border border-mint/50">
                         <Check className="w-3 h-3" /> Valid PAN
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 text-[12px] font-semibold px-2 py-0.5 rounded bg-[#C2410C]/10 text-[#C2410C] border border-[#C2410C]/20">
+                      <span className="inline-flex items-center gap-1 text-[12px] font-semibold px-2 py-0.5 rounded bg-[#C2410C]/10 text-sky-deep dark:text-sky border border-[#C2410C]/20">
                         <AlertCircle className="w-3 h-3" /> Sec 206AA (20%)
                       </span>
                     )}

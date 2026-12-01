@@ -5,6 +5,7 @@ import { FileJson, Plus, Trash2 } from 'lucide-react';
 import { ExportResult, Fields, PERSON_FIELDS, RegimeAndSection, inputCls, num, personBody, selectCls, useItrExport, useSoftwareId, type Details } from './itrShared';
 import { OTHER_SCHEDULE_FIELDS, PROPERTY_FIELDS, otherSchedules } from './Itr2Export';
 import { FilledFrom, fillsOf, useDraftDetails, useDraftRegime, useDraftSales } from './itrDraftStore';
+import { Select } from '../ui/Select';
 
 type Mode = 'PRESUMPTIVE' | 'BOOKS';
 type Sale = { kind: '111A' | '112A' | 'STCG' | 'LTCG'; date: string; saleValue: string; cost: string; isin: string; name: string };
@@ -124,10 +125,10 @@ export function Itr3Export({ values }: { values: Record<string, string> }) {
       <div className="flex flex-wrap gap-4 text-[13px] text-pos-ink/70">
         <RegimeAndSection regime={regime} setRegime={setRegime} section={section} setSection={setSection} />
         <label className="flex items-center gap-2">Status
-          <select value={status} onChange={(e) => setStatus(e.target.value as 'I' | 'H')} className={selectCls}><option value="I">Individual</option><option value="H">HUF</option></select>
+          <Select value={status} onChange={(e) => setStatus(e.target.value as 'I' | 'H')} className={selectCls}><option value="I">Individual</option><option value="H">HUF</option></Select>
         </label>
         <label className="flex items-center gap-2">Income from
-          <select value={mode} onChange={(e) => setMode(e.target.value as Mode)} className={selectCls}><option value="PRESUMPTIVE">Presumptive, 44AD or 44ADA</option><option value="BOOKS">Regular books of account</option></select>
+          <Select value={mode} onChange={(e) => setMode(e.target.value as Mode)} className={selectCls}><option value="PRESUMPTIVE">Presumptive, 44AD or 44ADA</option><option value="BOOKS">Regular books of account</option></Select>
         </label>
       </div>
       <FilledFrom fills={filled} />
@@ -142,7 +143,7 @@ export function Itr3Export({ values }: { values: Record<string, string> }) {
         <>
           <div className="flex flex-wrap gap-4 text-[13px] text-pos-ink/70">
             <label className="flex items-center gap-2">Books of a
-              <select value={kind} onChange={(e) => setKind(e.target.value as 'BUSINESS' | 'PROFESSION')} className={selectCls}><option value="BUSINESS">Business</option><option value="PROFESSION">Profession</option></select>
+              <Select value={kind} onChange={(e) => setKind(e.target.value as 'BUSINESS' | 'PROFESSION')} className={selectCls}><option value="BUSINESS">Business</option><option value="PROFESSION">Profession</option></Select>
             </label>
             <label className="flex items-center gap-2"><input type="checkbox" checked={cashWithin5} onChange={(e) => setCashWithin5(e.target.checked)} /> Cash receipts and cash payments each within 5% of the totals</label>
           </div>
@@ -159,7 +160,7 @@ export function Itr3Export({ values }: { values: Record<string, string> }) {
         {sales.map((s, k) => (
           <div key={k} className="grid items-end gap-2 sm:grid-cols-3 xl:grid-cols-7">
             <label className="text-[12px] text-pos-ink/60 xl:col-span-2">Kind
-              <select value={s.kind} onChange={(e) => setSale(k, { kind: e.target.value as Sale['kind'] })} className={`${selectCls} w-full`}>{KINDS.map(([key, l]) => <option key={key} value={key}>{l}</option>)}</select>
+              <Select value={s.kind} onChange={(e) => setSale(k, { kind: e.target.value as Sale['kind'] })} className={`${selectCls} w-full`}>{KINDS.map(([key, l]) => <option key={key} value={key}>{l}</option>)}</Select>
             </label>
             <label className="text-[12px] text-pos-ink/60">Date of sale<input type="date" value={s.date} onChange={(e) => setSale(k, { date: e.target.value })} className={inputCls} /></label>
             <label className="text-[12px] text-pos-ink/60">Sale value<input inputMode="decimal" value={s.saleValue} onChange={(e) => setSale(k, { saleValue: e.target.value.replace(/[^0-9]/g, '') })} className={`${inputCls} font-mono`} /></label>

@@ -11,6 +11,7 @@ import { Gstr3bCockpitPanel } from '../../../../components/gst/Gstr3bCockpitPane
 import { Gstr9AnnualPanel } from '../../../../components/gst/Gstr9AnnualPanel';
 import { MisPanel } from '../../../../components/gst/MisPanel';
 import { TemplateLink } from '../../../../components/TemplateLink';
+import { Select } from '../../../../components/ui/Select';
 
 type Tab = 'cockpit' | 'register' | 'gstr1' | 'gstr3b' | 'gstr9' | 'mis' | 'composition' | 'itc04';
 interface Registration { gstin: string; category: string; name: string }
@@ -137,25 +138,25 @@ export default function GstReturnsPage() {
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-2" role="tablist">
-          {([['cockpit', '3B Cockpit', Layers], ['register', 'Sales register', ClipboardPaste], ['gstr1', 'GSTR-1 summary', FileStack], ['gstr3b', '3B for the year', CalendarRange], ['gstr9', 'GSTR-9 & 9C', FileCheck2], ['mis', 'MIS and parties', BarChart3], ['composition', 'CMP-08 and GSTR-4', Calculator], ['itc04', 'ITC-04 job work', PackageCheck]] as const).map(([id, label, Icon]) => (
+          {([['cockpit', 'GSTR-3B for all clients', Layers], ['register', 'Sales register', ClipboardPaste], ['gstr1', 'GSTR-1 summary', FileStack], ['gstr3b', '3B for the year', CalendarRange], ['gstr9', 'GSTR-9 & 9C', FileCheck2], ['mis', 'MIS and parties', BarChart3], ['composition', 'CMP-08 and GSTR-4', Calculator], ['itc04', 'ITC-04 job work', PackageCheck]] as const).map(([id, label, Icon]) => (
             <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
-              className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-[13.5px] ${tab === id ? 'bg-pos-accent text-white' : 'border border-pos-line text-pos-ink/70 hover:bg-pos-tint'}`}><Icon className="h-4 w-4" /> {label}</button>
+              className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-[13.5px] ${tab === id ? 'bg-pos-ink text-pos-surface' : 'border border-pos-line text-pos-ink/70 hover:bg-pos-tint'}`}><Icon className="h-4 w-4" /> {label}</button>
           ))}
         </div>
         {tab !== 'cockpit' && (
           <div className="flex flex-wrap items-center gap-2 text-[13px] text-pos-ink/60">
             <label className="flex items-center gap-2">GSTIN
-              <select value={gstin} onChange={(e) => setGstin(e.target.value)} className={`${input} font-mono`}>
+              <Select value={gstin} onChange={(e) => setGstin(e.target.value)} className={`${input} font-mono`}>
                 {!regs.length && <option value="">No GSTINs</option>}
                 {regs.map((r) => <option key={r.gstin} value={r.gstin}>{r.gstin} {r.name}</option>)}
-              </select>
+              </Select>
             </label>
             {(tab === 'register' || tab === 'gstr1') && <label className="flex items-center gap-2">Month<input type="month" value={period} onChange={(e) => setPeriod(e.target.value)} className={input} /></label>}
           </div>
         )}
       </div>
 
-      {message && <p role="status" className={`rounded-[10px] px-3 py-2 text-[13px] ${message.tone === 'ok' ? 'bg-[#22a356]/10 text-[#15803d]' : 'bg-[#dc2626]/5 text-[#dc2626]'}`}>{message.text}</p>}
+      {message && <p role="status" className={`rounded-[10px] px-3 py-2 text-[13px] ${message.tone === 'ok' ? 'bg-mint text-[#141416]/10 text-[#147a3a] dark:text-mint' : 'bg-pos-red/5 text-pos-red'}`}>{message.text}</p>}
 
       {tab === 'cockpit' && <Gstr3bCockpitPanel />}
 
@@ -166,17 +167,17 @@ export default function GstReturnsPage() {
           <textarea aria-label="Sales register" value={text} onChange={(e) => { setText(e.target.value); setPreview(null); }} rows={8} className="w-full rounded-[10px] border border-pos-line bg-pos-surface p-3 font-mono text-[12px] text-pos-ink outline-none focus:border-pos-accent" placeholder="Invoice No	Date	Party Name	GSTIN	Place of Supply	Taxable Value	Rate	IGST	CGST	SGST" />
           <div className="flex flex-wrap gap-2">
             <button type="button" disabled={!text.trim() || !gstin || busy} onClick={() => send('preview')} className="rounded-full border border-pos-line px-4 py-2 text-[13px] text-pos-ink disabled:opacity-40">Check</button>
-            <button type="button" disabled={!preview || errors.length > 0 || !preview.rows.length || busy} onClick={() => send('import')} className="rounded-full bg-pos-accent px-4 py-2 text-[13px] font-medium text-white disabled:opacity-40">Import {preview ? preview.rows.filter((r) => r.invoice).length : ''} invoice(s)</button>
+            <button type="button" disabled={!preview || errors.length > 0 || !preview.rows.length || busy} onClick={() => send('import')} className="rounded-full bg-pos-ink px-4 py-2 text-[13px] font-medium text-pos-surface disabled:opacity-40">Import {preview ? preview.rows.filter((r) => r.invoice).length : ''} invoice(s)</button>
           </div>
-          {preview && preview.missing.length > 0 && <p className="text-[13px] text-[#dc2626]">Columns not found: {preview.missing.join(', ')}. Check the heading row.</p>}
+          {preview && preview.missing.length > 0 && <p className="text-[13px] text-pos-red">Columns not found: {preview.missing.join(', ')}. Check the heading row.</p>}
           {preview && preview.unmapped.length > 0 && <p className="text-[12px] text-pos-ink/55">Columns left out: {preview.unmapped.join(', ')}.</p>}
           {errors.length > 0 && (
             <ul className="space-y-1 text-[13px]">
-              {errors.map((r) => <li key={r.sourceLine} className="text-[#dc2626]">Line {r.sourceLine}: {r.errors.join(' ')}</li>)}
+              {errors.map((r) => <li key={r.sourceLine} className="text-pos-red">Line {r.sourceLine}: {r.errors.join(' ')}</li>)}
             </ul>
           )}
           {preview && preview.rows.some((r) => r.warnings.length) && (
-            <ul className="space-y-1 text-[13px]">{preview.rows.filter((r) => r.warnings.length).map((r) => <li key={r.sourceLine} className="text-[#b45309]">Line {r.sourceLine}: {r.warnings.join(' ')}</li>)}</ul>
+            <ul className="space-y-1 text-[13px]">{preview.rows.filter((r) => r.warnings.length).map((r) => <li key={r.sourceLine} className="text-sky-deep dark:text-sky">Line {r.sourceLine}: {r.warnings.join(' ')}</li>)}</ul>
           )}
           {preview && preview.summary.lines.length > 0 && <div className="rounded-[10px] border border-pos-line"><SummaryTable s={preview.summary} /></div>}
         </section>
@@ -199,14 +200,14 @@ export default function GstReturnsPage() {
         <section className="space-y-4">
           <div className="pos-card flex flex-wrap items-end gap-3 p-4 text-[13px]">
             <label className="flex flex-col gap-1 text-pos-ink/60">Kind of supplier
-              <select value={kind} onChange={(e) => setKind(e.target.value as CompositionKind)} className={input}>
+              <Select value={kind} onChange={(e) => setKind(e.target.value as CompositionKind)} className={input}>
                 {(Object.keys(KIND_LABEL) as CompositionKind[]).map((k) => <option key={k} value={k}>{KIND_LABEL[k]} ({COMPOSITION_RATE[k]}%)</option>)}
-              </select>
+              </Select>
             </label>
             <label className="flex flex-col gap-1 text-pos-ink/60">Financial year
-              <select value={fy} onChange={(e) => setFy(Number(e.target.value))} className={input}>
+              <Select value={fy} onChange={(e) => setFy(Number(e.target.value))} className={input}>
                 {[0, 1, 2, 3].map((i) => fyOf(lastMonth()) - i).map((y) => <option key={y} value={y}>{y}-{String((y + 1) % 100).padStart(2, '0')}</option>)}
-              </select>
+              </Select>
             </label>
             <p className="max-w-xl text-[12px] text-pos-ink/55">Manufacturers and restaurants pay on all turnover in the State; traders and section 10(2A) suppliers on taxable turnover only. CMP-08 is due on the 18th after each quarter; interest is 18% a year for each day late.</p>
           </div>
@@ -238,7 +239,7 @@ export default function GstReturnsPage() {
             <div className="pos-card p-4 text-[13px]">
               <h2 className="text-[14px] font-semibold text-pos-ink">GSTR-4 for {annual.year} (due {annual.dueDate})</h2>
               <p className="mt-1 text-pos-ink/65">Tax declared in CMP-08: CGST {inr(annual.declared.cgst)}, SGST {inr(annual.declared.sgst)}, IGST {inr(annual.declared.igst)}; total {inr(annual.declared.total)}.</p>
-              {annual.missingQuarters.length > 0 && <p className="mt-1 text-[#b45309]">Quarters not entered yet: {annual.missingQuarters.join(', ')}.</p>}
+              {annual.missingQuarters.length > 0 && <p className="mt-1 text-sky-deep dark:text-sky">Quarters not entered yet: {annual.missingQuarters.join(', ')}.</p>}
             </div>
           )}
         </section>

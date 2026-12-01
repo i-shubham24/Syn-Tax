@@ -158,3 +158,25 @@ test('handoffs: a scan reopens what a scan closed, reads saved-return turnover, 
   assert.equal(json(all).years.length, 2);
   await app.close();
 });
+
+test('logout with the body the web app sends revokes the refresh token', async () => {
+  const app = buildApp();
+  await app.ready();
+  const csrfRes = await app.inject({ method: 'GET', url: '/api/v1/auth/csrf' });
+  const csrf = json(csrfRes).csrfToken as string;
+  const csrfCookie = ([] as string[]).concat(csrfRes.headers['set-cookie'] ?? []).map((c) => c.split(';')[0]);
+  const demo = await app.inject({ method: 'POST', url: '/api/v1/auth/demo', headers: { 'x-csrf-token': csrf, cookie: csrfCookie.join('; ') } });
+  const sessionCookies = csrfCookie.concat(([] as string[]).concat(demo.headers['set-cookie'] ?? []).map((c) => c.split(';')[0]));
+  // The CSRF token is tied to the session, so a signed-in browser fetches a fresh one.
+  const fresh = await app.inject({ method: 'GET', url: '/api/v1/auth/csrf', headers: { cookie: sessionCookies.join('; ') } });
+  const freshCookies = ([] as string[]).concat(fresh.headers['set-cookie'] ?? []).map((c) => c.split(';')[0]);
+  const byName = new Map(sessionCookies.concat(freshCookies).map((c) => [c.split('=')[0], c]));
+  const headers = { 'x-csrf-token': json(fresh).csrfToken as string, cookie: [...byName.values()].join('; '), 'content-type': 'application/json' };
+  // An empty body with a JSON content type is what the web app used to send: the API refuses it.
+  assert.equal((await app.inject({ method: 'POST', url: '/api/v1/auth/logout', headers })).statusCode, 400);
+  const out = await app.inject({ method: 'POST', url: '/api/v1/auth/logout', headers, payload: '{}' });
+  assert.equal(out.statusCode, 200, out.body);
+  const again = await app.inject({ method: 'POST', url: '/api/v1/auth/refresh', headers, payload: '{}' });
+  assert.notEqual(again.statusCode, 200, 'the refresh token should be revoked after logout');
+  await app.close();
+});

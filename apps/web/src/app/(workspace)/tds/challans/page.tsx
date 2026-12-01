@@ -15,6 +15,7 @@ import {
 import { TdsCommandBar } from '../../../../components/tds/TdsCommandBar';
 import { useWorkspace } from '../../../../workspace/WorkspaceContext';
 import { useAuth } from '../../../../context/AuthContext';
+import { PageHead } from '../../../../components/ui/Workspace';
 
 interface ChallanItem {
   id: string;
@@ -32,7 +33,7 @@ interface ChallanItem {
 }
 
 export default function ChallansPage() {
-  const { activeEntity, activeClient } = useWorkspace();
+  const { activeEntity, activeClient, snapshot } = useWorkspace();
   const { authFetch } = useAuth();
   const [challans, setChallans] = useState<ChallanItem[]>([]);
   const [selectedChallan, setSelectedChallan] = useState<ChallanItem | null>(null);
@@ -40,7 +41,7 @@ export default function ChallansPage() {
   const [csiMatchModalOpen, setCsiMatchModalOpen] = useState(false);
   const [csiSuccess, setCsiSuccess] = useState<string | null>(null);
 
-  const tan = activeClient?.tan ?? activeEntity?.tans[0]?.tan ?? 'PTLA02914C';
+  const tan = activeClient?.tan ?? activeEntity?.tans[0]?.tan ?? snapshot.entities.find((e) => e.tans.length)?.tans[0]?.tan ?? '';
 
   useEffect(() => {
     setLoading(true);
@@ -89,32 +90,24 @@ export default function ChallansPage() {
   return (
     <div className="mx-auto max-w-7xl text-pos-ink">
       <TdsCommandBar />
+      <PageHead title="Challans" description="Tax deposited this quarter, split by section, and matched with the bank’s challan file." />
+
 
       {/* Tax Year 2026-27 Safeguard Banner */}
-      <div className="mb-6 flex items-center justify-between rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-[13px]">
-        <div className="flex items-center gap-3">
-          <ShieldCheck className="h-5 w-5 text-emerald-600 shrink-0" />
-          <div>
-            <p className="font-semibold text-pos-ink text-[14px]">
-              Tax Year 2026-27 ITNS 281N Multi-Section Allocation Engine Active
-            </p>
-            <p className="text-pos-ink/70 text-[12px]">
-              Deposits on or after 1-Apr-2026 allow up to 20 statutory section allocations per single challan.
-            </p>
-          </div>
-        </div>
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-[12px] bg-sky/10 px-4 py-3 text-[12.5px] text-pos-ink">
+        <p>From 1 April 2026 one challan (ITNS 281N) can carry up to 20 sections. Split each deposit by section below.</p>
         <button
           type="button"
           onClick={() => setCsiMatchModalOpen(true)}
-          className="flex items-center gap-1.5 rounded-xl bg-pos-head px-4 py-2 text-[12.5px] font-semibold text-white hover:opacity-90 shadow-xs"
+          className="flex h-8 items-center gap-1.5 rounded-full bg-pos-ink px-3.5 text-[12.5px] font-medium text-pos-surface hover:opacity-90"
         >
-          <Upload className="h-4 w-4" /> Match NSDL CSI File
+          <Upload className="h-4 w-4" /> Match with the bank's CSI file
         </button>
       </div>
 
       {csiSuccess && (
-        <div className="mb-4 flex items-center gap-2 rounded-xl bg-emerald-500/15 p-3 text-[12.5px] text-emerald-800 dark:text-emerald-300">
-          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+        <div className="mb-4 flex items-center gap-2 rounded-xl bg-mint/25 p-3 text-[12.5px] text-[#147a3a] dark:text-mint">
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-[#147a3a] dark:text-mint" />
           <span>{csiSuccess}</span>
         </div>
       )}
@@ -122,10 +115,10 @@ export default function ChallansPage() {
       {/* Screen B Layout: 72% Challan Table + 28% Floating Sub-Grid */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 w-full min-w-0">
         <div className="xl:col-span-8 w-full min-w-0 space-y-4">
-          <div className="overflow-hidden rounded-2xl border border-pos-line bg-pos-surface shadow-sm w-full min-w-0">
+          <div className="overflow-hidden pos-card w-full min-w-0">
             <div className="overflow-x-auto w-full min-w-0 [scrollbar-width:thin] [scrollbar-color:rgba(120,120,120,0.2)_transparent]">
               <table className="w-full min-w-[550px] text-left text-[13px]">
-                <thead className="bg-[#141619] text-white text-[11.5px] uppercase font-semibold">
+                <thead className="bg-pos-ink text-pos-surface text-[11.5px] font-semibold">
                   <tr>
                     <th className="px-4 py-3">Challan Ref</th>
                     <th className="px-3 py-3">BSR Code</th>
@@ -157,16 +150,16 @@ export default function ChallansPage() {
                           </td>
                           <td className="px-3 py-3 text-pos-ink/70">{c.bsr_code}</td>
                           <td className="px-3 py-3 text-pos-ink/70">{c.deposit_date}</td>
-                          <td className="px-4 py-3 text-right text-emerald-600 font-bold">
+                          <td className="px-4 py-3 text-right text-[#147a3a] dark:text-mint font-bold">
                             &#8377;{Number(c.total_challan_amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                           </td>
                           <td className="px-3 py-3 text-center font-sans">
                             {c.csi_matched ? (
-                              <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
+                              <span className="rounded-full bg-mint/25 px-2.5 py-0.5 text-[11px] font-bold text-[#147a3a] dark:text-mint">
                                 CSI Matched
                               </span>
                             ) : (
-                              <span className="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-bold text-amber-700">
+                              <span className="rounded-full bg-sky/15 px-2.5 py-0.5 text-[11px] font-bold text-sky-deep dark:text-sky">
                                 Unmatched
                               </span>
                             )}
@@ -183,10 +176,10 @@ export default function ChallansPage() {
 
         {/* 28% Floating Right Inspector Card */}
         <div className="xl:col-span-4 w-full min-w-0 space-y-4">
-          <div className="rounded-2xl border border-pos-line bg-pos-surface p-5 shadow-sm space-y-4">
+          <div className="pos-card p-5 shadow-sm space-y-4">
             <div className="flex items-center justify-between border-b border-pos-line pb-3">
-              <span className="text-[12px] font-bold uppercase tracking-wider text-pos-ink/60">
-                ITNS 281N Allocation Sub-Grid
+              <span className="text-[12px] font-bold text-pos-ink/60">
+                Sections in this challan
               </span>
               <span className="font-mono text-[13px] font-bold text-pos-accent">
                 {selectedChallan ? `CH-${selectedChallan.challan_no}` : 'N/A'}
@@ -202,7 +195,7 @@ export default function ChallansPage() {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-pos-ink/60">Total Deposited:</span>
-                    <span className="font-mono font-bold text-emerald-600 tabular-nums">
+                    <span className="font-mono font-bold text-[#147a3a] dark:text-mint tabular-nums">
                       &#8377;{Number(selectedChallan.total_challan_amount).toFixed(2)}
                     </span>
                   </div>
@@ -236,7 +229,7 @@ export default function ChallansPage() {
       {/* CSI Match Modal */}
       {csiMatchModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-sm rounded-2xl border border-pos-line bg-pos-surface p-6 shadow-xl space-y-4">
+          <div className="w-full max-w-sm pos-card p-6 shadow-xl space-y-4">
             <h3 className="font-display font-semibold text-[16px]">Match NSDL Challan Status (.csi)</h3>
             <p className="text-[12px] text-pos-ink/60">
               Matches OLTAS / TIN-NSDL challan identification records against bank deposits.
@@ -249,7 +242,7 @@ export default function ChallansPage() {
               <button
                 type="button"
                 onClick={() => setCsiMatchModalOpen(false)}
-                className="rounded-xl border border-pos-line px-3 py-1.5 text-[12px] font-semibold text-pos-ink hover:bg-pos-muted"
+                className="rounded-full border border-pos-line px-3 py-1.5 text-[12px] font-semibold text-pos-ink hover:bg-pos-muted"
               >
                 Cancel
               </button>

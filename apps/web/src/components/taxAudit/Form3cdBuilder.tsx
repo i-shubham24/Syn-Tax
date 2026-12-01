@@ -8,6 +8,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { Field, FieldGrid, RowsEditor, addressCols, type Col } from './fields';
 import * as C from './clauseConfig';
+import { Select } from '../ui/Select';
 
 type Obj = Record<string, unknown>;
 type Rows = Obj[];
@@ -198,14 +199,14 @@ export function Form3cdBuilder({ seed }: { seed: ReportSeed | null }) {
 
       <div className="flex flex-wrap gap-4 text-[13px] text-pos-ink/75">
         <label className="flex items-center gap-2">Report
-          <select value={form} onChange={(e) => setForm(e.target.value as '3CA' | '3CB')} className="h-9 rounded-[10px] border border-pos-line bg-pos-surface px-2 text-pos-ink">
+          <Select value={form} onChange={(e) => setForm(e.target.value as '3CA' | '3CB')} className="h-9 rounded-[10px] border border-pos-line bg-pos-surface px-2 text-pos-ink">
             <option value="3CB">Form 3CB (no audit under another law)</option><option value="3CA">Form 3CA (audited under another law)</option>
-          </select>
+          </Select>
         </label>
         <label className="flex items-center gap-2">Accounts
-          <select value={accountType} onChange={(e) => setAccountType(e.target.value as typeof accountType)} className="h-9 rounded-[10px] border border-pos-line bg-pos-surface px-2 text-pos-ink">
+          <Select value={accountType} onChange={(e) => setAccountType(e.target.value as typeof accountType)} className="h-9 rounded-[10px] border border-pos-line bg-pos-surface px-2 text-pos-ink">
             <option>Profit and loss account</option><option>Income and expenditure account</option>
-          </select>
+          </Select>
         </label>
       </div>
 
@@ -222,9 +223,9 @@ export function Form3cdBuilder({ seed }: { seed: ReportSeed | null }) {
           ))}
         </div>
         <label className="flex items-center gap-2 text-[13px] text-pos-ink/75">Clause 8A: option for a concessional rate
-          <select value={opted8A} onChange={(e) => setOpted8A(e.target.value)} className="h-9 rounded-[10px] border border-pos-line bg-pos-surface px-2 text-pos-ink">
+          <Select value={opted8A} onChange={(e) => setOpted8A(e.target.value)} className="h-9 rounded-[10px] border border-pos-line bg-pos-surface px-2 text-pos-ink">
             <option value="">Not opted</option>{['115BA', '115BAA', '115BAB', '115BAC', '115BAD', '115BAE'].map((s) => <option key={s} value={s}>{s}</option>)}
-          </select>
+          </Select>
         </label>
       </div>
       <div className="space-y-2">

@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { invoiceHtml, printDocument, type PrintableDoc, type PrintableSeller } from './printInvoice';
 import { btnCls, DOC_LABEL, dmy, downloadText, errorText, Field, ghostCls, inputCls, inr, Notice, stateName, th, thr, td, tdr } from './shared';
+import { Select } from '../ui/Select';
 
 interface Row {
   id: string;
@@ -178,17 +179,17 @@ function DocumentView({ id, onClose, onChanged }: { id: string; onClose: () => v
             {doc.reverseCharge && (
               <>
                 <Field label="RCM IRN category">
-                  <select value={rcmType} onChange={(e) => setRcmType(e.target.value as '' | 'RCMDOM' | 'RCMIMP')} className={inputCls}>
+                  <Select value={rcmType} onChange={(e) => setRcmType(e.target.value as '' | 'RCMDOM' | 'RCMIMP')} className={inputCls}>
                     <option value="">Standard IRN</option>
                     <option value="RCMDOM">RCMDOM (Domestic Unregistered RCM)</option>
                     <option value="RCMIMP">RCMIMP (Import of Services RCM)</option>
-                  </select>
+                  </Select>
                 </Field>
                 <Field label="IRP Environment">
-                  <select value={irpEnv} onChange={(e) => setIrpEnv(e.target.value as 'PRODUCTION' | 'SANDBOX')} className={inputCls}>
+                  <Select value={irpEnv} onChange={(e) => setIrpEnv(e.target.value as 'PRODUCTION' | 'SANDBOX')} className={inputCls}>
                     <option value="PRODUCTION">Production (Docs &gt;= 15 Dec 2026)</option>
                     <option value="SANDBOX">IRP Sandbox Testing</option>
-                  </select>
+                  </Select>
                 </Field>
               </>
             )}
@@ -224,19 +225,19 @@ function DocumentView({ id, onClose, onChanged }: { id: string; onClose: () => v
           </p>
           <div className="grid gap-2 sm:grid-cols-4">
             <Field label="Mode">
-              <select value={transport.mode} onChange={(e) => setTransport({ ...transport, mode: Number(e.target.value) as Transport['mode'] })} className={inputCls}>
+              <Select value={transport.mode} onChange={(e) => setTransport({ ...transport, mode: Number(e.target.value) as Transport['mode'] })} className={inputCls}>
                 <option value={1}>Road</option>
                 <option value={2}>Rail</option>
                 <option value={3}>Air</option>
                 <option value={4}>Ship or road cum ship</option>
                 <option value={5}>Metro Rail</option>
-              </select>
+              </Select>
             </Field>
             <Field label="Distance (km)"><input type="number" min={1} max={4000} value={transport.distanceKm || ''} onChange={(e) => setTransport({ ...transport, distanceKm: Number(e.target.value) })} className={inputCls} /></Field>
             {transport.mode === 1 ? (
               <>
                 <Field label="Vehicle number"><input value={transport.vehicleNo ?? ''} onChange={(e) => setTransport({ ...transport, vehicleNo: e.target.value.toUpperCase() })} className={`${inputCls} font-mono`} /></Field>
-                <Field label="Vehicle type"><select value={transport.vehicleType ?? 'R'} onChange={(e) => setTransport({ ...transport, vehicleType: e.target.value as 'R' | 'O' })} className={inputCls}><option value="R">Regular</option><option value="O">Over dimensional cargo</option></select></Field>
+                <Field label="Vehicle type"><Select value={transport.vehicleType ?? 'R'} onChange={(e) => setTransport({ ...transport, vehicleType: e.target.value as 'R' | 'O' })} className={inputCls}><option value="R">Regular</option><option value="O">Over dimensional cargo</option></Select></Field>
               </>
             ) : (
               <>

@@ -87,6 +87,8 @@ export interface FilingCell {
   updatedAt: string; // ISO datetime
   assignee: string; // staff id
   amount?: number; // liability or deposit, Rs
+  /** Due, but no one has started it yet (no return or challan exists): shown as "Not started", with no time. */
+  notStarted?: boolean;
 }
 
 /** An unfiled historical return (feeds the 3-year cliff radar). */

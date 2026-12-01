@@ -6,6 +6,8 @@ import { Download, Printer } from 'lucide-react';
 import { useAuth } from '../../../../context/AuthContext';
 import { ASSESSMENT_YEARS, STATUS_LABEL, btnQuiet, inr, niceDate, type Ay } from '../../../../components/itr/returns/returnsShared';
 import { HandoffInbox } from '../../../../components/links/HandoffInbox';
+import { TilePixels } from '../../../../components/ui/Workspace';
+import { Select } from '../../../../components/ui/Select';
 
 interface Row {
   entityId: string; name: string; pan: string; constitution: string; returnId: string | null; form: string | null; regime: string | null;
@@ -78,15 +80,15 @@ export default function AssesseeRegisterPage() {
 
       <div className="pos-card flex flex-wrap items-center gap-3 p-4 text-[13px] text-pos-ink/75">
         <label className="flex items-center gap-2">Assessment year
-          <select value={ay} onChange={(e) => setAy(e.target.value as Ay)} className={sel}>{ASSESSMENT_YEARS.map((y) => <option key={y} value={y}>AY {y}</option>)}</select>
+          <Select value={ay} onChange={(e) => setAy(e.target.value as Ay)} className={sel}>{ASSESSMENT_YEARS.map((y) => <option key={y} value={y}>AY {y}</option>)}</Select>
         </label>
         <label className="flex items-center gap-2">Status
-          <select value={status} onChange={(e) => setStatus(e.target.value)} className={sel}>
+          <Select value={status} onChange={(e) => setStatus(e.target.value)} className={sel}>
             <option value="">All</option>{(['NONE', 'DRAFT', 'READY', 'FILED'] as const).map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
-          </select>
+          </Select>
         </label>
         <label className="flex items-center gap-2">Form
-          <select value={form} onChange={(e) => setForm(e.target.value)} className={sel}><option value="">All</option>{FORMS.map((f) => <option key={f} value={f}>{f}</option>)}</select>
+          <Select value={form} onChange={(e) => setForm(e.target.value)} className={sel}><option value="">All</option>{FORMS.map((f) => <option key={f} value={f}>{f}</option>)}</Select>
         </label>
         <label className="flex flex-1 items-center gap-2">Search
           <input value={q} maxLength={100} onChange={(e) => setQ(e.target.value)} placeholder="Client name" className={`${sel} min-w-[160px] flex-1 px-3`} />
@@ -98,22 +100,23 @@ export default function AssesseeRegisterPage() {
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4" aria-label="Returns by stage">
           {(
             [
-              ['NONE', 'Not started', 'bg-pos-surface text-pos-ink ring-1 ring-inset ring-pos-line'],
-              ['DRAFT', 'In draft', 'bg-pos-ink text-pos-surface'],
-              ['READY', 'Ready to file', 'bg-sky text-white dark:text-[#141416]'],
-              ['FILED', 'Filed', 'bg-mint text-[#141416]'],
+              ['NONE', 'Not started', 'bg-pos-surface text-pos-ink ring-1 ring-inset ring-pos-line', 'plain'],
+              ['DRAFT', 'In draft', 'bg-pos-ink text-pos-surface', 'ink'],
+              ['READY', 'Ready to file', 'bg-sky text-white dark:text-[#141416]', 'sky'],
+              ['FILED', 'Filed', 'bg-mint text-[#141416]', 'mint'],
             ] as const
-          ).map(([s, label, cls]) => (
-            <button key={s} type="button" onClick={() => setStatus(s)} className={`flex min-h-[96px] flex-col rounded-[14px] p-4 text-left transition-transform hover:-translate-y-0.5 ${cls}`}>
-              <span className="text-[12.5px] font-medium">{label}</span>
-              <span className="mt-auto text-[28px] font-semibold leading-none tracking-[-0.03em] tabular-nums">{count(s)}</span>
-              <span className="mt-1 text-[11.5px] opacity-75">of {rows.length} clients</span>
+          ).map(([s, label, cls, px]) => (
+            <button key={s} type="button" onClick={() => setStatus(s)} className={`pixel-host relative flex min-h-[96px] flex-col overflow-hidden rounded-[14px] p-4 text-left transition-transform hover:-translate-y-0.5 ${cls}`}>
+              <TilePixels tone={px} seed={label} />
+              <span className="relative text-[12.5px] font-medium">{label}</span>
+              <span className="relative mt-auto text-[28px] font-semibold leading-none tracking-[-0.03em] tabular-nums">{count(s)}</span>
+              <span className="relative mt-1 text-[11.5px] opacity-75">of {rows.length} clients</span>
             </button>
           ))}
         </div>
       )}
       <HandoffInbox to="ITR" title="From GST and TDS" empty="No turnover or TDS credit is waiting to go into a return." limit={4} />
-      {error && <p className="text-[13px] text-[#dc2626]">{error}</p>}
+      {error && <p className="text-[13px] text-pos-red">{error}</p>}
 
       <div className="pos-card relative w-full min-w-0 max-w-full overflow-hidden">
         <div className="relative overflow-x-auto p-2">
@@ -133,7 +136,7 @@ export default function AssesseeRegisterPage() {
                 <td className={`${td} font-mono`}>{r.pan}</td>
                 <td className={td}>{r.form ?? ''}</td>
                 <td className={td}>
-                  <span className={`rounded-full px-2 py-0.5 text-[12px] ${r.status === 'FILED' ? 'bg-[#22a356]/10 text-[#15803d]' : r.status === 'READY' ? 'bg-pos-accent/10 text-pos-ink' : r.status === 'DRAFT' ? 'bg-[#b45309]/10 text-[#b45309]' : 'text-pos-ink/65'}`}>{STATUS_LABEL[r.status]}</span>
+                  <span className={`rounded-full px-2 py-0.5 text-[12px] ${r.status === 'FILED' ? 'bg-mint text-[#141416]/10 text-[#147a3a] dark:text-mint' : r.status === 'READY' ? 'bg-pos-accent/10 text-pos-ink' : r.status === 'DRAFT' ? 'bg-[#b45309]/10 text-sky-deep dark:text-sky' : 'text-pos-ink/65'}`}>{STATUS_LABEL[r.status]}</span>
                 </td>
                 <td className={`${td} font-mono`}>{r.ackNumber ?? ''}</td>
                 <td className={td}>{niceDate(r.filedOn)}</td>

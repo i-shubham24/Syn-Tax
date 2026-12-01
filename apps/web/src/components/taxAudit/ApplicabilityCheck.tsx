@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { Scale } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { FieldGrid, type Col } from './fields';
+import { Select } from '../ui/Select';
 
 type Obj = Record<string, unknown>;
 
@@ -103,9 +104,9 @@ export function ApplicabilityCheck({ onUse }: { onUse: (r: ApplicabilityOutcome)
         </div>
       )}
       <label className="flex items-center gap-2 text-[13px] text-pos-ink/75">Total income above the amount not chargeable to tax
-        <select value={aboveExemption} onChange={(e) => setAboveExemption(e.target.value as '' | 'yes' | 'no')} className="h-9 rounded-[10px] border border-pos-line bg-pos-surface px-2 text-[13px] text-pos-ink">
+        <Select value={aboveExemption} onChange={(e) => setAboveExemption(e.target.value as '' | 'yes' | 'no')} className="h-9 rounded-[10px] border border-pos-line bg-pos-surface px-2 text-[13px] text-pos-ink">
           <option value="">Not known</option><option value="yes">Yes</option><option value="no">No</option>
-        </select>
+        </Select>
       </label>
       <button type="button" onClick={check} disabled={busy} className="rounded-full bg-pos-accent px-4 py-2 text-[13.5px] text-white disabled:opacity-50">Check</button>
       {error && <p className="text-[13px] text-[#dc2626]">{error}</p>}

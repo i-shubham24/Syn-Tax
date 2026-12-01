@@ -12,6 +12,7 @@ import { SalaryPanel } from '../../../../components/tds/SalaryPanel';
 import { CorrectionPanel } from '../../../../components/tds/CorrectionPanel';
 import { CertificateCheck } from '../../../../components/tds/CertificateCheck';
 import { Remittance15CaCbPanel } from '../../../../components/tds/Remittance15CaCbPanel';
+import { Select } from '../../../../components/ui/Select';
 
 type Tab = 'health' | 'statement' | 'corrections' | 'remittance' | 'registers' | 'salary' | 'certificates' | 'import' | 'payees';
 const inr = (v: string | number) => `₹${Number(v).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
@@ -32,7 +33,7 @@ interface Preview {
 }
 
 function Tile({ label, value, tone }: { label: string; value: string; tone: 'ok' | 'warn' | 'bad' }) {
-  const color = tone === 'ok' ? 'text-[#22a356]' : tone === 'warn' ? 'text-[#b45309]' : 'text-[#dc2626]';
+  const color = tone === 'ok' ? 'text-[#147a3a] dark:text-mint' : tone === 'warn' ? 'text-sky-deep dark:text-sky' : 'text-pos-red';
   return (
     <div className="pos-card p-4">
       <p className="text-[12px] text-pos-ink/55">{label}</p>
@@ -45,7 +46,7 @@ function Section({ title, empty, children, count }: { title: string; empty: stri
   return (
     <section className="pos-card overflow-hidden">
       <h2 className="border-b border-pos-line px-4 py-3 text-[14px] font-semibold text-pos-ink">{title}</h2>
-      {count ? <div className="overflow-x-auto">{children}</div> : <p className="flex items-center gap-2 px-4 py-4 text-[13px] text-pos-ink/55"><CheckCircle2 className="h-4 w-4 text-[#22a356]" />{empty}</p>}
+      {count ? <div className="overflow-x-auto">{children}</div> : <p className="flex items-center gap-2 px-4 py-4 text-[13px] text-pos-ink/55"><CheckCircle2 className="h-4 w-4 text-[#147a3a] dark:text-mint" />{empty}</p>}
     </section>
   );
 }
@@ -169,7 +170,7 @@ export default function TdsHealthPage() {
         <div className="flex flex-wrap gap-2" role="tablist">
           {([['health', 'Health', HeartPulse], ['statement', 'Prepare statement', FileText], ['corrections', 'Corrections', FilePenLine], ['remittance', '15CA & 15CB', Globe], ['registers', 'Registers', BookOpen], ['salary', 'Salary', Wallet], ['certificates', 'Certificates', BadgeCheck], ['import', 'Import past statements', FileUp], ['payees', 'Payee master', Users]] as const).map(([id, label, Icon]) => (
             <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
-              className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-[13.5px] ${tab === id ? 'bg-pos-accent text-white' : 'border border-pos-line text-pos-ink/70 hover:bg-pos-tint'}`}>
+              className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-[13.5px] ${tab === id ? 'bg-pos-ink text-pos-surface' : 'border border-pos-line text-pos-ink/70 hover:bg-pos-tint'}`}>
               <Icon className="h-4 w-4" /> {label}
             </button>
           ))}
@@ -177,11 +178,11 @@ export default function TdsHealthPage() {
         {tab !== 'import' && tab !== 'certificates' && tab !== 'corrections' && tab !== 'remittance' && (
           <label className="flex items-center gap-2 text-[13px] text-pos-ink/60">
             TAN
-            <select value={tan} onChange={(e) => setTan(e.target.value)} className="rounded-full border border-pos-line bg-pos-surface px-3 py-1.5 font-mono text-pos-ink">
+            <Select value={tan} onChange={(e) => setTan(e.target.value)} className="rounded-full border border-pos-line bg-pos-surface px-3 py-1.5 font-mono text-pos-ink">
               {tab === 'health' && <option value="">All TANs</option>}
               {tab !== 'health' && !tan && <option value="">Choose a TAN</option>}
               {tans.map((t) => <option key={t} value={t}>{t}</option>)}
-            </select>
+            </Select>
           </label>
         )}
       </div>
@@ -199,32 +200,32 @@ export default function TdsHealthPage() {
             <table className="w-full min-w-[640px]"><thead className="bg-[#141416] text-white"><tr><th className={th}>Challan</th><th className={th}>Deposited</th><th className={th}>Used by deductees</th><th className={th}>Balance</th></tr></thead>
               <tbody>{report.challans.filter((c) => c.state !== 'BALANCED').map((c) => (
                 <tr key={c.id} className="border-t border-pos-line"><td className={`${td} font-mono`}>{c.label}</td><td className={td}>{inr(c.deposited)}</td><td className={td}>{inr(c.consumed)}</td>
-                  <td className={`${td} ${c.state === 'OVER_CONSUMED' ? 'text-[#dc2626]' : 'text-[#b45309]'}`}>{inr(c.balance)} {c.state === 'OVER_CONSUMED' ? '(rows claim more than was paid)' : '(not yet used)'}</td></tr>
+                  <td className={`${td} ${c.state === 'OVER_CONSUMED' ? 'text-pos-red' : 'text-sky-deep dark:text-sky'}`}>{inr(c.balance)} {c.state === 'OVER_CONSUMED' ? '(rows claim more than was paid)' : '(not yet used)'}</td></tr>
               ))}</tbody></table>
           </Section>
 
           <Section title="Paid after the due date" count={report.lateDeposits.length} empty="All tax was paid by the 7th of the following month.">
             <table className="w-full min-w-[640px]"><thead className="bg-[#141416] text-white"><tr><th className={th}>Payee</th><th className={th}>Deducted</th><th className={th}>Due</th><th className={th}>Paid</th><th className={th}>Interest</th></tr></thead>
               <tbody>{report.lateDeposits.map((d) => (
-                <tr key={d.deducteeId} className="border-t border-pos-line"><td className={td}>{d.name}</td><td className={td}>{nice(d.deductedOn)}</td><td className={td}>{nice(d.dueOn)}</td><td className={td}>{nice(d.paidOn)}</td><td className={`${td} text-[#dc2626]`}>{inr(d.interest)} ({d.months} mo)</td></tr>
+                <tr key={d.deducteeId} className="border-t border-pos-line"><td className={td}>{d.name}</td><td className={td}>{nice(d.deductedOn)}</td><td className={td}>{nice(d.dueOn)}</td><td className={td}>{nice(d.paidOn)}</td><td className={`${td} text-pos-red`}>{inr(d.interest)} ({d.months} mo)</td></tr>
               ))}</tbody></table>
           </Section>
 
           <Section title="Statements past their due date" count={report.lateFees.length} empty="No statement is late.">
             <ul>{report.lateFees.map((f) => (
-              <li key={f.returnId} className="flex flex-wrap justify-between gap-2 border-t border-pos-line px-4 py-2.5 text-[13px] first:border-t-0"><span className="text-pos-ink">{f.label}, due {nice(f.dueOn)}</span><span className="text-[#dc2626]">{f.daysLate} days, fee {inr(f.fee)}</span></li>
+              <li key={f.returnId} className="flex flex-wrap justify-between gap-2 border-t border-pos-line px-4 py-2.5 text-[13px] first:border-t-0"><span className="text-pos-ink">{f.label}, due {nice(f.dueOn)}</span><span className="text-pos-red">{f.daysLate} days, fee {inr(f.fee)}</span></li>
             ))}</ul>
           </Section>
 
           <Section title="PAN problems" count={report.panIssues.length} empty="Every payee has a valid, operative PAN.">
             <ul>{report.panIssues.map((p) => (
-              <li key={p.deducteeId} className="flex flex-wrap justify-between gap-2 border-t border-pos-line px-4 py-2.5 text-[13px] first:border-t-0"><span className="text-pos-ink">{p.name} <span className="font-mono text-pos-ink/60">{p.pan}</span></span><span className="text-[#b45309]">{p.reason}</span></li>
+              <li key={p.deducteeId} className="flex flex-wrap justify-between gap-2 border-t border-pos-line px-4 py-2.5 text-[13px] first:border-t-0"><span className="text-pos-ink">{p.name} <span className="font-mono text-pos-ink/60">{p.pan}</span></span><span className="text-sky-deep dark:text-sky">{p.reason}</span></li>
             ))}</ul>
           </Section>
 
           <Section title="Correction windows closing in 90 days" count={report.correctionsClosing.length} empty="No correction window closes in the next 90 days.">
             <ul>{report.correctionsClosing.map((c) => (
-              <li key={c.returnId} className="flex flex-wrap justify-between gap-2 border-t border-pos-line px-4 py-2.5 text-[13px] first:border-t-0"><span className="text-pos-ink">{c.label}</span><span className="text-[#b45309]">closes {nice(c.closesOn)}, {c.daysLeft} days left</span></li>
+              <li key={c.returnId} className="flex flex-wrap justify-between gap-2 border-t border-pos-line px-4 py-2.5 text-[13px] first:border-t-0"><span className="text-pos-ink">{c.label}</span><span className="text-sky-deep dark:text-sky">closes {nice(c.closesOn)}, {c.daysLeft} days left</span></li>
             ))}</ul>
           </Section>
         </>
@@ -248,7 +249,7 @@ export default function TdsHealthPage() {
           </label>
           {batch.length > 0 && (
             <ul className="divide-y divide-pos-line rounded-[12px] border border-pos-line text-[13px]">
-              {batch.map((b) => <li key={b.name} className="flex flex-wrap justify-between gap-2 px-3 py-2"><span className="font-mono text-[12px] text-pos-ink">{b.name}</span><span className={b.ok ? 'text-[#15803d]' : 'text-[#dc2626]'}>{b.ok ? 'Imported. ' : ''}{b.text}</span></li>)}
+              {batch.map((b) => <li key={b.name} className="flex flex-wrap justify-between gap-2 px-3 py-2"><span className="font-mono text-[12px] text-pos-ink">{b.name}</span><span className={b.ok ? 'text-[#147a3a] dark:text-mint' : 'text-pos-red'}>{b.ok ? 'Imported. ' : ''}{b.text}</span></li>)}
             </ul>
           )}
           {preview && (
@@ -270,12 +271,12 @@ export default function TdsHealthPage() {
               {preview.issues.length > 0 && (
                 <ul className="space-y-1 text-[13px]">
                   {preview.issues.map((i, k) => (
-                    <li key={k} className={`flex gap-2 ${i.level === 'error' ? 'text-[#b91c1c]' : 'text-[#b45309]'}`}><AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />{i.line ? `Line ${i.line}: ` : ''}{i.message}</li>
+                    <li key={k} className={`flex gap-2 ${i.level === 'error' ? 'text-pos-red' : 'text-sky-deep dark:text-sky'}`}><AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />{i.line ? `Line ${i.line}: ` : ''}{i.message}</li>
                   ))}
                 </ul>
               )}
-              {!preview.tanKnown && preview.tan && <p className="text-[13px] text-[#b45309]">Add the client and TAN {preview.tan} in Client Master first.</p>}
-              <button type="button" disabled={!canImport || busy} onClick={commit} className="rounded-full bg-[#22a356] px-5 py-2.5 text-[14px] font-medium text-white disabled:opacity-40">
+              {!preview.tanKnown && preview.tan && <p className="text-[13px] text-sky-deep dark:text-sky">Add the client and TAN {preview.tan} in Client Master first.</p>}
+              <button type="button" disabled={!canImport || busy} onClick={commit} className="rounded-full bg-mint text-[#141416] px-5 py-2.5 text-[14px] font-medium text-white disabled:opacity-40">
                 Import this statement
               </button>
             </div>

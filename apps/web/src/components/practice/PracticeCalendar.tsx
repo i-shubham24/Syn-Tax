@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Plus, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import type { PracticeTask } from './TaskBoard';
+import { Select } from '../ui/Select';
 
 interface Meeting { id: string; title: string; startsAt: string; durationMinutes: number; location: string | null; entityId: string | null; client: string | null; notes: string | null; status: 'SCHEDULED' | 'CANCELLED'; createdBy: string | null; canEdit: boolean; version: string }
 type Item =
@@ -161,15 +162,15 @@ export function PracticeCalendar() {
           <label className="text-[12px] text-pos-ink/60">Date<input type="date" required value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} className={input} /></label>
           <label className="text-[12px] text-pos-ink/60">Time (IST)<input type="time" required value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} className={input} /></label>
           <label className="text-[12px] text-pos-ink/60">Length
-            <select value={form.duration} onChange={(e) => setForm({ ...form, duration: e.target.value })} className={input}>
+            <Select value={form.duration} onChange={(e) => setForm({ ...form, duration: e.target.value })} className={input}>
               {[15, 30, 45, 60, 90, 120, 180].map((m) => <option key={m} value={m}>{m < 60 ? `${m} minutes` : `${m / 60} hour${m === 60 ? '' : 's'}`}</option>)}
-            </select>
+            </Select>
           </label>
           <label className="text-[12px] text-pos-ink/60">Client (optional)
-            <select value={form.entityId} onChange={(e) => setForm({ ...form, entityId: e.target.value })} className={input}>
+            <Select value={form.entityId} onChange={(e) => setForm({ ...form, entityId: e.target.value })} className={input}>
               <option value="">Firm meeting</option>
               {clients.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
-            </select>
+            </Select>
           </label>
           <label className="text-[12px] text-pos-ink/60 sm:col-span-2">Where (optional)<input maxLength={200} placeholder="Office, phone or a video link" value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} className={input} /></label>
           <label className="text-[12px] text-pos-ink/60 sm:col-span-2 lg:col-span-3">Notes (optional)<input maxLength={500} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} className={input} /></label>

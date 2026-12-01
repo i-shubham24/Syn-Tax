@@ -15,6 +15,7 @@ import { TdsCommandBar } from '../../../../components/tds/TdsCommandBar';
 import { useWorkspace } from '../../../../workspace/WorkspaceContext';
 import { useAuth } from '../../../../context/AuthContext';
 import { HandoffInbox } from '../../../../components/links/HandoffInbox';
+import { PageHead } from '../../../../components/ui/Workspace';
 
 interface DeducteeItem {
   id: string;
@@ -29,7 +30,7 @@ interface DeducteeItem {
 }
 
 export default function DeducteesPage() {
-  const { activeEntity, activeClient } = useWorkspace();
+  const { activeEntity, activeClient, snapshot } = useWorkspace();
   const { authFetch } = useAuth();
   const [deductees, setDeductees] = useState<DeducteeItem[]>([]);
   const [selectedDeductee, setSelectedDeductee] = useState<DeducteeItem | null>(null);
@@ -44,7 +45,7 @@ export default function DeducteesPage() {
     if (/^[A-Z]{5}\d{4}[A-Z]$/.test(pan)) setFromGst({ pan, code: (q.get('code') ?? '').replace(/\D/g, '').slice(0, 4) });
   }, []);
 
-  const tan = activeClient?.tan ?? activeEntity?.tans[0]?.tan ?? 'PTLA02914C';
+  const tan = activeClient?.tan ?? activeEntity?.tans[0]?.tan ?? snapshot.entities.find((e) => e.tans.length)?.tans[0]?.tan ?? '';
 
   useEffect(() => {
     setLoading(true);
@@ -89,6 +90,8 @@ export default function DeducteesPage() {
   return (
     <div className="mx-auto max-w-7xl text-pos-ink">
       <TdsCommandBar />
+      <PageHead title="Deductees and PAN" description="Who was paid, how much was deducted, and whether each PAN is valid and operative." />
+
 
       {/* Work handed over from GST: purchase bills that look like they need TDS */}
       <div className="mb-6 space-y-3">
@@ -113,8 +116,8 @@ export default function DeducteesPage() {
       )}
 
       {verifyNotice && (
-        <div className="mb-4 flex items-center gap-2 rounded-xl bg-emerald-500/15 p-3 text-[12.5px] text-emerald-800 dark:text-emerald-300">
-          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+        <div className="mb-4 flex items-center gap-2 rounded-xl bg-mint/25 p-3 text-[12.5px] text-[#147a3a] dark:text-mint">
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-[#147a3a] dark:text-mint" />
           <span>{verifyNotice}</span>
         </div>
       )}
@@ -122,10 +125,10 @@ export default function DeducteesPage() {
       {/* Screen B Layout: 72% Table + 28% Inspector */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 w-full min-w-0">
         <div className="xl:col-span-8 w-full min-w-0 space-y-4">
-          <div className="overflow-hidden rounded-2xl border border-pos-line bg-pos-surface shadow-sm w-full min-w-0">
+          <div className="overflow-hidden pos-card w-full min-w-0">
             <div className="overflow-x-auto w-full min-w-0 [scrollbar-width:thin] [scrollbar-color:rgba(120,120,120,0.2)_transparent]">
               <table className="w-full min-w-[620px] text-left text-[13px]">
-                <thead className="bg-[#141619] text-white text-[11.5px] uppercase font-semibold">
+                <thead className="bg-pos-ink text-pos-surface text-[11.5px] font-semibold">
                   <tr>
                     <th className="px-4 py-3">Deductee PAN &amp; Name</th>
                     <th className="px-3 py-3">Section</th>
@@ -164,7 +167,7 @@ export default function DeducteesPage() {
                           <td className="px-3 py-3 text-right font-mono text-pos-ink tabular-nums">
                             &#8377;{Number(d.amount_paid).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                           </td>
-                          <td className="px-3 py-3 text-right font-mono font-bold text-emerald-600 tabular-nums">
+                          <td className="px-3 py-3 text-right font-mono font-bold text-[#147a3a] dark:text-mint tabular-nums">
                             &#8377;{Number(d.tds_deducted).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                           </td>
                           <td className="px-3 py-3 text-center">
@@ -173,7 +176,7 @@ export default function DeducteesPage() {
                                 20% Higher Risk
                               </span>
                             ) : (
-                              <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10.5px] font-bold text-emerald-700">
+                              <span className="rounded-full bg-mint/25 px-2 py-0.5 text-[10.5px] font-bold text-[#147a3a] dark:text-mint">
                                 Operative
                               </span>
                             )}
@@ -190,9 +193,9 @@ export default function DeducteesPage() {
 
         {/* 28% Floating Right Inspector Card */}
         <div className="xl:col-span-4 w-full min-w-0 space-y-4">
-          <div className="rounded-2xl border border-pos-line bg-pos-surface p-5 shadow-sm space-y-4">
+          <div className="pos-card p-5 shadow-sm space-y-4">
             <div className="flex items-center justify-between border-b border-pos-line pb-3">
-              <span className="text-[12px] font-bold uppercase tracking-wider text-pos-ink/60">Deductee Guard</span>
+              <span className="text-[12px] font-bold text-pos-ink/60">Deductee Guard</span>
               <span className="font-mono text-[13px] font-bold text-pos-accent">
                 {selectedDeductee?.deductee_pan ?? 'N/A'}
               </span>
@@ -218,7 +221,7 @@ export default function DeducteesPage() {
                     <span className="text-pos-ink/60 font-sans">Amount Credited:</span>
                     <span className="text-pos-ink font-semibold">&#8377;{Number(selectedDeductee.amount_paid).toFixed(2)}</span>
                   </div>
-                  <div className="flex justify-between border-t border-pos-line pt-1 text-emerald-600 font-bold">
+                  <div className="flex justify-between border-t border-pos-line pt-1 text-[#147a3a] dark:text-mint font-bold">
                     <span className="font-sans">TDS Withheld:</span>
                     <span>&#8377;{Number(selectedDeductee.tds_deducted).toFixed(2)}</span>
                   </div>

@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { btnCls, type Customer, errorText, Field, ghostCls, inputCls, Notice, STATES, stateName, th, td } from './shared';
+import { Select } from '../ui/Select';
 
 interface Form {
   legalName: string;
@@ -65,9 +66,9 @@ export function CustomersPanel({ gstin, customers, reload }: { gstin: string; cu
             />
           </Field>
           <Field label="State">
-            <select value={form.stateCode} onChange={(e) => setForm({ ...form, stateCode: e.target.value })} className={inputCls}>
+            <Select value={form.stateCode} onChange={(e) => setForm({ ...form, stateCode: e.target.value })} className={inputCls}>
               {STATES.map(([code, name]) => <option key={code} value={code}>{code} {name}</option>)}
-            </select>
+            </Select>
           </Field>
           <Field label="Address line 1"><input required maxLength={100} value={form.address1} onChange={set('address1')} className={inputCls} /></Field>
           <Field label="Address line 2"><input maxLength={100} value={form.address2} onChange={set('address2')} className={inputCls} /></Field>

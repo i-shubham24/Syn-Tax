@@ -2,6 +2,7 @@
 
 import React, { forwardRef, SelectHTMLAttributes, useState, useRef, useEffect } from 'react';
 import { ChevronDown, Check } from 'lucide-react';
+import { Select } from './Select';
 
 export interface CustomSelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
   label?: string;
@@ -10,34 +11,20 @@ export interface CustomSelectProps extends SelectHTMLAttributes<HTMLSelectElemen
   variant?: 'pill' | 'form' | 'table';
 }
 
-/**
- * Optimized Styled Native Select with custom styling, appearance-none, and Lucide ChevronDown.
- */
+/** The site's select: the drop-in Select with this file's size variants. */
 export const CustomSelect = forwardRef<HTMLSelectElement, CustomSelectProps>(
-  ({ className = '', wrapperClassName = '', iconClassName = '', variant = 'form', children, ...props }, ref) => {
-    let baseStyle = 'appearance-none bg-pos-surface border border-pos-line text-pos-ink font-medium outline-none transition-all hover:border-pos-accent/60 focus:border-pos-accent focus:ring-1 focus:ring-pos-accent/30 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
-
-    if (variant === 'pill') {
-      baseStyle += ' h-9 rounded-full pl-3.5 pr-8 text-[13px]';
-    } else if (variant === 'table') {
-      baseStyle += ' h-7 rounded pl-2 pr-6 text-xs font-mono';
-    } else {
-      baseStyle += ' h-9 rounded-lg pl-3 pr-8 text-xs font-mono';
-    }
-
+  ({ className = '', wrapperClassName = '', iconClassName: _icon, variant = 'form', children, ...props }, ref) => {
+    const size =
+      variant === 'pill'
+        ? 'h-9 rounded-full pl-3.5 pr-3 text-[13px]'
+        : variant === 'table'
+          ? 'h-7 rounded-[8px] pl-2 pr-2 text-xs'
+          : 'h-9 rounded-[10px] pl-3 pr-3 text-[13px]';
     return (
       <div className={`relative inline-flex items-center ${wrapperClassName}`}>
-        <select
-          ref={ref}
-          className={`${baseStyle} ${className}`}
-          {...props}
-        >
+        <Select ref={ref} className={`border border-pos-line bg-pos-surface text-pos-ink hover:border-sky/60 ${size} ${className}`} {...props}>
           {children}
-        </select>
-        <ChevronDown
-          className={`pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-pos-ink/50 transition-colors ${iconClassName}`}
-          aria-hidden="true"
-        />
+        </Select>
       </div>
     );
   }
@@ -108,14 +95,14 @@ export function CustomDropdown({
         onClick={() => setIsOpen(!isOpen)}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
-        className={`flex items-center justify-between gap-2 border border-pos-line bg-pos-surface text-pos-ink outline-none transition-colors hover:border-pos-accent/60 focus:border-pos-accent focus:ring-1 focus:ring-pos-accent/30 cursor-pointer w-full text-left font-medium ${buttonVariantStyle} ${buttonClassName}`}
+        className={`flex items-center justify-between gap-2 border border-pos-line bg-pos-surface text-pos-ink outline-none transition-colors hover:border-sky/60 focus-visible:ring-2 focus-visible:ring-sky/50 cursor-pointer w-full text-left font-medium ${buttonVariantStyle} ${buttonClassName}`}
       >
         <span className="truncate">
           {selectedOption ? selectedOption.label : placeholder}
         </span>
         <ChevronDown
           className={`w-3.5 h-3.5 shrink-0 text-pos-ink/50 transition-transform duration-150 ${
-            isOpen ? 'rotate-180 text-pos-accent' : ''
+            isOpen ? 'rotate-180' : ''
           }`}
         />
       </button>
@@ -123,7 +110,7 @@ export function CustomDropdown({
       {isOpen && (
         <div
           role="listbox"
-          className={`absolute right-0 sm:left-0 sm:right-auto top-full z-50 mt-1 min-w-[200px] max-w-[calc(100vw-2rem)] max-h-60 overflow-y-auto rounded-xl border border-pos-line bg-[#0E0F10] p-1.5 shadow-2xl text-white ${menuClassName}`}
+          className={`absolute right-0 sm:left-0 sm:right-auto top-full z-50 mt-1 min-w-[200px] max-w-[calc(100vw-2rem)] max-h-60 overflow-y-auto rounded-[12px] bg-pos-surface p-1 text-pos-ink shadow-[0_12px_32px_-12px_rgba(20,20,22,0.35)] ring-1 ring-pos-line ${menuClassName}`}
         >
           {options.map((opt) => {
             const isSelected = opt.value === value;
@@ -137,27 +124,27 @@ export function CustomDropdown({
                   onChange(opt.value);
                   setIsOpen(false);
                 }}
-                className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-xs text-left transition-colors cursor-pointer ${
+                className={`flex w-full items-center justify-between gap-2 rounded-[8px] px-2.5 py-2 text-[13px] text-left transition-colors cursor-pointer ${
                   isSelected
-                    ? 'bg-[#52E888]/15 text-[#52E888] font-semibold'
-                    : 'text-slate-300 hover:bg-[#17191C] hover:text-white'
+                    ? 'font-semibold text-sky-deep dark:text-sky'
+                    : 'hover:bg-pos-muted'
                 }`}
               >
                 <div className="flex flex-col truncate">
                   <span className="truncate">{opt.label}</span>
                   {opt.description && (
-                    <span className="text-[12px] text-slate-400 font-mono truncate">
+                    <span className="text-[12px] text-pos-ink/55 truncate">
                       {opt.description}
                     </span>
                   )}
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0">
                   {opt.badge && (
-                    <span className="text-[11px] px-1.5 py-0.2 rounded bg-[#17191C] text-[#52E888] border border-[#24272B] font-mono">
+                    <span className="text-[11px] px-1.5 py-0.2 rounded-full bg-mint/25 text-[#147a3a] dark:text-mint">
                       {opt.badge}
                     </span>
                   )}
-                  {isSelected && <Check className="w-3.5 h-3.5 text-[#52E888]" />}
+                  {isSelected && <Check className="w-3.5 h-3.5" />}
                 </div>
               </button>
             );

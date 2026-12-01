@@ -191,21 +191,11 @@ export default function TracesStudioPage() {
       <TdsCommandBar />
 
       {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-pos-line pb-4">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 font-semibold">
-              <FileCode className="h-4 w-4" />
-            </span>
-            <h1 className="font-display text-[22px] font-semibold text-pos-ink">
-              TRACES Studio &amp; .conso Discrepancy Engine
-            </h1>
-            <span className="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-600">
-              C1 to C9 Diff
-            </span>
-          </div>
+          <h1 className="text-[clamp(22px,2vw,28px)] font-semibold tracking-[-0.03em] text-pos-ink">TRACES and conso</h1>
           <p className="mt-1 text-[13px] text-pos-ink/70">
-            1-Click TRACES KYC cheat sheet for instant portal authentication, paired with full C1 through C9 .conso statement comparison.
+            The figures TRACES asks for when you sign in, and the consolidated file compared with your statement line by line.
           </p>
         </div>
 
@@ -213,9 +203,9 @@ export default function TracesStudioPage() {
           <button
             type="button"
             onClick={handleOpenKyc}
-            className="flex items-center gap-1.5 rounded-xl bg-pos-ink px-4 py-1.5 text-[12px] font-semibold text-pos-surface hover:bg-pos-accent transition-colors shadow-sm"
+            className="flex items-center gap-1.5 rounded-full bg-pos-ink px-4 py-1.5 text-[12px] font-semibold text-pos-surface hover:bg-pos-accent transition-colors shadow-sm"
           >
-            <KeyRound className="h-4 w-4 text-amber-400" />
+            <KeyRound className="h-4 w-4 text-sky-deep" />
             1-Click KYC Cheat Sheet
           </button>
         </div>
@@ -235,7 +225,7 @@ export default function TracesStudioPage() {
               className="hidden"
             />
             <label htmlFor="conso-upload" className="cursor-pointer space-y-2 block">
-              <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-amber-500/10 text-amber-600">
+              <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-sky/15 text-sky-deep dark:text-sky">
                 <Upload className="h-5 w-5" />
               </div>
               <div>
@@ -253,7 +243,7 @@ export default function TracesStudioPage() {
           </div>
 
           {/* C1-C9 Diff Table */}
-          <div className="rounded-2xl border border-pos-line bg-pos-surface shadow-sm overflow-hidden">
+          <div className="pos-card overflow-hidden">
             <div className="flex items-center justify-between border-b border-pos-line px-4 py-3 bg-pos-muted/30">
               <div className="flex items-center gap-2">
                 <GitCompare className="h-4 w-4 text-pos-ink/60" />
@@ -265,7 +255,7 @@ export default function TracesStudioPage() {
             <div className="overflow-x-auto w-full min-w-0 [scrollbar-width:thin] [scrollbar-color:rgba(120,120,120,0.2)_transparent]">
               <table className="w-full min-w-[620px] text-left text-[12px]">
                 <thead>
-                  <tr className="border-b border-pos-line bg-pos-ink text-pos-surface uppercase tracking-wider text-[11px] font-medium">
+                  <tr className="border-b border-pos-line bg-pos-ink text-pos-surface text-[11px] font-medium">
                     <th className="py-2.5 px-3">Record</th>
                     <th className="py-2.5 px-3">Description</th>
                     <th className="py-2.5 px-3">SynTax Local Record</th>
@@ -281,7 +271,7 @@ export default function TracesStudioPage() {
                       <td className="py-2.5 px-3 font-mono text-pos-ink/80">{item.systemValue}</td>
                       <td className="py-2.5 px-3 font-mono text-pos-ink/80">{item.consoValue}</td>
                       <td className="py-2.5 px-3 text-right">
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10.5px] font-semibold text-emerald-600">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-mint/25 px-2.5 py-0.5 text-[10.5px] font-semibold text-[#147a3a] dark:text-mint">
                           <CheckCircle2 className="h-3 w-3" />
                           Matched
                         </span>
@@ -296,9 +286,9 @@ export default function TracesStudioPage() {
 
         {/* Right Column (28% ~ 4 cols: KYC Quick Card & TRACES Help on XL, full width below XL) */}
         <div className="xl:col-span-4 w-full min-w-0 space-y-4">
-          <div className="rounded-2xl border border-pos-line bg-pos-surface p-5 shadow-sm space-y-4">
+          <div className="pos-card p-5 shadow-sm space-y-4">
             <div className="flex items-center gap-2 border-b border-pos-line pb-3">
-              <ShieldCheck className="h-4 w-4 text-emerald-600" />
+              <ShieldCheck className="h-4 w-4 text-[#147a3a] dark:text-mint" />
               <h3 className="font-display text-[15px] font-semibold text-pos-ink">
                 TRACES Fast Login Assist
               </h3>
@@ -309,7 +299,7 @@ export default function TracesStudioPage() {
             <button
               type="button"
               onClick={handleOpenKyc}
-              className="w-full flex items-center justify-center gap-2 rounded-xl bg-amber-500/20 py-2.5 text-[12.5px] font-semibold text-amber-800 hover:bg-amber-500/30 transition-colors"
+              className="w-full flex items-center justify-center gap-2 rounded-full bg-sky/15 py-2.5 text-[12.5px] font-semibold text-sky-deep dark:text-sky hover:bg-sky/30 transition-colors"
             >
               <KeyRound className="h-4 w-4" />
               Open 1-Click Cheat Sheet
@@ -321,10 +311,10 @@ export default function TracesStudioPage() {
       {/* 1-Click KYC Cheat Sheet Modal */}
       {showKycModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-          <div className="w-full max-w-xl rounded-2xl border border-pos-line bg-pos-surface p-6 shadow-2xl space-y-4 animate-in fade-in-50 zoom-in-95">
+          <div className="w-full max-w-xl pos-card p-6 shadow-2xl space-y-4 animate-in fade-in-50 zoom-in-95">
             <div className="flex items-center justify-between border-b border-pos-line pb-3">
               <div className="flex items-center gap-2">
-                <KeyRound className="h-5 w-5 text-amber-500" />
+                <KeyRound className="h-5 w-5 text-sky-deep dark:text-sky" />
                 <h3 className="font-display text-[16px] font-semibold text-pos-ink">
                   TRACES 1-Click KYC Cheat Sheet
                 </h3>
@@ -344,7 +334,7 @@ export default function TracesStudioPage() {
 
             {/* Token Section */}
             <div className="rounded-xl border border-pos-line bg-pos-muted/40 p-3 space-y-1">
-              <span className="text-[10.5px] font-semibold text-pos-ink/50 uppercase">
+              <span className="text-[10.5px] font-semibold text-pos-ink/50">
                 1. Token / PRN Number
               </span>
               <div className="flex items-center justify-between">
@@ -356,7 +346,7 @@ export default function TracesStudioPage() {
                   onClick={() => copyToClipboard(kycData?.cheatSheet?.prn ?? activeToken, 'token')}
                   className="flex items-center gap-1 text-[11px] font-medium text-pos-accent hover:underline"
                 >
-                  {copiedKey === 'token' ? <Check className="h-3 w-3 text-emerald-600" /> : <Copy className="h-3 w-3" />}
+                  {copiedKey === 'token' ? <Check className="h-3 w-3 text-[#147a3a] dark:text-mint" /> : <Copy className="h-3 w-3" />}
                   <span>{copiedKey === 'token' ? 'Copied' : 'Copy'}</span>
                 </button>
               </div>
@@ -364,7 +354,7 @@ export default function TracesStudioPage() {
 
             {/* Highest Challan Section */}
             <div className="rounded-xl border border-pos-line bg-pos-muted/40 p-3 space-y-2">
-              <span className="text-[10.5px] font-semibold text-pos-ink/50 uppercase">
+              <span className="text-[10.5px] font-semibold text-pos-ink/50">
                 2. Highest Challan Deposited
               </span>
               {loadingKyc ? (
@@ -380,7 +370,7 @@ export default function TracesStudioPage() {
                         onClick={() => copyToClipboard(kycData.cheatSheet!.challan!.bsrCode, 'bsr')}
                         className="text-pos-accent"
                       >
-                        {copiedKey === 'bsr' ? <Check className="h-3 w-3 text-emerald-600" /> : <Copy className="h-3 w-3" />}
+                        {copiedKey === 'bsr' ? <Check className="h-3 w-3 text-[#147a3a] dark:text-mint" /> : <Copy className="h-3 w-3" />}
                       </button>
                     </div>
                   </div>
@@ -393,7 +383,7 @@ export default function TracesStudioPage() {
                         onClick={() => copyToClipboard(kycData.cheatSheet!.challan!.challanSerial, 'cin')}
                         className="text-pos-accent"
                       >
-                        {copiedKey === 'cin' ? <Check className="h-3 w-3 text-emerald-600" /> : <Copy className="h-3 w-3" />}
+                        {copiedKey === 'cin' ? <Check className="h-3 w-3 text-[#147a3a] dark:text-mint" /> : <Copy className="h-3 w-3" />}
                       </button>
                     </div>
                   </div>
@@ -406,20 +396,20 @@ export default function TracesStudioPage() {
                         onClick={() => copyToClipboard(kycData.cheatSheet!.challan!.depositDate, 'date')}
                         className="text-pos-accent"
                       >
-                        {copiedKey === 'date' ? <Check className="h-3 w-3 text-emerald-600" /> : <Copy className="h-3 w-3" />}
+                        {copiedKey === 'date' ? <Check className="h-3 w-3 text-[#147a3a] dark:text-mint" /> : <Copy className="h-3 w-3" />}
                       </button>
                     </div>
                   </div>
                   <div>
                     <span className="text-pos-ink/50 block text-[10.5px]">Tax Amount (₹)</span>
                     <div className="flex items-center justify-between pr-2">
-                      <span className="font-mono font-semibold text-emerald-600">{kycData.cheatSheet.challan.challanAmount}</span>
+                      <span className="font-mono font-semibold text-[#147a3a] dark:text-mint">{kycData.cheatSheet.challan.challanAmount}</span>
                       <button
                         type="button"
                         onClick={() => copyToClipboard(kycData.cheatSheet!.challan!.challanAmount, 'tax')}
                         className="text-pos-accent"
                       >
-                        {copiedKey === 'tax' ? <Check className="h-3 w-3 text-emerald-600" /> : <Copy className="h-3 w-3" />}
+                        {copiedKey === 'tax' ? <Check className="h-3 w-3 text-[#147a3a] dark:text-mint" /> : <Copy className="h-3 w-3" />}
                       </button>
                     </div>
                   </div>
@@ -432,7 +422,7 @@ export default function TracesStudioPage() {
             {/* 3 Deductee PANs */}
             <div className="rounded-xl border border-pos-line bg-pos-muted/40 p-3 space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[10.5px] font-semibold text-pos-ink/50 uppercase">
+                <span className="text-[10.5px] font-semibold text-pos-ink/50">
                   3. Top 3 Deductee PANs &amp; Amounts
                 </span>
                 <button
@@ -459,7 +449,7 @@ export default function TracesStudioPage() {
                   (kycData?.cheatSheet?.panCombinations ?? []).map((ded, idx) => (
                     <div key={ded.deducteeId ?? idx} className="flex items-center justify-between py-0.5">
                       <span className="font-mono font-bold text-pos-ink">{ded.pan}</span>
-                      <span className="font-mono text-emerald-600">₹{ded.amount}</span>
+                      <span className="font-mono text-[#147a3a] dark:text-mint">₹{ded.amount}</span>
                       <button
                         type="button"
                         disabled={ded.masked}
@@ -467,7 +457,7 @@ export default function TracesStudioPage() {
                         title={ded.masked ? 'Reveal full PAN before copying for TRACES login' : 'Copy PAN and amount'}
                         className="text-[11px] text-pos-accent font-medium hover:underline flex items-center gap-1 disabled:opacity-40 disabled:no-underline"
                       >
-                        {copiedKey === `ded-${idx}` ? <Check className="h-3 w-3 text-emerald-600" /> : <Copy className="h-3 w-3" />}
+                        {copiedKey === `ded-${idx}` ? <Check className="h-3 w-3 text-[#147a3a] dark:text-mint" /> : <Copy className="h-3 w-3" />}
                         <span>{ded.masked ? 'Masked' : copiedKey === `ded-${idx}` ? 'Copied' : 'Copy'}</span>
                       </button>
                     </div>
@@ -480,7 +470,7 @@ export default function TracesStudioPage() {
               <button
                 type="button"
                 onClick={() => setShowKycModal(false)}
-                className="rounded-xl bg-pos-ink px-4 py-2 text-[12.5px] font-medium text-pos-surface"
+                className="rounded-full bg-pos-ink px-4 py-2 text-[12.5px] font-medium text-pos-surface"
               >
                 Close Cheat Sheet
               </button>

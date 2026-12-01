@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
 import type { SalaryRegisterLine } from '@synextax/tax-engine';
 import { useAuth } from '../../context/AuthContext';
+import { Select } from '../ui/Select';
 
 const inr = (v: string | number) => `₹${Number(v).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
 const input = 'h-9 w-full rounded-[10px] border border-pos-line bg-pos-surface px-3 text-[13px] text-pos-ink outline-none focus:border-pos-accent';
@@ -71,7 +72,7 @@ export function SalaryPanel({ tan }: { tan: string }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <label className="flex items-center gap-2 text-[13px] text-pos-ink/60">Tax year
-          <select value={year} onChange={(e) => setYear(Number(e.target.value))} className="rounded-full border border-pos-line bg-pos-surface px-3 py-1.5 text-pos-ink">{[0, 1].map((i) => Math.max(2026, thisYear) - i).filter((y) => y >= 2026).map((y) => <option key={y} value={y}>TY {y}-{String((y + 1) % 100).padStart(2, '0')}</option>)}</select>
+          <Select value={year} onChange={(e) => setYear(Number(e.target.value))} className="rounded-full border border-pos-line bg-pos-surface px-3 py-1.5 text-pos-ink">{[0, 1].map((i) => Math.max(2026, thisYear) - i).filter((y) => y >= 2026).map((y) => <option key={y} value={y}>TY {y}-{String((y + 1) % 100).padStart(2, '0')}</option>)}</Select>
         </label>
         <button type="button" onClick={() => setAdding(!adding)} className="inline-flex items-center gap-1.5 rounded-full bg-pos-accent px-4 py-2 text-[13px] font-medium text-white"><Plus className="h-4 w-4" /> Add an employee</button>
       </div>
@@ -81,8 +82,8 @@ export function SalaryPanel({ tan }: { tan: string }) {
           <div className="grid gap-3 sm:grid-cols-4">
             {text('name', 'Name', { required: true, maxLength: 75 })}
             {text('pan', 'PAN (or PANNOTAVBL)', { required: true, maxLength: 10, className: `${input} font-mono uppercase` })}
-            <label className="text-[12px] text-pos-ink/60">Regime<select className={input} value={f.regime} onChange={(e) => setF({ ...f, regime: e.target.value })}><option value="NEW">New (default)</option><option value="OLD">Old</option></select></label>
-            <label className="text-[12px] text-pos-ink/60">Age<select className={input} value={f.ageBand} onChange={(e) => setF({ ...f, ageBand: e.target.value })}><option value="BELOW_60">Below 60</option><option value="SENIOR">60 to 79</option><option value="SUPER_SENIOR">80 or more</option></select></label>
+            <label className="text-[12px] text-pos-ink/60">Regime<Select className={input} value={f.regime} onChange={(e) => setF({ ...f, regime: e.target.value })}><option value="NEW">New (default)</option><option value="OLD">Old</option></Select></label>
+            <label className="text-[12px] text-pos-ink/60">Age<Select className={input} value={f.ageBand} onChange={(e) => setF({ ...f, ageBand: e.target.value })}><option value="BELOW_60">Below 60</option><option value="SENIOR">60 to 79</option><option value="SUPER_SENIOR">80 or more</option></Select></label>
             {amount('monthlyGross', 'Gross salary a month (₹)')}
             {amount('monthlyBasicDa', 'Basic + DA a month (₹)')}
             {amount('monthlyHra', 'HRA a month (₹)')}

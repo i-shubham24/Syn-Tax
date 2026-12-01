@@ -17,6 +17,7 @@ import {
 import { GstCommandBar } from '../../../../components/gst/GstCommandBar';
 import { useWorkspace } from '../../../../workspace/WorkspaceContext';
 import { useAuth } from '../../../../context/AuthContext';
+import { PageHead } from '../../../../components/ui/Workspace';
 
 export default function Gstr3bPage() {
   const { activeEntity, activeClient, activePeriod, snapshot } = useWorkspace();
@@ -114,18 +115,20 @@ export default function Gstr3bPage() {
   return (
     <div className="mx-auto max-w-7xl">
       <GstCommandBar currentStep={filingResult ? 'FILED' : 'PORTAL_SAVED'} isPeriodLocked={Boolean(filingResult)} />
+      <PageHead title="GSTR-3B" description="Tax payable for the month, set off against credit in the order the law sets, and the cash to pay." />
+
 
       {/* Mode Switcher Tabs */}
       <div className="mb-6 flex gap-2 border-b border-pos-line pb-2">
         <button
           type="button"
           onClick={() => setActiveTab('SET_OFF')}
-          className={`flex items-center gap-2 rounded-xl px-4 py-2 text-[13px] font-semibold transition-colors ${
-            activeTab === 'SET_OFF' ? 'bg-pos-accent text-white shadow-xs' : 'text-pos-ink/70 hover:bg-pos-muted'
+          className={`flex items-center gap-2 rounded-full px-4 py-2 text-[13px] font-semibold transition-colors ${
+            activeTab === 'SET_OFF' ? 'bg-pos-ink text-pos-surface shadow-xs' : 'text-pos-ink/70 hover:bg-pos-muted'
           }`}
         >
           <Layers className="h-4 w-4" />
-          <span>GSTR-3B Auto-Draft &amp; Set-Off Engine</span>
+          <span>Monthly return</span>
         </button>
         <button
           type="button"
@@ -133,21 +136,21 @@ export default function Gstr3bPage() {
             setActiveTab('PMT06');
             handleComputePmt06(pmt06Method);
           }}
-          className={`flex items-center gap-2 rounded-xl px-4 py-2 text-[13px] font-semibold transition-colors ${
-            activeTab === 'PMT06' ? 'bg-pos-accent text-white shadow-xs' : 'text-pos-ink/70 hover:bg-pos-muted'
+          className={`flex items-center gap-2 rounded-full px-4 py-2 text-[13px] font-semibold transition-colors ${
+            activeTab === 'PMT06' ? 'bg-pos-ink text-pos-surface shadow-xs' : 'text-pos-ink/70 hover:bg-pos-muted'
           }`}
         >
           <CreditCard className="h-4 w-4" />
-          <span>QRMP PMT-06 Monthly Challan</span>
+          <span>QRMP monthly payment (PMT-06)</span>
         </button>
       </div>
 
       {filingResult && (
-        <div className="mb-6 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-5 text-[13px] text-emerald-950 dark:text-emerald-200">
+        <div className="mb-6 rounded-2xl border border-mint/50 bg-mint/25 p-5 text-[13px] text-[#147a3a]">
           <div className="flex items-center gap-3">
-            <CheckCircle2 className="h-6 w-6 text-emerald-600 shrink-0" />
+            <CheckCircle2 className="h-6 w-6 text-[#147a3a] dark:text-mint shrink-0" />
             <div>
-              <h3 className="font-display font-semibold text-[16px]">GSTR-3B Successfully Filed &amp; Period Hard-Locked</h3>
+              <h3 className="font-display font-semibold text-[16px]">GSTR-3B filed. This month is now locked.</h3>
               <p className="mt-0.5 text-[13px] opacity-85">
                 Statutory Acknowledgement Reference Number (ARN): <span className="font-mono font-bold">{filingResult.arn}</span>
               </p>
@@ -161,13 +164,13 @@ export default function Gstr3bPage() {
           {/* Main 8-col: Tables 3.1 & 4 + Set-Off Preview */}
           <div className="xl:col-span-8 w-full min-w-0 space-y-6">
             {/* Table 3.1 Outward Liability (Locked) */}
-            <div className="rounded-2xl border border-pos-line bg-pos-surface p-5 shadow-sm space-y-3">
+            <div className="pos-card p-5 shadow-sm space-y-3">
               <div className="flex items-center justify-between border-b border-pos-line pb-3">
                 <div className="flex items-center gap-2">
                   <Lock className="h-4 w-4 text-pos-ink/50" />
-                  <h3 className="font-display font-semibold text-[15px]">Table 3.1: Outward Supplies &amp; Inward RCM</h3>
+                  <h3 className="font-display font-semibold text-[15px]">Table 3.1: sales and reverse charge</h3>
                 </div>
-                <span className="text-[11.5px] font-medium text-pos-ink/50">Auto-drafted from GSTR-1/1A (Locked)</span>
+                <span className="text-[11.5px] font-medium text-pos-ink/50">Filled from GSTR-1 and 1A</span>
               </div>
 
               <div className="grid grid-cols-4 gap-2 rounded-xl bg-pos-muted/40 p-3 text-center text-[12px]">
@@ -197,10 +200,10 @@ export default function Gstr3bPage() {
             </div>
 
             {/* Table 4 Eligible ITC */}
-            <div className="rounded-2xl border border-pos-line bg-pos-surface p-5 shadow-sm space-y-3">
+            <div className="pos-card p-5 shadow-sm space-y-3">
               <div className="flex items-center justify-between border-b border-pos-line pb-3">
-                <h3 className="font-display font-semibold text-[15px]">Table 4: Eligible ITC (From IMS Invoices)</h3>
-                <span className="text-[11.5px] font-medium text-emerald-600">Net after 17(5) Reversals</span>
+                <h3 className="font-display font-semibold text-[15px]">Table 4: credit you can claim</h3>
+                <span className="text-[11.5px] font-medium text-[#147a3a] dark:text-mint">After blocked credit under 17(5)</span>
               </div>
 
               <div className="grid grid-cols-4 gap-2 rounded-xl bg-pos-muted/40 p-3 text-center text-[12px]">
@@ -224,20 +227,20 @@ export default function Gstr3bPage() {
                 </div>
                 <div>
                   <span className="text-pos-ink/50 block text-[11px]">Total ITC Available</span>
-                  <span className="font-mono font-bold text-emerald-600 tabular-nums">&#8377;27,000.00</span>
+                  <span className="font-mono font-bold text-[#147a3a] dark:text-mint tabular-nums">&#8377;27,000.00</span>
                 </div>
               </div>
             </div>
 
             {/* Hard-Locked Rule 88A & Rule 86B Set-Off Engine Table */}
-            <div className="rounded-2xl border border-pos-line bg-pos-surface p-5 shadow-sm space-y-4">
+            <div className="pos-card p-5 shadow-sm space-y-4">
               <div className="flex items-center justify-between border-b border-pos-line pb-3">
                 <div className="flex items-center gap-2">
                   <Calculator className="h-4 w-4 text-pos-accent" />
-                  <h3 className="font-display font-semibold text-[15px]">Hard-Locked GstItcSetOffEngine</h3>
+                  <h3 className="font-display font-semibold text-[15px]">Set-off: credit first, then cash</h3>
                 </div>
                 {setOffData?.rule86bApplied && (
-                  <span className="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-bold text-amber-700">
+                  <span className="rounded-full bg-sky/15 px-2.5 py-0.5 text-[11px] font-bold text-sky-deep dark:text-sky">
                     Rule 86B Active (1% Cash Outflow Enforced)
                   </span>
                 )}
@@ -256,25 +259,25 @@ export default function Gstr3bPage() {
                   <tr>
                     <td className="p-2.5 font-sans font-medium">Integrated Tax (IGST)</td>
                     <td className="p-2.5 text-right">&#8377;17,500.00</td>
-                    <td className="p-2.5 text-right text-emerald-600">&#8377;15,000.00</td>
+                    <td className="p-2.5 text-right text-[#147a3a] dark:text-mint">&#8377;15,000.00</td>
                     <td className="p-2.5 text-right font-bold">&#8377;2,500.00</td>
                   </tr>
                   <tr>
                     <td className="p-2.5 font-sans font-medium">Central Tax (CGST)</td>
                     <td className="p-2.5 text-right">&#8377;6,875.00</td>
-                    <td className="p-2.5 text-right text-emerald-600">&#8377;6,000.00</td>
+                    <td className="p-2.5 text-right text-[#147a3a] dark:text-mint">&#8377;6,000.00</td>
                     <td className="p-2.5 text-right font-bold">&#8377;875.00</td>
                   </tr>
                   <tr>
                     <td className="p-2.5 font-sans font-medium">State Tax (SGST)</td>
                     <td className="p-2.5 text-right">&#8377;6,875.00</td>
-                    <td className="p-2.5 text-right text-emerald-600">&#8377;6,000.00</td>
+                    <td className="p-2.5 text-right text-[#147a3a] dark:text-mint">&#8377;6,000.00</td>
                     <td className="p-2.5 text-right font-bold">&#8377;875.00</td>
                   </tr>
                   <tr className="bg-pos-muted/40 font-bold text-[13px]">
                     <td className="p-2.5 font-sans">Total Discharge</td>
                     <td className="p-2.5 text-right">&#8377;31,250.00</td>
-                    <td className="p-2.5 text-right text-emerald-600">&#8377;27,000.00</td>
+                    <td className="p-2.5 text-right text-[#147a3a] dark:text-mint">&#8377;27,000.00</td>
                     <td className="p-2.5 text-right text-red-600">&#8377;4,250.00</td>
                   </tr>
                 </tbody>
@@ -296,23 +299,23 @@ export default function Gstr3bPage() {
 
           {/* 4-col Side Panel: Advisory 643 Electronic Ledger Tracking */}
           <div className="xl:col-span-4 w-full min-w-0 space-y-4">
-            <div className="rounded-2xl border border-pos-line bg-pos-surface p-5 shadow-sm space-y-4">
+            <div className="pos-card p-5 shadow-sm space-y-4">
               <h3 className="font-display font-semibold text-[15px] border-b border-pos-line pb-3">
                 Advisory 643 Ledger Tracking
               </h3>
 
               <div className="space-y-3 text-[12.5px]">
                 <div className="rounded-xl bg-pos-muted/40 p-3 space-y-1">
-                  <span className="text-[11px] font-semibold uppercase text-pos-ink/50 block">Electronic Credit Reclaim Ledger</span>
+                  <span className="text-[11px] font-semibold text-pos-ink/50 block">Electronic Credit Reclaim Ledger</span>
                   <div className="flex justify-between font-mono tabular-nums">
                     <span className="text-pos-ink/60">Opening Balance:</span>
                     <span className="font-semibold">&#8377;45,000.00</span>
                   </div>
-                  <div className="flex justify-between font-mono tabular-nums text-emerald-600">
+                  <div className="flex justify-between font-mono tabular-nums text-[#147a3a] dark:text-mint">
                     <span>Reclaimed (Table 4D(1)):</span>
                     <span>+&#8377;5,000.00</span>
                   </div>
-                  <div className="flex justify-between font-mono tabular-nums text-amber-600">
+                  <div className="flex justify-between font-mono tabular-nums text-sky-deep dark:text-sky">
                     <span>Temporary Reversed (4B(2)):</span>
                     <span>-&#8377;8,000.00</span>
                   </div>
@@ -323,18 +326,18 @@ export default function Gstr3bPage() {
                 </div>
 
                 <div className="rounded-xl bg-pos-muted/40 p-3 space-y-1">
-                  <span className="text-[11px] font-semibold uppercase text-pos-ink/50 block">RCM Liability &amp; ITC Ledger</span>
+                  <span className="text-[11px] font-semibold text-pos-ink/50 block">RCM Liability &amp; ITC Ledger</span>
                   <div className="flex justify-between font-mono tabular-nums">
                     <span className="text-pos-ink/60">RCM Paid in Cash:</span>
                     <span className="font-semibold">&#8377;0.00</span>
                   </div>
-                  <div className="flex justify-between font-mono tabular-nums text-emerald-600">
+                  <div className="flex justify-between font-mono tabular-nums text-[#147a3a] dark:text-mint">
                     <span>RCM ITC Claimed:</span>
                     <span>&#8377;0.00</span>
                   </div>
                   <div className="flex justify-between font-mono tabular-nums border-t border-pos-line pt-1 font-bold">
                     <span>Net Compliance Delta:</span>
-                    <span className="text-emerald-600">&#8377;0.00</span>
+                    <span className="text-[#147a3a] dark:text-mint">&#8377;0.00</span>
                   </div>
                 </div>
               </div>
@@ -343,7 +346,7 @@ export default function Gstr3bPage() {
         </div>
       ) : (
         /* QRMP PMT-06 Monthly Challan Calculator */
-        <div className="rounded-2xl border border-pos-line bg-pos-surface p-6 shadow-sm space-y-6 max-w-3xl text-pos-ink">
+        <div className="pos-card p-6 shadow-sm space-y-6 max-w-3xl text-pos-ink">
           <div className="flex items-center justify-between border-b border-pos-line pb-4">
             <div>
               <h3 className="font-display font-semibold text-[16px]">QRMP Monthly PMT-06 Challan Calculation</h3>
@@ -412,7 +415,7 @@ export default function Gstr3bPage() {
       {/* Screen C Pre-Filing Sign-Off Modal */}
       {signModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl border border-pos-line bg-pos-surface p-6 shadow-xl space-y-4 text-pos-ink">
+          <div className="w-full max-w-md pos-card p-6 shadow-xl space-y-4 text-pos-ink">
             <div className="flex items-center justify-between border-b border-pos-line pb-3">
               <div>
                 <h3 className="font-display font-semibold text-[16px]">Sign &amp; File GSTR-3B Return</h3>
@@ -428,7 +431,7 @@ export default function Gstr3bPage() {
                 <span className="text-pos-ink/60">Gross Output Liability:</span>
                 <span className="font-mono font-semibold tabular-nums">&#8377;31,250.00</span>
               </div>
-              <div className="flex justify-between text-emerald-600">
+              <div className="flex justify-between text-[#147a3a] dark:text-mint">
                 <span>Total ITC Utilized:</span>
                 <span className="font-mono font-semibold tabular-nums">&#8377;27,000.00</span>
               </div>
@@ -453,7 +456,7 @@ export default function Gstr3bPage() {
               <button
                 type="button"
                 onClick={() => setSignModalOpen(false)}
-                className="rounded-xl border border-pos-line px-4 py-2 text-[12.5px] font-semibold text-pos-ink hover:bg-pos-muted"
+                className="rounded-full border border-pos-line px-4 py-2 text-[12.5px] font-semibold text-pos-ink hover:bg-pos-muted"
               >
                 Cancel
               </button>
@@ -461,7 +464,7 @@ export default function Gstr3bPage() {
                 type="button"
                 onClick={handleFileReturn}
                 disabled={filingInProgress}
-                className="flex items-center gap-1.5 rounded-xl bg-emerald-600 px-5 py-2 text-[12.5px] font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                className="flex items-center gap-1.5 rounded-full bg-mint text-[#141416] px-5 py-2 text-[12.5px] font-semibold hover:opacity-90 disabled:opacity-50"
               >
                 <ShieldCheck className="h-4 w-4" />
                 <span>{filingInProgress ? 'Filing Return...' : 'Approve & Sign via DSC'}</span>

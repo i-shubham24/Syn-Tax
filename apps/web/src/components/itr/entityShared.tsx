@@ -4,6 +4,7 @@ import React from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { inputCls, selectCls, type Details } from './itrShared';
 import { fillsOf, useDraftChallans, useDraftDetails } from './itrDraftStore';
+import { Select } from '../ui/Select';
 
 /** Fields shared by the ITR-5 and ITR-6 forms: the entity, the books in summary, audit and bank. Nothing is stored. */
 export const ENTITY_FIELDS: Array<[string, string, string?]> = [
@@ -60,7 +61,7 @@ export function Challans({ rows, setRows, kinds = true, title = 'Tax paid (advan
           <label className="text-[12px] text-pos-ink/60">Amount<input inputMode="decimal" value={r.amount} onChange={(e) => set(k, { amount: e.target.value.replace(/[^0-9]/g, '') })} className={`${inputCls} font-mono`} /></label>
           {kinds ? (
             <label className="text-[12px] text-pos-ink/60">Kind
-              <select value={r.kind} onChange={(e) => set(k, { kind: e.target.value as Challan['kind'] })} className={`${selectCls} w-full`}><option value="ADVANCE">Advance tax</option><option value="SELF">Self-assessment tax</option></select>
+              <Select value={r.kind} onChange={(e) => set(k, { kind: e.target.value as Challan['kind'] })} className={`${selectCls} w-full`}><option value="ADVANCE">Advance tax</option><option value="SELF">Self-assessment tax</option></Select>
             </label>
           ) : <span />}
           <button type="button" aria-label="Remove challan" onClick={() => setRows(rows.filter((_, n) => n !== k))} className="flex h-9 items-center justify-center rounded-[10px] border border-pos-line text-pos-ink/60 hover:text-[#dc2626]"><Trash2 className="h-4 w-4" /></button>
@@ -116,7 +117,7 @@ export function entityBody(d: Details, section: 11 | 12 | 17, rows: Challan[], c
 export function SectionSelect({ section, setSection }: { section: 11 | 12 | 17; setSection: (s: 11 | 12 | 17) => void }) {
   return (
     <label className="flex items-center gap-2">Return
-      <select value={section} onChange={(e) => setSection(Number(e.target.value) as 11 | 12 | 17)} className={selectCls}><option value={11}>On time, 139(1)</option><option value={12}>Belated, 139(4)</option><option value={17}>Revised, 139(5)</option></select>
+      <Select value={section} onChange={(e) => setSection(Number(e.target.value) as 11 | 12 | 17)} className={selectCls}><option value={11}>On time, 139(1)</option><option value={12}>Belated, 139(4)</option><option value={17}>Revised, 139(5)</option></Select>
     </label>
   );
 }
@@ -124,7 +125,7 @@ export function SectionSelect({ section, setSection }: { section: 11 | 12 | 17; 
 export function Cash5({ d, setD }: { d: Details; setD: (d: Details) => void }) {
   return (
     <label className="flex items-center gap-2">Cash receipts and payments each within 5%
-      <select value={d.cash5 ?? 'N'} onChange={(e) => setD({ ...d, cash5: e.target.value })} className={selectCls}><option value="N">No</option><option value="Y">Yes</option></select>
+      <Select value={d.cash5 ?? 'N'} onChange={(e) => setD({ ...d, cash5: e.target.value })} className={selectCls}><option value="N">No</option><option value="Y">Yes</option></Select>
     </label>
   );
 }

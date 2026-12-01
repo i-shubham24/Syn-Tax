@@ -5,6 +5,7 @@ import { FileJson } from 'lucide-react';
 import { Fields, PERSON_FIELDS, num, personBody, selectCls, useItrExport, useSoftwareId, type Details } from './itrShared';
 import { Challans, NumberFields, blankChallan, type Challan } from './entityShared';
 import { FilledFrom, fillsOf, useDraftDetails, useDraftRegime } from './itrDraftStore';
+import { Select } from '../ui/Select';
 
 const EXTRA_FIELDS: Array<[string, string, string?]> = [
   ['employerTan', 'Employer TAN'], ['employerName', 'Employer name'], ['salaryTds', 'TDS on salary'], ['filedOn', 'Date of the updated return', 'date'],
@@ -69,10 +70,10 @@ export function ItrUExport({ values }: { values: Record<string, string> }) {
       <p className="text-[13px] text-pos-ink/70">Under section 139(8A), after 31 Dec 2026 and up to 31 Mar 2031. Additional income-tax under section 140B is 25% of the tax and interest on the updated income up to 31 Mar 2028, 50% up to 31 Mar 2029, 60% up to 31 Mar 2030 and 70% up to 31 Mar 2031; it must be paid before filing. The Department has not yet released the AY 2026-27 schema for updated returns, so the working is shown and the file is not written yet. Returns in response to a notice under section 148 and returns that reduce a loss are not covered.</p>
       <div className="flex flex-wrap gap-4 text-[13px] text-pos-ink/70">
         <label className="flex items-center gap-2">Regime
-          <select value={regime} onChange={(e) => setRegime(e.target.value as 'NEW' | 'OLD')} className={selectCls}><option value="NEW">New</option><option value="OLD">Old (opting out)</option></select>
+          <Select value={regime} onChange={(e) => setRegime(e.target.value as 'NEW' | 'OLD')} className={selectCls}><option value="NEW">New</option><option value="OLD">Old (opting out)</option></Select>
         </label>
         <label className="flex items-center gap-2">Reason
-          <select value={reason} onChange={(e) => setReason(e.target.value)} className={selectCls}>{REASONS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+          <Select value={reason} onChange={(e) => setReason(e.target.value)} className={selectCls}>{REASONS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Select>
         </label>
         <label className="flex items-center gap-2"><input type="checkbox" checked={eligible} onChange={(e) => setEligible(e.target.checked)} /> Eligible under the provisos to section 139(8A)</label>
       </div>

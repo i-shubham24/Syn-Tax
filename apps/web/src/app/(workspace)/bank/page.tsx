@@ -236,7 +236,7 @@ export default function BankPage() {
         <div className="flex flex-wrap items-center gap-3">
           <input ref={fileInput} type="file" accept=".pdf,.xlsx,.xls,.csv,.tsv,.txt,application/pdf,text/csv" className="hidden"
             onChange={(e) => { const f = e.target.files?.[0]; if (f) void onFile(f); e.target.value = ''; }} />
-          <button type="button" disabled={!!busy} onClick={() => fileInput.current?.click()} className="inline-flex items-center gap-1.5 rounded-full bg-pos-accent px-4 py-2 text-[13px] font-medium text-white disabled:opacity-40">
+          <button type="button" disabled={!!busy} onClick={() => fileInput.current?.click()} className="inline-flex items-center gap-1.5 rounded-full bg-pos-ink px-4 py-2 text-[13px] font-medium text-pos-surface disabled:opacity-40">
             <FileUp className="h-4 w-4" /> Open statement file
           </button>
           <span className="text-[12px] text-pos-ink/55">PDF from net banking, scanned PDF, Excel (.xlsx) or CSV. Layouts known for SBI, HDFC, ICICI, Kotak, PNB, Canara, Yes Bank, IDBI, J&amp;K Bank and Bank of Maharashtra; others can be mapped by hand.</span>
@@ -313,7 +313,7 @@ export default function BankPage() {
               {breaks > 2 && !mappingOpen && <button type="button" onClick={() => setShowMapping(true)} className="underline underline-offset-2">Check the columns</button>}
             </p>
           ) : (
-            <p className="flex items-center gap-1.5 text-[13px] text-[#b45309]"><AlertTriangle className="h-4 w-4" /> Some lines have no balance, so the statement could not be fully checked.</p>
+            <p className="flex items-center gap-1.5 text-[13px] text-sky-deep dark:text-sky"><AlertTriangle className="h-4 w-4" /> Some lines have no balance, so the statement could not be fully checked.</p>
           )}
           {statement.issues.length > 0 && (
             <ul className="max-h-48 overflow-y-auto rounded-[10px] border border-pos-red/30 bg-pos-red/5 px-4 py-2 text-[13px] text-pos-red">{statement.issues.map((i, k) => <li key={k}>{i.line ? `${where(i.line)}: ` : ''}{i.message}</li>)}</ul>
@@ -321,7 +321,7 @@ export default function BankPage() {
           <section className="pos-card overflow-x-auto">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-pos-line px-4 py-3">
               <h2 className="text-[14px] font-semibold text-pos-ink">{final.length} entries{unmatched ? `, ${unmatched} without a ledger (they go to Suspense)` : ''}</h2>
-              <button type="button" disabled={!final.length} onClick={download} className="inline-flex items-center gap-1.5 rounded-full bg-pos-accent px-4 py-2 text-[13px] font-medium text-white disabled:opacity-40"><Download className="h-4 w-4" /> Tally vouchers (XML)</button>
+              <button type="button" disabled={!final.length} onClick={download} className="inline-flex items-center gap-1.5 rounded-full bg-pos-ink px-4 py-2 text-[13px] font-medium text-pos-surface disabled:opacity-40"><Download className="h-4 w-4" /> Tally vouchers (XML)</button>
             </div>
             <table className="w-full">
               <thead className="text-pos-ink/55"><tr><th className={th}>Date</th><th className={th}>Narration</th><th className={`${th} text-right`}>Out</th><th className={`${th} text-right`}>In</th><th className={`${th} text-right`}>Balance</th><th className={th}>Voucher</th><th className={th}>Ledger</th></tr></thead>

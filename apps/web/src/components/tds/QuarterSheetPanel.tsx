@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import type { QuarterChallan } from '@synextax/tax-engine';
 import { useAuth } from '../../context/AuthContext';
 import { TemplateLink } from '../TemplateLink';
+import { Select } from '../ui/Select';
 
 const inr = (v: string | number) => `₹${Number(v).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
 const input = 'h-9 rounded-[10px] border border-pos-line bg-pos-surface px-3 text-[13px] text-pos-ink outline-none focus:border-pos-accent';
@@ -37,10 +38,10 @@ export function QuarterSheetPanel({ tans }: { tans: string[] }) {
       <h2 className="text-[14px] font-semibold text-pos-ink">This quarter&apos;s payments</h2>
       <p className="text-[13px] text-pos-ink/65">Paste your working sheet: one row per payment with its challan. Headings needed: BSR code, challan no, challan date, section, PAN, name, amount paid, paid on, TDS (and optionally deducted on, deposited, rate, reason, certificate, interest, fee).</p>
       <div className="flex flex-wrap gap-2 text-[13px] text-pos-ink/60">
-        <select aria-label="TAN" value={tan || tans[0] || ''} onChange={(e) => setTan(e.target.value)} className={`${input} font-mono`}>{tans.map((t) => <option key={t}>{t}</option>)}</select>
-        <select aria-label="Form" value={form} onChange={(e) => setForm(e.target.value as typeof form)} className={input}>{(['140', '138', '144', '143'] as const).map((f) => <option key={f} value={f}>Form {f}</option>)}</select>
-        <select aria-label="Tax year" value={taxYear} onChange={(e) => setTaxYear(Number(e.target.value))} className={input}>{[2026, 2027].map((y) => <option key={y} value={y}>TY {y}-{String((y + 1) % 100).padStart(2, '0')}</option>)}</select>
-        <select aria-label="Quarter" value={quarter} onChange={(e) => setQuarter(Number(e.target.value))} className={input}>{[1, 2, 3, 4].map((q) => <option key={q} value={q}>Q{q}</option>)}</select>
+        <Select aria-label="TAN" value={tan || tans[0] || ''} onChange={(e) => setTan(e.target.value)} className={`${input} font-mono`}>{tans.map((t) => <option key={t}>{t}</option>)}</Select>
+        <Select aria-label="Form" value={form} onChange={(e) => setForm(e.target.value as typeof form)} className={input}>{(['140', '138', '144', '143'] as const).map((f) => <option key={f} value={f}>Form {f}</option>)}</Select>
+        <Select aria-label="Tax year" value={taxYear} onChange={(e) => setTaxYear(Number(e.target.value))} className={input}>{[2026, 2027].map((y) => <option key={y} value={y}>TY {y}-{String((y + 1) % 100).padStart(2, '0')}</option>)}</Select>
+        <Select aria-label="Quarter" value={quarter} onChange={(e) => setQuarter(Number(e.target.value))} className={input}>{[1, 2, 3, 4].map((q) => <option key={q} value={q}>Q{q}</option>)}</Select>
       </div>
       <div className="flex flex-wrap gap-4">
         <TemplateLink fileName="quarter-payments-template.csv" label="Payments template" headers={['BSR Code', 'Challan No', 'Challan Date', 'Section', 'PAN', 'Name', 'Amount Paid', 'Paid On', 'TDS', 'Deducted On', 'Reason', 'Certificate']} example={['0510308', '417', '07/11/2026', '1027', 'ABCPK1234L', 'Dr Kaur', '60000', '15/10/2026', '6000', '15/10/2026', '', '']} />

@@ -5,6 +5,7 @@ import { AlertTriangle, Download } from 'lucide-react';
 import { DEDUCTOR_TYPES, GOVERNMENT_DEDUCTOR_TYPES, MINISTRY_CODES, PROTEAN_STATE_CODES, STATE_GOVERNMENT_TYPES } from '@synextax/tax-engine';
 import { useAuth } from '../../context/AuthContext';
 import { FvuRun } from './FvuRun';
+import { Select } from '../ui/Select';
 
 interface ReturnRow { id: string; form_code: string; quarter: string; tax_year: number; workflow_status: string; source?: string; total_deductees: number }
 interface Addr { line1: string; line2?: string; line3?: string; line4?: string; district?: string; state: string; pin: string }
@@ -21,9 +22,9 @@ function AddressFields({ value, onChange, label }: { value: Addr; onChange: (a: 
       <input aria-label={`${label} flat or building`} placeholder="Flat, door or building" maxLength={25} className={input} value={value.line1} onChange={set('line1')} />
       <input aria-label={`${label} road`} placeholder="Road or street" maxLength={25} className={input} value={value.line3 ?? ''} onChange={set('line3')} />
       <input aria-label={`${label} district`} placeholder="District" maxLength={25} className={input} value={value.district ?? ''} onChange={set('district')} />
-      <select aria-label={`${label} state`} className={input} value={value.state} onChange={set('state')}>
+      <Select aria-label={`${label} state`} className={input} value={value.state} onChange={set('state')}>
         {STATES.map((s) => <option key={s} value={s}>{s}</option>)}
-      </select>
+      </Select>
       <input aria-label={`${label} PIN`} placeholder="PIN" inputMode="numeric" maxLength={6} className={input} value={value.pin} onChange={set('pin')} />
     </fieldset>
   );
@@ -150,9 +151,9 @@ export function StatementPanel({ tan }: { tan: string }) {
         <form onSubmit={saveDetails} className="pos-card space-y-4 p-4" aria-label="Deductor details for the statement">
           <h3 className="text-[13.5px] font-semibold text-pos-ink">Deductor and responsible person</h3>
           <div className="grid gap-2 sm:grid-cols-4">
-            <select aria-label="Deductor category" className={input} value={d.deductorType} onChange={(e) => setD({ ...d, deductorType: e.target.value })}>
+            <Select aria-label="Deductor category" className={input} value={d.deductorType} onChange={(e) => setD({ ...d, deductorType: e.target.value })}>
               {Object.entries(DEDUCTOR_TYPES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-            </select>
+            </Select>
             <input aria-label="Deductor email" placeholder="Deductor email" className={input} value={d.deductorEmail} onChange={(e) => setD({ ...d, deductorEmail: e.target.value })} />
             <input aria-label="Deductor phone" placeholder="Phone (10 digits)" inputMode="numeric" maxLength={10} className={input} value={d.deductorPhone} onChange={(e) => setD({ ...d, deductorPhone: e.target.value.replace(/\D/g, '') })} />
             <input aria-label="Deductor GSTIN" placeholder="GSTIN (optional)" maxLength={15} className={input} value={d.gstin} onChange={(e) => setD({ ...d, gstin: e.target.value.toUpperCase() })} />
@@ -162,16 +163,16 @@ export function StatementPanel({ tan }: { tan: string }) {
             <fieldset className="grid gap-2 sm:grid-cols-4">
               <legend className="mb-1 text-[12px] font-medium text-pos-ink/55">Government deductor</legend>
               {STATE_GOVERNMENT_TYPES.has(d.deductorType) && (
-                <select aria-label="State of the government body" className={input} value={d.govState} onChange={(e) => setD({ ...d, govState: e.target.value })}>
+                <Select aria-label="State of the government body" className={input} value={d.govState} onChange={(e) => setD({ ...d, govState: e.target.value })}>
                   <option value="">State</option>
                   {Object.entries(PROTEAN_STATE_CODES).map(([name, code]) => <option key={code} value={code}>{name}</option>)}
-                </select>
+                </Select>
               )}
               {!STATE_GOVERNMENT_TYPES.has(d.deductorType) || ['E', 'H', 'N'].includes(d.deductorType) ? (
-                <select aria-label="Ministry" className={input} value={d.ministry} onChange={(e) => setD({ ...d, ministry: e.target.value })}>
+                <Select aria-label="Ministry" className={input} value={d.ministry} onChange={(e) => setD({ ...d, ministry: e.target.value })}>
                   <option value="">Ministry</option>
                   {Object.entries(MINISTRY_CODES).map(([code, name]) => <option key={code} value={code}>{code} {name}</option>)}
-                </select>
+                </Select>
               ) : null}
               {d.ministry === '99' && <input aria-label="Ministry name" placeholder="Ministry name" maxLength={150} className={input} value={d.ministryOther} onChange={(e) => setD({ ...d, ministryOther: e.target.value })} />}
               <input aria-label="AIN" placeholder="AIN of PAO, TO or CDDO (book adjustment)" maxLength={7} className={`${input} font-mono uppercase`} value={d.ain} onChange={(e) => setD({ ...d, ain: e.target.value })} />

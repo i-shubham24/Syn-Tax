@@ -518,37 +518,26 @@ export default function ReconPage() {
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
       <GstCommandBar currentStep="RECONCILED" />
-      {/* Top Breadcrumb & Metadata Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-pos-line pb-4">
+      {/* Heading and the page's two actions: bring in 2B, then match. */}
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-xs text-pos-accent">
-            <GitCompare className="w-4 h-4" />
-            <span>GSTR-2B against the purchase register</span>
-          </div>
-          <h1 className="text-xl sm:text-2xl font-semibold text-pos-ink tracking-tight mt-1">
-            Reconciliation &amp; Invoice Management System
-          </h1>
+          <h1 className="text-[clamp(22px,2vw,28px)] font-semibold tracking-[-0.03em] text-pos-ink">2B and purchases</h1>
+          <p className="mt-1 max-w-2xl text-[13.5px] text-pos-ink/60">
+            The purchase register matched with GSTR-2B: exact matches first, then invoice numbers written differently, then value differences to take up with the supplier.
+          </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          <div className="bg-pos-muted border border-pos-line px-3 py-1.5 rounded-md">
-            <span className="text-pos-ink/60">GSTIN: </span>
-            <span className="text-pos-ink font-semibold font-mono">{activeGstin}</span>
-          </div>
-          <div className="bg-pos-muted border border-pos-line px-3 py-1.5 rounded-md">
-            <span className="text-pos-ink/60">Period: </span>
-            <span className="text-pos-accent font-semibold font-mono">{activePeriodLabel}</span>
-          </div>
-          <label className="cursor-pointer inline-flex items-center gap-1.5 rounded-md border border-pos-line bg-pos-surface px-3 py-1.5 font-semibold text-pos-ink hover:border-pos-accent">
+        <div className="flex flex-wrap items-center gap-2 text-[12.5px]">
+          <label className="cursor-pointer inline-flex items-center gap-1.5 rounded-full border border-pos-line bg-pos-surface px-3 py-1.5 font-semibold text-pos-ink hover:border-pos-accent">
             <input type="file" accept=".json" onChange={handleUploadTwoBFile} className="hidden" />
-            <FileJson className="w-3.5 h-3.5 text-emerald-600" />
+            <FileJson className="w-3.5 h-3.5 text-[#147a3a] dark:text-mint" />
             <span>{uploadingTwoB ? 'Uploading...' : 'Upload 2B JSON'}</span>
           </label>
           <button
             type="button"
             onClick={handleRunRecon}
             disabled={runningRecon}
-            className="inline-flex items-center gap-1.5 rounded-md bg-pos-accent px-3 py-1.5 font-semibold text-white hover:bg-pos-accent-deep disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-full bg-pos-ink px-3 py-1.5 font-semibold text-pos-surface hover:bg-pos-ink-deep disabled:opacity-50"
           >
             <Play className="w-3.5 h-3.5" />
             <span>{runningRecon ? 'Matching...' : 'Run 4-Pass Recon'}</span>
@@ -558,18 +547,18 @@ export default function ReconPage() {
 
       {/* 48-Hour Pre-14th Deemed Acceptance Guard Banner */}
       {unactionedRiskCount > 0 && (
-        <div className="bg-amber-50 dark:bg-amber-950/80 border border-amber-300/80 dark:border-amber-500/50 rounded-xl p-4 flex items-start gap-3.5 shadow-lg shadow-amber-500/5">
-          <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+        <div className="bg-sky/10 border border-sky/40 rounded-xl p-4 flex items-start gap-3.5 shadow-lg">
+          <AlertTriangle className="w-5 h-5 text-sky-deep dark:text-sky shrink-0 mt-0.5" />
           <div className="space-y-1 text-xs">
-            <div className="flex items-center gap-2 font-semibold text-amber-900 dark:text-amber-300">
+            <div className="flex items-center gap-2 font-semibold text-pos-ink">
               <span>Statutory Alert: 48-Hour Pre-14th Deemed Acceptance Guard</span>
-              <span className="bg-amber-500/15 dark:bg-amber-500/25 text-amber-900 dark:text-amber-300 text-[12px] px-2 py-0.5 rounded font-mono border border-amber-500/30 dark:border-amber-500/50 font-bold">
+              <span className="bg-sky/15 dark:bg-sky/25 text-pos-ink text-[12px] px-2 py-0.5 rounded font-mono border border-sky/40 font-bold">
                 {unactionedRiskCount} At-Risk Record(s)
               </span>
             </div>
-            <p className="text-amber-950 dark:text-amber-100 leading-relaxed">
+            <p className="text-pos-ink leading-relaxed">
               Under Section 38 & IMS Rules, any invoice left with status{' '}
-              <span className="font-mono font-bold text-amber-950 dark:text-amber-200">NONE</span> on the 14th cutoff is automatically deemed
+              <span className="font-mono font-bold text-pos-ink">NONE</span> on the 14th cutoff is automatically deemed
               accepted. We flagged {unactionedRiskCount} unactioned invoice(s) exceeding the ₹25,000 threshold or falling
               under Section 17(5) blocked credit (e.g. Golden Temple Roadways). Take action now to avoid erroneous ITC
               claims and Section 50 interest penalties.
@@ -598,7 +587,7 @@ export default function ReconPage() {
 
         <div className="bg-pos-muted border border-pos-line p-3 rounded-lg">
           <span className="text-[12px] font-mono text-pos-ink/60 font-semibold">Pass 2: Fuzzy</span>
-          <p className="text-xl font-semibold text-[#3A6FE8] mt-1">
+          <p className="text-xl font-semibold text-sky-deep dark:text-sky mt-1">
             {items.filter((it) => it.status === 'FUZZY_MATCH').length}
           </p>
           <span className="text-[12px] text-pos-ink/60">Normalized FY Tokens</span>
@@ -606,7 +595,7 @@ export default function ReconPage() {
 
         <div className="bg-pos-muted border border-pos-line p-3 rounded-lg">
           <span className="text-[12px] font-mono text-pos-ink/60 font-semibold">Pass 3: Value / Doc</span>
-          <p className="text-xl font-semibold text-[#C2410C] mt-1">
+          <p className="text-xl font-semibold text-sky-deep dark:text-sky mt-1">
             {items.filter((it) => it.status === 'MISMATCH_VALUE' || it.status === 'MISMATCH_DOCTYPE' || it.status === 'PROBABLE_MATCH').length}
           </p>
           <span className="text-[12px] text-pos-ink/60">Value, Date or Doc Diff</span>
@@ -622,7 +611,7 @@ export default function ReconPage() {
 
         <div className="bg-pos-muted border border-pos-line p-3 rounded-lg">
           <span className="text-[12px] font-mono text-pos-ink/60 font-semibold">Blocked / Deferred</span>
-          <p className="text-xl font-semibold text-amber-700 dark:text-amber-400 mt-1 tabular-nums">
+          <p className="text-xl font-semibold text-sky-deep dark:text-sky mt-1 tabular-nums">
             &#8377;{parseFloat(summaryMetrics.totalItcNotAvailable).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
           </p>
           <span className="text-[12px] text-pos-ink/60">
@@ -671,7 +660,7 @@ export default function ReconPage() {
           <span className="text-pos-ink/60">Hotkeys:</span>
           <span className="px-1.5 py-0.5 rounded bg-pos-muted text-pos-green font-semibold border border-pos-line">A</span> Accept
           <span className="px-1.5 py-0.5 rounded bg-pos-muted text-pos-red font-semibold border border-pos-line">R</span> Reject
-          <span className="px-1.5 py-0.5 rounded bg-pos-muted text-[#C2410C] font-semibold border border-pos-line">P</span> Pending
+          <span className="px-1.5 py-0.5 rounded bg-pos-muted text-sky-deep dark:text-sky font-semibold border border-pos-line">P</span> Pending
         </div>
       </div>
 
@@ -700,7 +689,7 @@ export default function ReconPage() {
                   <tr
                     key={item.id}
                     className={`hover:bg-pos-tint transition-colors ${
-                      item.isAmendedPostAcceptance ? 'bg-amber-50/70 dark:bg-amber-950/50 border-l-4 border-amber-500' : ''
+                      item.isAmendedPostAcceptance ? 'bg-sky/10 border-l-4 border-sky/40' : ''
                     }`}
                   >
                     {/* Status Badge */}
@@ -712,31 +701,31 @@ export default function ReconPage() {
                         </span>
                       )}
                       {item.status === 'FUZZY_MATCH' && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[12px] font-mono font-semibold bg-[#3A6FE8]/10 text-[#3A6FE8] border border-[#3A6FE8]/30">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[12px] font-mono font-semibold bg-[#3A6FE8]/10 text-sky-deep dark:text-sky border border-sky/40">
                           <GitCompare className="w-3 h-3" />
                           <span>Fuzzy (96%)</span>
                         </span>
                       )}
                       {(item.status === 'PURCHASE_NOT_IN_2B' || item.status === 'VENDOR_NOT_IN_2B') && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[12px] font-mono font-semibold bg-rose-500/10 text-pos-red border border-pos-red/30">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[12px] font-mono font-semibold bg-pos-muted text-pos-red border border-pos-red/30">
                           <AlertTriangle className="w-3 h-3" />
                           <span>Missing in 2B</span>
                         </span>
                       )}
                       {item.status === 'MISMATCH_VALUE' && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[12px] font-mono font-semibold bg-amber-500/15 text-[#C2410C] border border-amber-500/30">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[12px] font-mono font-semibold bg-sky/15 text-sky-deep dark:text-sky border border-sky/40">
                           <AlertTriangle className="w-3 h-3" />
                           <span>Value Mismatch</span>
                         </span>
                       )}
                       {item.status === 'MISMATCH_DOCTYPE' && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[12px] font-mono font-semibold bg-rose-500/10 text-pos-red border border-pos-red/30">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[12px] font-mono font-semibold bg-pos-muted text-pos-red border border-pos-red/30">
                           <XCircle className="w-3 h-3" />
                           <span>Doc Type Clash</span>
                         </span>
                       )}
                       {item.status === 'PROBABLE_MATCH' && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[12px] font-mono font-semibold bg-amber-500/10 text-amber-700 border border-amber-500/30">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[12px] font-mono font-semibold bg-sky/15 text-sky-deep dark:text-sky border border-sky/40">
                           <Clock className="w-3 h-3" />
                           <span>Probable (Date)</span>
                         </span>
@@ -748,7 +737,7 @@ export default function ReconPage() {
                         </span>
                       )}
                       {item.status === 'VENDOR_NOT_IN_PR' && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[12px] font-mono font-semibold bg-indigo-500/10 text-[#3A6FE8] border border-[#3A6FE8]/30">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[12px] font-mono font-semibold bg-sky/15 text-sky-deep dark:text-sky border border-sky/40">
                           <Info className="w-3 h-3" />
                           <span>Unrecorded PR</span>
                         </span>
@@ -782,8 +771,8 @@ export default function ReconPage() {
 
                       {/* Amended Post-Acceptance Side-by-Side Delta Badge */}
                       {item.isAmendedPostAcceptance && item.originalTaxableValue && (
-                        <div className="mt-1 p-2 rounded bg-amber-100/90 dark:bg-amber-900/40 border border-amber-300 dark:border-amber-700/60 text-[12px] text-left">
-                          <div className="flex items-center justify-between text-amber-900 dark:text-amber-300 font-semibold">
+                        <div className="mt-1 p-2 rounded bg-sky/10 border border-sky/40 text-[12px] text-left">
+                          <div className="flex items-center justify-between text-pos-ink font-semibold">
                             <span>Amended by Supplier</span>
                             <span className="text-pos-accent dark:text-sky-400 font-mono font-bold">
                               +₹
@@ -792,7 +781,7 @@ export default function ReconPage() {
                               ).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                             </span>
                           </div>
-                          <div className="text-amber-800 dark:text-amber-200/90 mt-0.5 font-mono">
+                          <div className="text-sky-deep dark:text-sky mt-0.5 font-mono">
                             Original: ₹
                             {parseFloat(item.originalTaxableValue).toLocaleString('en-IN', {
                               minimumFractionDigits: 2,
@@ -805,7 +794,7 @@ export default function ReconPage() {
                               onChange={() => toggleDeltaAck(item.id)}
                               className="rounded bg-pos-muted border-pos-line text-pos-green focus:ring-0 w-3 h-3"
                             />
-                            <span className="text-[11px] text-amber-900 dark:text-amber-300 font-medium">Verify & acknowledge delta</span>
+                            <span className="text-[11px] text-pos-ink font-medium">Verify & acknowledge delta</span>
                           </label>
                         </div>
                       )}
@@ -845,7 +834,7 @@ export default function ReconPage() {
                           type="button"
                           onClick={() => triggerVendorChaser(item)}
                           title="Generate Section 16(2)(aa) chaser notice for WhatsApp/Email"
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[12px] font-semibold text-pos-accent bg-pos-accent/10 hover:bg-pos-accent hover:text-white border border-pos-accent/30 transition-colors"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[12px] font-semibold text-pos-accent bg-pos-ink/10 hover:bg-pos-ink hover:text-pos-surface border border-pos-accent/30 transition-colors"
                         >
                           <Send className="w-3 h-3" />
                           <span>Chaser</span>
@@ -857,7 +846,7 @@ export default function ReconPage() {
                             title="Accept in IMS (Hotkey A)"
                             className={`px-2 py-1 rounded text-[12px] font-mono font-semibold transition-colors ${
                               isAccepted
-                                ? 'bg-pos-accent text-white shadow-sm'
+                                ? 'bg-pos-ink text-pos-surface shadow-sm'
                                 : 'text-pos-ink/60 hover:text-pos-accent hover:bg-pos-muted'
                             }`}
                           >
@@ -879,8 +868,8 @@ export default function ReconPage() {
                             title="Pending in IMS (Hotkey P)"
                             className={`px-2 py-1 rounded text-[12px] font-mono font-semibold transition-colors ${
                               isPending
-                                ? 'bg-amber-500 text-white shadow-sm'
-                                : 'text-pos-ink/60 hover:text-[#C2410C] hover:bg-pos-muted'
+                                ? 'bg-sky text-white shadow-sm'
+                                : 'text-pos-ink/60 hover:text-sky-deep dark:text-sky hover:bg-pos-muted'
                             }`}
                           >
                             P
@@ -987,7 +976,7 @@ export default function ReconPage() {
                     setTimeout(() => setChaserModal((m) => ({ ...m, copied: false })), 2000);
                   }
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-pos-muted border border-pos-line text-pos-ink font-semibold hover:bg-pos-line transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-pos-muted border border-pos-line text-pos-ink font-semibold hover:bg-pos-line transition-colors"
               >
                 {chaserModal.copied ? <Check className="w-3.5 h-3.5 text-pos-green" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{chaserModal.copied ? 'Copied' : 'Copy Notice'}</span>
@@ -997,7 +986,7 @@ export default function ReconPage() {
                   href={chaserModal.whatsappUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-pos-accent hover:bg-pos-accent-deep text-white font-semibold shadow-md transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-pos-ink hover:bg-pos-ink-deep text-pos-surface font-semibold shadow-md transition-colors"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>Send via WhatsApp</span>

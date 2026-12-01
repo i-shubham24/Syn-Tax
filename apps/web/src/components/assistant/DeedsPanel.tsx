@@ -4,6 +4,7 @@ import React, { useMemo, useState } from 'react';
 import { Download, Printer } from 'lucide-react';
 import { DEED_REVIEW_NOTE, DEED_TEMPLATES, missingDeedFields, renderDeedHtml } from '@synextax/tax-engine';
 import { areaCls, btnCls, downloadFile, ghostCls, inputCls, openPrintable } from './shared';
+import { Select } from '../ui/Select';
 
 /** Deeds, agreements and board resolutions from fixed templates. Runs in the browser; no model. */
 export function DeedsPanel() {
@@ -19,13 +20,13 @@ export function DeedsPanel() {
     <div className="grid gap-4 xl:grid-cols-[minmax(0,460px)_1fr]">
       <div className="pos-card space-y-3 p-4">
         <label className="block text-[12px] text-pos-ink/60">Template
-          <select className={inputCls} value={id} onChange={(e) => setId(e.target.value)}>
+          <Select className={inputCls} value={id} onChange={(e) => setId(e.target.value)}>
             {groups.map((g) => (
               <optgroup key={g} label={g}>
                 {DEED_TEMPLATES.filter((x) => x.group === g).map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}
               </optgroup>
             ))}
-          </select>
+          </Select>
         </label>
         {t.fields.map((f) => (
           <label key={`${t.id}-${f.key}`} className="block text-[12px] text-pos-ink/60">{f.label}{f.required ? '' : ' (optional)'}

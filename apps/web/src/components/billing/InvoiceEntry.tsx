@@ -4,6 +4,7 @@ import React, { useMemo, useState } from 'react';
 import { BILLING_GST_RATES, billingFinancialYear, BILLING_UQC, computeBillingDoc } from '@synextax/tax-engine';
 import { useAuth } from '../../context/AuthContext';
 import { btnCls, type Customer, DOC_LABEL, errorText, Field, fyLabel, ghostCls, inputCls, inr, type Item, Notice, type Series, STATES, th, thr, td, tdr, today } from './shared';
+import { Select } from '../ui/Select';
 
 interface Line {
   itemId: string;
@@ -107,20 +108,20 @@ export function InvoiceEntry({ gstin, items, customers, series, onSaved }: { gst
         <div className="grid gap-3 sm:grid-cols-4">
           <Field label="Date"><input type="date" value={docDate} onChange={(e) => setDocDate(e.target.value)} className={inputCls} /></Field>
           <Field label="Series" hint={chosen ? `Next number ${chosen.nextDocNo}` : `No series for ${fy ? fyLabel(fy) : 'this year'}: add one in Settings`}>
-            <select value={chosen?.id ?? ''} onChange={(e) => setSeriesId(e.target.value)} className={inputCls}>
+            <Select value={chosen?.id ?? ''} onChange={(e) => setSeriesId(e.target.value)} className={inputCls}>
               {usable.map((s) => <option key={s.id} value={s.id}>{DOC_LABEL[s.docType]} {s.prefix || '(no prefix)'}</option>)}
-            </select>
+            </Select>
           </Field>
           <Field label="Customer">
-            <select value={customerId} onChange={(e) => { setCustomerId(e.target.value); setPos(''); }} className={inputCls}>
+            <Select value={customerId} onChange={(e) => { setCustomerId(e.target.value); setPos(''); }} className={inputCls}>
               <option value="">Choose</option>
               {customers.filter((c) => c.active).map((c) => <option key={c.id} value={c.id}>{c.legalName}{c.gstin ? ` (${c.gstin})` : ' (unregistered)'}</option>)}
-            </select>
+            </Select>
           </Field>
           <Field label="Place of supply" hint="Defaults to the customer's state">
-            <select value={placeOfSupply} onChange={(e) => setPos(e.target.value)} className={inputCls}>
+            <Select value={placeOfSupply} onChange={(e) => setPos(e.target.value)} className={inputCls}>
               {STATES.map(([code, name]) => <option key={code} value={code}>{code} {name}</option>)}
-            </select>
+            </Select>
           </Field>
           {docType !== 'INV' && (
             <>
@@ -146,14 +147,14 @@ export function InvoiceEntry({ gstin, items, customers, series, onSaved }: { gst
               const tax = c ? Number(c.igst) + Number(c.cgst) + Number(c.sgst) + Number(c.cess) : 0;
               return (
                 <tr key={i} className="border-t border-pos-line align-top">
-                  <td className="px-2 py-2"><select aria-label="Item" value={l.itemId} onChange={(e) => pickItem(i, e.target.value)} className={smallCls}><option value="">Free text</option>{items.filter((x) => x.active).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></td>
+                  <td className="px-2 py-2"><Select aria-label="Item" value={l.itemId} onChange={(e) => pickItem(i, e.target.value)} className={smallCls}><option value="">Free text</option>{items.filter((x) => x.active).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</Select></td>
                   <td className="px-2 py-2"><input aria-label="Description" value={l.description} maxLength={300} onChange={(e) => setLine(i, { description: e.target.value })} className={smallCls} /></td>
                   <td className="px-2 py-2"><input aria-label="HSN or SAC" value={l.hsn} maxLength={8} onChange={(e) => setLine(i, { hsn: e.target.value.trim() })} className={`${smallCls} w-24 font-mono`} /></td>
-                  <td className="px-2 py-2"><select aria-label="Unit" value={l.unit} onChange={(e) => setLine(i, { unit: e.target.value })} className={`${smallCls} w-20`}>{Object.keys(BILLING_UQC as Record<string, string>).map((u) => <option key={u} value={u}>{u}</option>)}</select></td>
+                  <td className="px-2 py-2"><Select aria-label="Unit" value={l.unit} onChange={(e) => setLine(i, { unit: e.target.value })} className={`${smallCls} w-20`}>{Object.keys(BILLING_UQC as Record<string, string>).map((u) => <option key={u} value={u}>{u}</option>)}</Select></td>
                   <td className="px-2 py-2"><input aria-label="Quantity" inputMode="decimal" value={l.quantity} onChange={(e) => setLine(i, { quantity: e.target.value })} className={`${smallCls} w-24 text-right font-mono`} /></td>
                   <td className="px-2 py-2"><input aria-label="Rate" inputMode="decimal" value={l.unitPrice} onChange={(e) => setLine(i, { unitPrice: e.target.value })} className={`${smallCls} w-28 text-right font-mono`} /></td>
                   <td className="px-2 py-2"><input aria-label="Discount" inputMode="decimal" value={l.discount} onChange={(e) => setLine(i, { discount: e.target.value })} className={`${smallCls} w-24 text-right font-mono`} /></td>
-                  <td className="px-2 py-2"><select aria-label="GST rate" value={l.gstRate} onChange={(e) => setLine(i, { gstRate: Number(e.target.value) })} className={`${smallCls} w-20`}>{(BILLING_GST_RATES as number[]).map((r) => <option key={r} value={r}>{r}</option>)}</select></td>
+                  <td className="px-2 py-2"><Select aria-label="GST rate" value={l.gstRate} onChange={(e) => setLine(i, { gstRate: Number(e.target.value) })} className={`${smallCls} w-20`}>{(BILLING_GST_RATES as number[]).map((r) => <option key={r} value={r}>{r}</option>)}</Select></td>
                   <td className={tdr}>{c ? inr(c.taxable) : ''}</td>
                   <td className={tdr}>{c ? inr(tax) : ''}</td>
                   <td className="px-2 py-2">{lines.length > 1 && <button type="button" className="text-[13px] text-pos-ink/70 hover:text-[#b91c1c]" onClick={() => setLines(lines.filter((_, k) => k !== i))}>Remove</button>}</td>

@@ -11,6 +11,7 @@ import {
 import { GstCommandBar } from '../../../../components/gst/GstCommandBar';
 import { useWorkspace } from '../../../../workspace/WorkspaceContext';
 import { useAuth } from '../../../../context/AuthContext';
+import { PageHead } from '../../../../components/ui/Workspace';
 
 interface ImportedPreviewRow {
   vendorGstin: string;
@@ -147,6 +148,8 @@ export default function GstImportSanitizerPage() {
   return (
     <div className="mx-auto max-w-7xl text-pos-ink">
       <GstCommandBar currentStep="VALIDATED" />
+      <PageHead title="Import a register" description="Bring in a sales or purchase register as Tally or Busy exports it. Rows are cleaned and checked before anything is saved." />
+
 
       <div className="space-y-6">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -173,7 +176,7 @@ export default function GstImportSanitizerPage() {
                 type="button"
                 onClick={handleLoadSampleCsv}
                 disabled={loading}
-                className="rounded-xl border border-pos-line bg-pos-muted px-4 py-2 text-[13px] font-semibold text-pos-ink hover:border-pos-accent disabled:opacity-50"
+                className="rounded-full border border-pos-line bg-pos-muted px-4 py-2 text-[13px] font-semibold text-pos-ink hover:border-pos-accent disabled:opacity-50"
               >
                 Preview Sample CSV
               </button>
@@ -185,7 +188,7 @@ export default function GstImportSanitizerPage() {
 
           {/* Portal GSTR-2B JSON Upload */}
           <div className="rounded-2xl border-2 border-dashed border-pos-line bg-pos-surface p-6 text-center transition-colors hover:border-pos-accent">
-            <FileJson className="mx-auto h-9 w-9 text-emerald-600" />
+            <FileJson className="mx-auto h-9 w-9 text-[#147a3a] dark:text-mint" />
             <h3 className="mt-3 font-display font-semibold text-[16px]">
               Upload Portal GSTR-2B JSON
             </h3>
@@ -193,7 +196,7 @@ export default function GstImportSanitizerPage() {
               Imports B2B, CDNR, and B2BA tables for GSTIN {gstin} while preserving existing IMS actions.
             </p>
             <div className="mt-4 flex justify-center">
-              <label className="cursor-pointer rounded-xl bg-emerald-600 px-5 py-2 text-[13px] font-semibold text-white shadow-xs hover:bg-emerald-700">
+              <label className="cursor-pointer rounded-full bg-mint text-[#141416] px-5 py-2 text-[13px] font-semibold shadow-xs hover:opacity-90">
                 <input
                   type="file"
                   accept=".json"
@@ -208,7 +211,7 @@ export default function GstImportSanitizerPage() {
             )}
             {twoBReport && (
               <div className="mt-4 rounded-xl border border-pos-line bg-pos-muted/50 p-3 text-left text-[12px] space-y-1">
-                <p className="font-semibold text-emerald-700">
+                <p className="font-semibold text-[#147a3a] dark:text-mint">
                   Imported {twoBReport.saved} of {twoBReport.documentsInFile} documents ({twoBReport.period})
                 </p>
                 <p className="text-pos-ink/70">
@@ -231,13 +234,13 @@ export default function GstImportSanitizerPage() {
               </div>
               <div className="border-l border-pos-line pl-4">
                 <span className="text-pos-ink/50 text-[11px] block">Ready to Import</span>
-                <span className="font-mono font-bold text-emerald-600">
+                <span className="font-mono font-bold text-[#147a3a] dark:text-mint">
                   {report.readyToImport} / {report.rowsRead}
                 </span>
               </div>
               <div className="border-l border-pos-line pl-4">
                 <span className="text-pos-ink/50 text-[11px] block">Duplicates Stripped</span>
-                <span className="font-mono font-bold text-amber-600">{report.duplicates}</span>
+                <span className="font-mono font-bold text-sky-deep dark:text-sky">{report.duplicates}</span>
               </div>
               <div className="border-l border-pos-line pl-4">
                 <span className="text-pos-ink/50 text-[11px] block">Not Imported</span>
@@ -250,7 +253,7 @@ export default function GstImportSanitizerPage() {
                 type="button"
                 onClick={() => submitRegisterFile(selectedFile.fileName, selectedFile.content, true)}
                 disabled={loading || !!report.committed || report.readyToImport === 0}
-                className="flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2 text-[13px] font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                className="flex items-center gap-2 rounded-full bg-mint text-[#141416] px-5 py-2 text-[13px] font-semibold hover:opacity-90 disabled:opacity-50"
               >
                 <CheckCircle2 className="h-4 w-4" />
                 <span>
@@ -264,12 +267,12 @@ export default function GstImportSanitizerPage() {
         )}
 
         {report && report.notImported.length > 0 && (
-          <div className="rounded-xl border border-amber-300/70 bg-amber-50/70 dark:bg-amber-950/30 p-4 text-[12px] space-y-1.5">
-            <div className="flex items-center gap-2 font-semibold text-amber-900 dark:text-amber-300">
+          <div className="rounded-xl border border-sky/40 bg-sky/10 p-4 text-[12px] space-y-1.5">
+            <div className="flex items-center gap-2 font-semibold text-pos-ink">
               <AlertTriangle className="h-4 w-4" />
               <span>Skipped / Invalid Register Rows ({report.notImported.length})</span>
             </div>
-            <ul className="space-y-1 font-mono text-[11.5px] text-amber-900/80 dark:text-amber-200/80">
+            <ul className="space-y-1 font-mono text-[11.5px] text-pos-ink/80">
               {report.notImported.slice(0, 10).map((item, idx) => (
                 <li key={idx}>
                   Row {item.rowNumber}: {item.reason}
@@ -280,9 +283,9 @@ export default function GstImportSanitizerPage() {
         )}
 
         {report && report.preview.length > 0 && (
-          <div className="overflow-x-auto rounded-2xl border border-pos-line bg-pos-surface shadow-sm">
+          <div className="overflow-x-auto pos-card">
             <table className="w-full min-w-[680px] text-left text-[13px]">
-              <thead className="bg-[#141619] text-white text-[11.5px] uppercase font-semibold">
+              <thead className="bg-pos-ink text-pos-surface text-[11.5px] font-semibold">
                 <tr>
                   <th className="px-4 py-3">Vendor GSTIN</th>
                   <th className="px-4 py-3">Supplier Name</th>
@@ -305,7 +308,7 @@ export default function GstImportSanitizerPage() {
                       <td className="px-3 py-3 font-mono font-semibold text-pos-ink">{r.invoiceNum}</td>
                       <td className="px-3 py-3 font-mono text-pos-ink/60">{r.invoiceDate}</td>
                       <td className="px-4 py-3 text-right font-mono text-pos-ink">&#8377;{r.taxableValue}</td>
-                      <td className="px-4 py-3 text-right font-mono text-emerald-700">&#8377;{taxSum.toFixed(2)}</td>
+                      <td className="px-4 py-3 text-right font-mono text-[#147a3a] dark:text-mint">&#8377;{taxSum.toFixed(2)}</td>
                     </tr>
                   );
                 })}

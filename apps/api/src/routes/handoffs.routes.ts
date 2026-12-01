@@ -61,7 +61,7 @@ const assessmentYearFor = (ty: string) => {
 type Row = Record<string, any>;
 type Tx = { query: (sql: string, params?: unknown[]) => Promise<{ rows: any[]; rowCount?: number | null }> };
 
-const toHandoff = (r: Row) => ({
+export const toHandoff = (r: Row) => ({
   id: r.id,
   key: r.dedupe_key,
   kind: r.kind,
@@ -350,23 +350,55 @@ export async function handoffsRoutes(fastify: FastifyInstance) {
   });
 
   /**
-   * Challans recorded for a client between two dates, for matching against a bank statement in the
-   * browser. Only TDS challans are kept in SynTax today, so `checked` tells the page which kinds of
-   * payment it can match; GST and income-tax debits are shown as not checked rather than raised.
+   * Tax payments recorded for a client between two dates, for matching against a bank statement in
+   * the browser:
+   *   TDS         the TDS challans (CIN, or BSR code and challan number)
+   *   GST         the cash paid in each GSTR-3B, dated when the return was filed
+   *   INCOME_TAX  advance and self-assessment tax entered in the client's saved returns
+   * `checked` lists the kinds this firm has any record of; the page shows the rest as not checked.
    */
   fastify.get('/challans', async (request, reply) => {
     const q = z.object({ entityId: UUID, from: z.string().regex(ISO_DATE), to: z.string().regex(ISO_DATE) }).safeParse(request.query ?? {});
     if (!q.success) return reply.status(400).send({ error: 'Invalid' });
-    const rows = await db.withTenantTransaction(ctx(request), async (c) =>
-      (
+    const { entityId, from, to } = q.data;
+    const out = await db.withTenantTransaction(ctx(request), async (c) => {
+      const tds = (
         await c.query(
           `SELECT id, deposit_date::text AS date, total_challan_amount AS amount, coalesce(csi_cin, bsr_code || challan_no::text) AS reference
              FROM public.tds_challans WHERE entity_id = $1 AND deposit_date BETWEEN $2 AND $3`,
-          [q.data.entityId, q.data.from, q.data.to],
+          [entityId, from, to],
         )
-      ).rows,
-    );
-    return reply.send({ checked: ['TDS'], challans: rows.map((r: Row) => ({ id: r.id, kind: 'TDS', date: r.date, amount: Number(r.amount), reference: r.reference })) });
+      ).rows.map((r: Row) => ({ id: r.id, kind: 'TDS', date: r.date, amount: Number(r.amount), reference: r.reference }));
+      const gst = (
+        await c.query(
+          `SELECT id, (filed_at AT TIME ZONE 'Asia/Kolkata')::date::text AS date, net_cash_paid AS amount, arn AS reference
+             FROM public.gst_filings
+            WHERE entity_id = $1 AND return_type = 'GSTR3B' AND net_cash_paid > 0 AND filed_at IS NOT NULL
+              AND (filed_at AT TIME ZONE 'Asia/Kolkata')::date BETWEEN ($2::date - 10) AND ($3::date + 10)`,
+          [entityId, from, to],
+        )
+      ).rows.map((r: Row) => ({ id: r.id, kind: 'GST', date: r.date, amount: Number(r.amount), reference: r.reference }));
+      // Saved returns keep their dated tax payments in input.payments: [{ date, amount, bsr?, serial? }].
+      const itr = (
+        await c.query(
+          `SELECT r.id || ':' || (p.ord - 1) AS id, p.item->>'date' AS date, (p.item->>'amount')::numeric AS amount,
+                  coalesce(p.item->>'bsr', '') || coalesce(p.item->>'serial', '') AS reference
+             FROM public.itr_returns r,
+                  jsonb_array_elements(coalesce(r.input->'payments', '[]'::jsonb)) WITH ORDINALITY AS p(item, ord)
+            WHERE r.entity_id = $1 AND (p.item->>'date') BETWEEN $2 AND $3`,
+          [entityId, from, to],
+        )
+      ).rows.map((r: Row) => ({ id: r.id, kind: 'INCOME_TAX', date: r.date, amount: Number(r.amount), reference: r.reference || null }));
+      const kinds = await c.query(
+        `SELECT EXISTS (SELECT 1 FROM public.tds_challans WHERE entity_id = $1) AS tds,
+                EXISTS (SELECT 1 FROM public.gst_filings WHERE entity_id = $1 AND return_type = 'GSTR3B' AND filed_at IS NOT NULL) AS gst,
+                EXISTS (SELECT 1 FROM public.itr_returns WHERE entity_id = $1) AS itr`,
+        [entityId],
+      );
+      const k = kinds.rows[0] as { tds: boolean; gst: boolean; itr: boolean };
+      return { challans: [...tds, ...gst, ...itr], checked: [k.tds && 'TDS', k.gst && 'GST', k.itr && 'INCOME_TAX'].filter(Boolean) };
+    });
+    return reply.send(out);
   });
 
   /**

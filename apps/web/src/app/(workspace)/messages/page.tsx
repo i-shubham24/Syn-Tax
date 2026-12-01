@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { MessageSquare, Plus } from 'lucide-react';
 import { useAuth } from '../../../context/AuthContext';
 import { MessageThread } from '../../../components/messages/MessageThread';
+import { Select } from '../../../components/ui/Select';
 
 interface Conversation { entityId: string; entityName: string; lastMessageAt: string | null; lastSide: 'FIRM' | 'CLIENT' | null; unread: number; preview: string | null; clientLogins: number }
 interface Entity { id: string; name: string; clientLogins: number }
@@ -67,7 +68,7 @@ export default function MessagesPage() {
             </button>
           </div>
           {picking && (
-            <select
+            <Select
               aria-label="Start a conversation with"
               value=""
               onChange={(e) => {
@@ -83,7 +84,7 @@ export default function MessagesPage() {
                   {e.clientLogins ? '' : ' (no client login yet)'}
                 </option>
               ))}
-            </select>
+            </Select>
           )}
           <ul className="space-y-1">
             {conversations.map((c) => (
@@ -102,7 +103,7 @@ export default function MessagesPage() {
                       {c.lastSide === 'FIRM' ? 'You: ' : ''}
                       {c.preview ?? ''}
                     </span>
-                    {c.unread > 0 && <span className="shrink-0 rounded-full bg-pos-accent px-2 py-0.5 text-[12px] font-medium text-white">{c.unread}</span>}
+                    {c.unread > 0 && <span className="shrink-0 rounded-full bg-pos-ink px-2 py-0.5 text-[12px] font-medium text-pos-surface">{c.unread}</span>}
                   </span>
                 </button>
               </li>

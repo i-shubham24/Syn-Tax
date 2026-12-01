@@ -762,3 +762,23 @@ test('0044 handoffs: tenant isolation, one row per finding, dismissing needs a r
     /duplicate key|unique/i,
   );
 });
+
+/* *************************************************************************** */
+// 0045: a firm's products follow its plan
+test('0045 plan suites: packs leave out income tax, all-in-one plans include it', async () => {
+  const sub = id();
+  await db.query(
+    `INSERT INTO public.firm_subscriptions (id, firm_id, plan_code, current_period_start, current_period_end, plan_base_amount)
+     VALUES ($1, $2, 'GST_SIGN', '2026-12-01', '2027-11-30', 5999.00)`,
+    [sub, F.B],
+  );
+  let suites = (await db.query(`SELECT enabled_suites FROM public.firms WHERE id = $1`, [F.B])).rows[0].enabled_suites;
+  assert.deepEqual(suites, ['GST', 'SIGN', 'DESK']);
+  await db.query(`UPDATE public.firm_subscriptions SET plan_code = 'GROWTH_FIRM' WHERE id = $1`, [sub]);
+  suites = (await db.query(`SELECT enabled_suites FROM public.firms WHERE id = $1`, [F.B])).rows[0].enabled_suites;
+  assert.ok(suites.includes('DIRECT') && suites.includes('TDS'));
+  await assert.rejects(
+    db.query(`INSERT INTO public.firm_subscriptions (firm_id, plan_code, current_period_start, current_period_end, plan_base_amount) VALUES ($1, 'NOPE', '2026-12-01', '2027-11-30', 1)`, [F.B]),
+    /check/i,
+  );
+});

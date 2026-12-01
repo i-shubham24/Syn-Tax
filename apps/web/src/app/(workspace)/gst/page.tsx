@@ -200,7 +200,7 @@ export default function MasterInvoicesPage() {
       <h2 className="pt-4 text-[15px] font-semibold text-pos-ink">Sales register</h2>
       
       {/* 1. Filter Toolbar Row */}
-      <div className="flex flex-wrap items-center justify-between gap-4 bg-white dark:bg-[#17191C] p-3 sm:p-4 rounded-2xl border border-[#E5E7EB] dark:border-[#24272B] shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-4 bg-pos-surface p-3 sm:p-4 rounded-2xl border border-pos-line shadow-sm">
         
         {/* Left Segmented Status Filter Buttons */}
         <div className="flex items-center gap-1.5 overflow-x-auto text-xs">
@@ -218,8 +218,8 @@ export default function MasterInvoicesPage() {
                 onClick={() => setFilterStatus(tab.id)}
                 className={`px-3 py-1.5 rounded-lg font-semibold transition-colors whitespace-nowrap ${
                   isActive
-                    ? 'bg-[#2F8AE0] text-white shadow-sm'
-                    : 'text-[#646A73] dark:text-[#9BA1AA] hover:bg-[#FAFAFB] dark:hover:bg-slate-800'
+                    ? 'bg-pos-ink text-pos-surface shadow-sm'
+                    : 'text-pos-ink/60 hover:bg-pos-muted'
                 }`}
               >
                 {tab.label}
@@ -236,14 +236,14 @@ export default function MasterInvoicesPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search GSTIN, vendor, invoice no..."
-              className="w-full bg-[#FAFAFB] dark:bg-[#0E0F10] border border-[#E5E7EB] dark:border-[#24272B] rounded-full pl-3.5 pr-8 py-1.5 text-xs font-sans text-[#0E0F10] dark:text-white focus:outline-none focus:border-[#2F8AE0]"
+              className="w-full bg-pos-muted border border-pos-line rounded-full pl-3.5 pr-8 py-1.5 text-xs font-sans text-pos-ink focus:outline-none focus:border-sky"
             />
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-3.5 h-3.5 text-pos-ink/40 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           </div>
 
           <button
             type="button"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#E5E7EB] dark:border-[#24272B] bg-white dark:bg-[#17191C] hover:bg-[#FAFAFB] text-xs font-mono text-[#0E0F10] dark:text-white shrink-0"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-pos-line bg-pos-surface hover:bg-pos-muted text-xs font-mono text-pos-ink shrink-0"
           >
             <Filter className="w-3.5 h-3.5" />
             <span>Filter</span>
@@ -253,41 +253,41 @@ export default function MasterInvoicesPage() {
       </div>
 
       {filingFeedback && (
-        <div className="p-3.5 rounded-xl bg-[#DCFCE7] text-[#15803D] border border-[#16A34A]/30 text-xs flex items-center gap-2">
+        <div className="p-3.5 rounded-xl bg-mint/25 text-[#147a3a] dark:text-mint border border-[#16A34A]/30 text-xs flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{filingFeedback}</span>
         </div>
       )}
 
       {/* 2. Main Split Area: 72% Left Master Table + 28% Right Floating Inspector Card */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         
         {/* Left Master Table (8.5 cols ~ 72%) */}
-        <div className="lg:col-span-8 min-w-0 bg-white dark:bg-[#17191C] rounded-2xl border border-[#E5E7EB] dark:border-[#24272B] overflow-hidden shadow-sm flex flex-col">
+        <div className="xl:col-span-8 min-w-0 bg-pos-surface rounded-2xl border border-pos-line overflow-hidden shadow-sm flex flex-col">
           
           <div className="overflow-x-auto flex-1">
             <table className="w-full text-left text-xs border-collapse font-sans">
               
               {/* Solid Obsidian Header Bar (#141619) with Crisp White Bold Text */}
               <thead>
-                <tr className="bg-[#141619] text-white text-[12px] tracking-wider">
+                <tr className="bg-pos-ink text-pos-surface text-[12px]">
                   <th className="py-3 px-4 rounded-tl-xl">
                     <div className="flex items-center gap-1 cursor-pointer">
                       <span>Doc Ref</span>
-                      <span className="text-slate-400 text-[12px]">↕</span>
+                      <span className="text-pos-ink/40 text-[12px]">↕</span>
                     </div>
                   </th>
                   <th className="py-3 px-4">
                     <div className="flex items-center gap-1 cursor-pointer">
                       <span>Customer & GSTIN</span>
-                      <span className="text-slate-400 text-[12px]">↕</span>
+                      <span className="text-pos-ink/40 text-[12px]">↕</span>
                     </div>
                   </th>
                   <th className="py-3 px-3">POS</th>
                   <th className="py-3 px-4 text-right">
                     <div className="flex items-center justify-end gap-1 cursor-pointer">
                       <span>Taxable (₹)</span>
-                      <span className="text-slate-400 text-[12px]">↕</span>
+                      <span className="text-pos-ink/40 text-[12px]">↕</span>
                     </div>
                   </th>
                   <th className="py-3 px-3 text-center">Rate</th>
@@ -297,16 +297,16 @@ export default function MasterInvoicesPage() {
               </thead>
 
               {/* Rows with Zebra Tinting and Ultra-Soft Sky Blue Selected Highlight */}
-              <tbody className="divide-y divide-[#E5E7EB] dark:divide-[#24272B]">
+              <tbody className="divide-y divide-pos-line">
                 {filteredRows.map((row, idx) => {
                   const isSelected = row.id === selectedRowId;
-                  const zebraBg = idx % 2 === 0 ? 'bg-white dark:bg-[#17191C]' : 'bg-[#F9FAFB] dark:bg-[#121417]';
-                  const rowBg = isSelected ? 'bg-[#ECF4FD] dark:bg-[#2F8AE0]/15' : zebraBg;
+                  const zebraBg = idx % 2 === 0 ? 'bg-pos-surface' : 'bg-pos-muted';
+                  const rowBg = isSelected ? 'bg-sky/10' : zebraBg;
 
-                  let statusPill = 'bg-[#DCFCE7] text-[#15803D] dark:bg-[#15803D]/20 dark:text-[#5fe88a]';
-                  if (row.status === 'PENDING') statusPill = 'bg-[#FEF3C7] text-[#B45309] dark:bg-[#B45309]/20 dark:text-[#f2b53a]';
-                  if (row.status === 'MISMATCH') statusPill = 'bg-[#FEE2E2] text-[#B91C1C] dark:bg-[#B91C1C]/20 dark:text-[#f87171]';
-                  if (row.status === 'RECONCILED') statusPill = 'bg-[#ECF4FD] text-[#2F8AE0] dark:bg-[#2F8AE0]/20 dark:text-[#52B0F8]';
+                  let statusPill = 'bg-mint/25 text-[#147a3a] dark:text-mint';
+                  if (row.status === 'PENDING') statusPill = 'bg-sky/15 text-sky-deep dark:text-sky';
+                  if (row.status === 'MISMATCH') statusPill = 'bg-[#FEE2E2] text-[#B91C1C]';
+                  if (row.status === 'RECONCILED') statusPill = 'bg-sky/10 text-sky-deep dark:text-sky';
 
                   const totalTax = row.cgst + row.sgst + row.igst;
 
@@ -314,33 +314,33 @@ export default function MasterInvoicesPage() {
                     <tr
                       key={row.id}
                       onClick={() => setSelectedRowId(row.id)}
-                      className={`cursor-pointer transition-colors h-12 ${rowBg} hover:bg-[#ECF4FD]/70`}
+                      className={`cursor-pointer transition-colors h-12 ${rowBg} hover:bg-sky/10`}
                     >
-                      <td className="py-3 px-4 font-mono font-semibold text-[#0E0F10] dark:text-white">
+                      <td className="py-3 px-4 font-mono font-semibold text-pos-ink">
                         <div>{row.docNum}</div>
-                        <div className="text-[12px] text-[#646A73] dark:text-[#9BA1AA] font-normal">{row.docDate}</div>
+                        <div className="text-[12px] text-pos-ink/60 font-normal">{row.docDate}</div>
                       </td>
 
                       <td className="py-3 px-4">
-                        <div className="font-semibold text-[#0E0F10] dark:text-white text-xs">{row.counterparty}</div>
-                        <div className=" text-[12px] text-[#646A73] dark:text-[#9BA1AA]">{row.gstin}</div>
+                        <div className="font-semibold text-pos-ink text-xs">{row.counterparty}</div>
+                        <div className=" text-[12px] text-pos-ink/60">{row.gstin}</div>
                       </td>
 
-                      <td className="py-3 px-3 font-mono text-[12px] text-[#646A73] dark:text-[#9BA1AA]">
+                      <td className="py-3 px-3 font-mono text-[12px] text-pos-ink/60">
                         {row.pos}
                       </td>
 
-                      <td className="py-3 px-4 text-right font-mono font-semibold text-[#0E0F10] dark:text-white tabular-nums">
+                      <td className="py-3 px-4 text-right font-mono font-semibold text-pos-ink tabular-nums">
                         ₹ {row.taxableValue.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                       </td>
 
                       <td className="py-3 px-3 text-center font-mono text-[12px]">
-                        <span className="px-1.5 py-0.5 rounded bg-[#F1F5F9] dark:bg-slate-800 text-[#0E0F10] dark:text-white">
+                        <span className="px-1.5 py-0.5 rounded bg-[#F1F5F9] dark:bg-slate-800 text-pos-ink">
                           {row.rate}
                         </span>
                       </td>
 
-                      <td className="py-3 px-4 text-right font-mono font-semibold text-[#16A34A] tabular-nums">
+                      <td className="py-3 px-4 text-right font-mono font-semibold text-[#147a3a] dark:text-mint tabular-nums">
                         ₹ {totalTax.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                       </td>
 
@@ -357,20 +357,20 @@ export default function MasterInvoicesPage() {
           </div>
 
           {/* Bottom Pagination Bar */}
-          <div className="p-3.5 bg-white dark:bg-[#17191C] border-t border-[#E5E7EB] dark:border-[#24272B] flex items-center justify-between text-xs text-[#646A73] dark:text-[#9BA1AA]">
+          <div className="p-3.5 bg-pos-surface border-t border-pos-line flex items-center justify-between text-xs text-pos-ink/60">
             <span>Showing 1 to {filteredRows.length} of {SAMPLE_INVOICES.length} invoices</span>
 
             <div className="flex items-center gap-1.5">
-              <button className="px-2 py-1 rounded border border-[#E5E7EB] dark:border-[#24272B] hover:bg-slate-100 dark:hover:bg-slate-800">
+              <button className="px-2 py-1 rounded border border-pos-line hover:bg-pos-muted">
                 « Previous
               </button>
-              <button className="w-6 h-6 rounded bg-[#141619] text-white font-semibold flex items-center justify-center">
+              <button className="w-6 h-6 rounded bg-pos-ink text-pos-surface font-semibold flex items-center justify-center">
                 1
               </button>
-              <button className="w-6 h-6 rounded border border-[#E5E7EB] dark:border-[#24272B] hover:bg-slate-100 flex items-center justify-center">
+              <button className="w-6 h-6 rounded border border-pos-line hover:bg-pos-muted flex items-center justify-center">
                 2
               </button>
-              <button className="px-2 py-1 rounded border border-[#E5E7EB] dark:border-[#24272B] hover:bg-slate-100 dark:hover:bg-slate-800">
+              <button className="px-2 py-1 rounded border border-pos-line hover:bg-pos-muted">
                 Next »
               </button>
             </div>
@@ -379,42 +379,42 @@ export default function MasterInvoicesPage() {
         </div>
 
         {/* Right Elevated Floating Inspector Card (4 cols ~ 28%) */}
-        <div className="lg:col-span-4 min-w-0 bg-white dark:bg-[#17191C] rounded-2xl border border-[#E5E7EB] dark:border-[#24272B] shadow-sm overflow-hidden space-y-4">
+        <div className="xl:col-span-4 min-w-0 bg-pos-surface rounded-2xl border border-pos-line shadow-sm overflow-hidden space-y-4">
           
           {/* Solid Sky Cobalt Header Bar with Doc Ref & Expand Arrow */}
-          <div className="bg-[#2F8AE0] text-white p-4 flex items-center justify-between">
+          <div className="flex items-center justify-between border-b border-pos-line p-4">
             <div>
-              <span className="text-[12px] font-semibold text-white/80 block">Selected invoice</span>
-              <span className="text-sm font-semibold text-white">{selectedRow.docNum}</span>
+              <span className="block text-[12px] text-pos-ink/55">Selected invoice</span>
+              <span className="text-[15px] font-semibold text-pos-ink">{selectedRow.docNum}</span>
             </div>
             <button
               onClick={() => setShowSignModal(true)}
-              aria-label="Expand Document Verification"
-              className="w-7 h-7 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white transition-colors"
+              aria-label="How this invoice is filed"
+              className="flex h-8 w-8 items-center justify-center rounded-full text-pos-ink/60 transition-colors hover:bg-pos-muted hover:text-pos-ink"
             >
-              <Play className="w-3.5 h-3.5 fill-white" />
+              <Play className="h-3.5 w-3.5" />
             </button>
           </div>
 
           <div className="p-4 space-y-4">
             
             {/* Metadata Pill Row */}
-            <div className="p-3 rounded-xl bg-[#FAFAFB] dark:bg-[#0E0F10] border border-[#E5E7EB] dark:border-[#24272B] space-y-1">
-              <div className="text-[12px] text-[#646A73] dark:text-[#9BA1AA]">
+            <div className="p-3 rounded-xl bg-pos-muted border border-pos-line space-y-1">
+              <div className="text-[12px] text-pos-ink/60">
                 Customer / Vendor Context
               </div>
-              <div className="font-semibold text-xs text-[#0E0F10] dark:text-white">{selectedRow.counterparty}</div>
-              <div className="text-[12px] text-[#2F8AE0] font-semibold">{selectedRow.gstin}</div>
+              <div className="font-semibold text-xs text-pos-ink">{selectedRow.counterparty}</div>
+              <div className="text-[12px] text-sky-deep dark:text-sky font-semibold">{selectedRow.gstin}</div>
             </div>
 
             {/* Mini Solid Obsidian Breakdown Table */}
-            <div className="rounded-xl overflow-hidden border border-[#24272B] text-xs">
-              <div className="bg-[#141619] text-white p-2.5 flex justify-between font-semibold text-[12px]">
-                <span>Tax Head</span>
+            <div className="rounded-xl overflow-hidden border border-pos-line text-xs">
+              <div className="flex justify-between bg-pos-muted p-2.5 text-[12px] font-medium text-pos-ink/60">
+                <span>Tax</span>
                 <span>Rate</span>
                 <span>Amount (₹)</span>
               </div>
-              <div className="p-3 bg-white dark:bg-[#17191C] space-y-1.5 text-slate-700 dark:text-slate-300">
+              <div className="p-3 bg-pos-surface space-y-1.5 text-pos-ink/65 dark:text-pos-ink/40">
                 <div className="flex justify-between">
                   <span>Central Tax (CGST):</span>
                   <span>9%</span>
@@ -434,9 +434,9 @@ export default function MasterInvoicesPage() {
             </div>
 
             {/* Full-Width Solid Obsidian Total Bar */}
-            <div className="bg-[#141619] text-white p-3.5 rounded-xl flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-300">Net Tax Value:</span>
-              <span className="text-base font-semibold text-[#13A83C] tabular-nums">
+            <div className="flex items-center justify-between rounded-[12px] bg-pos-muted p-3.5">
+              <span className="text-[12.5px] text-pos-ink/60">Tax on this invoice</span>
+              <span className="text-base font-semibold text-[#147a3a] dark:text-mint tabular-nums">
                 ₹ {(selectedRow.cgst + selectedRow.sgst + selectedRow.igst).toLocaleString('en-IN', {
                   minimumFractionDigits: 2,
                 })}
@@ -448,7 +448,7 @@ export default function MasterInvoicesPage() {
               <button
                 type="button"
                 onClick={() => alert('Voucher held for clarification.')}
-                className="py-2.5 rounded-xl bg-[#141619] hover:bg-[#0E0F10] text-white font-mono text-xs font-semibold transition-colors text-center"
+                className="py-2.5 rounded-full bg-pos-ink hover:opacity-90 text-pos-surface font-mono text-xs font-semibold transition-colors text-center"
               >
                 Mark Pending
               </button>
@@ -456,7 +456,7 @@ export default function MasterInvoicesPage() {
               <button
                 type="button"
                 onClick={() => setShowSignModal(true)}
-                className="py-2.5 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white font-mono text-xs font-semibold transition-colors text-center shadow-md shadow-[#16A34A]/20"
+                className="py-2.5 rounded-xl bg-mint hover:opacity-90 text-[#141416] font-mono text-xs font-semibold transition-colors text-center shadow-md shadow-[#16A34A]/20"
               >
                 Approve & File
               </button>
@@ -471,26 +471,26 @@ export default function MasterInvoicesPage() {
       {/* 3. Screen C: Pre-Filing Reconciliation & Sign-Off Modal */}
       {showSignModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-labelledby="file-gst-title">
-          <div className="w-full max-w-[520px] space-y-4 rounded-2xl border border-[#E5E7EB] bg-white p-6 text-[#0E0F10] dark:border-[#24272B] dark:bg-[#17191C] dark:text-white">
-            <div className="flex items-start justify-between gap-4 border-b border-[#E5E7EB] pb-3 dark:border-[#24272B]">
+          <div className="w-full max-w-[520px] space-y-4 rounded-2xl border border-pos-line bg-white p-6 text-pos-ink dark:text-white">
+            <div className="flex items-start justify-between gap-4 border-b border-pos-line pb-3">
               <h3 id="file-gst-title" className="text-lg font-semibold">Offset and file a GST return</h3>
-              <button ref={dialogCloseRef} type="button" aria-label="Close" onClick={() => setShowSignModal(false)} className="text-[#646A73] transition-colors hover:text-[#0E0F10] dark:hover:text-white">
+              <button ref={dialogCloseRef} type="button" aria-label="Close" onClick={() => setShowSignModal(false)} className="text-pos-ink/60 transition-colors hover:text-pos-ink dark:hover:text-white">
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <p className="text-sm leading-relaxed text-[#3F444B] dark:text-[#C4C9D0]">
+            <p className="text-sm leading-relaxed text-pos-ink/70">
               Offsetting liability and filing GSTR-1 or GSTR-3B happen on the GST portal: SynTax is not connected to a GST Suvidha Provider yet, so it cannot read the ledgers or file for you.
             </p>
-            <ol className="list-decimal space-y-2 pl-5 text-sm text-[#3F444B] dark:text-[#C4C9D0]">
+            <ol className="list-decimal space-y-2 pl-5 text-sm text-pos-ink/70">
               <li>Prepare the return and its tables under GST returns, and download the JSON for the portal.</li>
               <li>Record the partner&apos;s sign-off with the DSC under Audit, DSC signing.</li>
               <li>Offset and file on the GST portal with the client&apos;s DSC or EVC, then mark the return filed.</li>
             </ol>
-            <div className="flex flex-wrap justify-end gap-2 border-t border-[#E5E7EB] pt-3 dark:border-[#24272B]">
-              <Link href="/audit" className="rounded-xl border border-[#E5E7EB] px-4 py-2 text-xs font-semibold transition-colors hover:bg-[#F5F6F8] dark:border-[#24272B] dark:hover:bg-[#202327]">
+            <div className="flex flex-wrap justify-end gap-2 border-t border-pos-line pt-3">
+              <Link href="/audit" className="rounded-full border border-pos-line px-4 py-2 text-xs font-semibold transition-colors hover:bg-pos-muted">
                 DSC sign-off
               </Link>
-              <Link href="/gst/returns" className="rounded-xl bg-[#141619] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#0E0F10]">
+              <Link href="/gst/returns" className="rounded-full bg-pos-ink px-4 py-2 text-xs font-semibold text-pos-surface transition-colors hover:opacity-90">
                 Open GST returns
               </Link>
             </div>

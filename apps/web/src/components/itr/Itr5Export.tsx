@@ -5,6 +5,7 @@ import { FileJson, Plus, Trash2 } from 'lucide-react';
 import { ExportResult, Fields, inputCls, selectCls, useItrExport, useSoftwareId, type Details } from './itrShared';
 import { AUDIT_FIELDS, BOOKS_FIELDS, Cash5, Challans, ENTITY_FIELDS, NumberFields, SectionSelect, blankChallan, entityBody, useEntityDraft, type Challan } from './entityShared';
 import { FilledFrom } from './itrDraftStore';
+import { Select } from '../ui/Select';
 
 type Partner = { name: string; pan: string; share: string; working: boolean; interest: string; rate: string; remuneration: string };
 const blankPartner = (): Partner => ({ name: '', pan: '', share: '', working: true, interest: '', rate: '', remuneration: '' });
@@ -52,7 +53,7 @@ export function Itr5Export() {
       <p className="text-[13px] text-pos-ink/70">Written to the Department&apos;s ITR-5 schema, version 1.1. Tax is 30% of total income, with surcharge of 12% above ₹1 crore (with marginal relief) and cess of 4%. Interest to partners above 12% and remuneration above the section 40(b) limit are added back. The due date is 31 Aug 2026, or 31 Oct 2026 where the accounts are audited. Losses, presumptive income and Chapter VI-A deductions are not written here.</p>
       <div className="flex flex-wrap gap-4 text-[13px] text-pos-ink/70">
         <label className="flex items-center gap-2">Entity
-          <select value={kind} onChange={(e) => setKind(e.target.value as 'FIRM' | 'LLP')} className={selectCls}><option value="FIRM">Partnership firm</option><option value="LLP">LLP</option></select>
+          <Select value={kind} onChange={(e) => setKind(e.target.value as 'FIRM' | 'LLP')} className={selectCls}><option value="FIRM">Partnership firm</option><option value="LLP">LLP</option></Select>
         </label>
         <SectionSelect section={section} setSection={setSection} />
         <Cash5 d={d} setD={setD} />

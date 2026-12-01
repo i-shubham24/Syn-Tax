@@ -8,6 +8,7 @@ import {
   type RemittanceNature,
   type RemittanceInput,
 } from '@synextax/tax-engine';
+import { Select } from '../ui/Select';
 
 export function Remittance15CaCbPanel() {
   const [country, setCountry] = useState('SG');
@@ -98,7 +99,7 @@ export function Remittance15CaCbPanel() {
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
               <label className="text-[12px] font-medium text-pos-ink/75">Beneficiary Country (DTAA)</label>
-              <select
+              <Select
                 value={country}
                 onChange={(e) => setCountry(e.target.value)}
                 className="mt-1 h-9 w-full rounded-[10px] border border-pos-line bg-pos-surface px-3 text-[13px] font-medium text-pos-ink outline-none"
@@ -108,12 +109,12 @@ export function Remittance15CaCbPanel() {
                     {c.countryName} ({c.countryCode})
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
 
             <div>
               <label className="text-[12px] font-medium text-pos-ink/75">Nature of Remittance</label>
-              <select
+              <Select
                 value={nature}
                 onChange={(e) => setNature(e.target.value as RemittanceNature)}
                 className="mt-1 h-9 w-full rounded-[10px] border border-pos-line bg-pos-surface px-3 text-[13px] font-medium text-pos-ink outline-none"
@@ -124,7 +125,7 @@ export function Remittance15CaCbPanel() {
                 <option value="DIVIDEND">Dividend to Non-Resident</option>
                 <option value="COMMISSION">Overseas Commission (No Indian PE)</option>
                 <option value="IMPORT_OF_GOODS">Import of Goods (Exempt)</option>
-              </select>
+              </Select>
             </div>
           </div>
 

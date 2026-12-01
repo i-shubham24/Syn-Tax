@@ -15,17 +15,28 @@ import {
 import { GstCommandBar } from '../../../../components/gst/GstCommandBar';
 import { useWorkspace } from '../../../../workspace/WorkspaceContext';
 import { useAuth } from '../../../../context/AuthContext';
+import { Select } from '../../../../components/ui/Select';
 
 type Tab = 'yearly3b' | 'ratewise1' | 'filed' | 'ledgers' | 'refund' | 'gstr9';
 
 const TABS: Array<{ id: Tab; label: string; icon: React.ComponentType<{ className?: string }> }> = [
-  { id: 'yearly3b', label: 'Yearly GSTR-3B Matrix', icon: FileText },
-  { id: 'ratewise1', label: 'Rate-Wise GSTR-1', icon: Layers },
-  { id: 'filed', label: 'Filed Cases Register', icon: ShieldCheck },
-  { id: 'ledgers', label: 'Challan & Ledgers', icon: Landmark },
-  { id: 'refund', label: 'Refund & Risk Check', icon: ShieldAlert },
-  { id: 'gstr9', label: 'FY 2025-26 GSTR-9/9C', icon: FileSpreadsheet },
+  { id: 'yearly3b', label: 'GSTR-3B by month', icon: FileText },
+  { id: 'ratewise1', label: 'GSTR-1 by rate', icon: Layers },
+  { id: 'filed', label: 'Returns filed', icon: ShieldCheck },
+  { id: 'ledgers', label: 'Challans and ledgers', icon: Landmark },
+  { id: 'refund', label: 'Refund check', icon: ShieldAlert },
+  { id: 'gstr9', label: 'GSTR-9 and 9C, 2025-26', icon: FileSpreadsheet },
 ];
+
+/** The 3B states from the tax engine, in words. */
+const STATE_WORD: Record<string, string> = {
+  FILED: 'Filed',
+  FILED_LATE: 'Filed late',
+  OVERDUE: 'Overdue',
+  NOT_DUE: 'Not due',
+  IN_PROGRESS: 'In progress',
+  NOT_RECORDED: 'Not recorded here',
+};
 
 export default function GstReportsPage() {
   const { activeEntity, activeClient, activePeriod, snapshot } = useWorkspace();
@@ -146,54 +157,54 @@ export default function GstReportsPage() {
     <div className="mx-auto max-w-7xl space-y-5">
       <GstCommandBar currentStep="VALIDATED" />
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-pos-line bg-pos-surface p-4 shadow-sm">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-[20px] font-semibold tracking-tight text-pos-ink">Smart-GST Reports &amp; Statutory Registers</h1>
-          <p className="text-[12.5px] text-pos-ink/60">Yearly 3B reconciliation matrix, rate-wise GSTR-1 breakup, firm filed cases and cash/credit ledgers.</p>
+          <h1 className="text-[clamp(22px,2vw,28px)] font-semibold tracking-[-0.03em] text-pos-ink">Reports</h1>
+          <p className="mt-1 text-[13.5px] text-pos-ink/60">The year’s GSTR-3B month by month, GSTR-1 by tax rate, returns filed, and the cash and credit ledgers.</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           {liveGstins.length > 0 && (
             <label className="text-[12px] text-pos-ink/70 flex items-center gap-1.5">
               <span>GSTIN:</span>
-              <select
+              <Select
                 value={gstin}
                 onChange={(e) => setSelectedGstin(e.target.value)}
-                className="rounded-xl border border-pos-line bg-pos-surface px-2.5 py-1.5 font-mono text-[12px] font-semibold text-pos-ink"
+                className="rounded-full border border-pos-line bg-pos-surface px-2.5 py-1.5 font-mono text-[12px] font-semibold text-pos-ink"
               >
                 {liveGstins.map((g) => (
                   <option key={g.gstin} value={g.gstin}>
                     {g.gstin} ({g.name})
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
           )}
           <label className="text-[12px] text-pos-ink/70 flex items-center gap-1.5">
             <span>FY Start:</span>
-            <select
+            <Select
               value={fy}
               onChange={(e) => setFy(Number(e.target.value))}
-              className="rounded-xl border border-pos-line bg-pos-surface px-2.5 py-1.5 text-[12px] font-semibold text-pos-ink"
+              className="rounded-full border border-pos-line bg-pos-surface px-2.5 py-1.5 text-[12px] font-semibold text-pos-ink"
             >
               {[2024, 2025, 2026, 2027].map((y) => (
                 <option key={y} value={y}>
                   FY {y}-{String((y + 1) % 100).padStart(2, '0')}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           <a
             href={csvHref}
             download
-            className="inline-flex items-center gap-1.5 rounded-xl border border-pos-line bg-pos-surface px-3 py-1.5 text-[12px] font-semibold text-pos-ink hover:bg-pos-muted"
+            className="inline-flex items-center gap-1.5 rounded-full border border-pos-line bg-pos-surface px-3 py-1.5 text-[12px] font-semibold text-pos-ink hover:bg-pos-muted"
           >
             <FileSpreadsheet className="h-3.5 w-3.5" /> Export Excel / CSV
           </a>
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-pos-accent px-3 py-1.5 text-[12px] font-semibold text-white"
+            className="inline-flex items-center gap-1.5 rounded-full bg-pos-ink px-3 py-1.5 text-[12px] font-semibold text-pos-surface"
           >
             <Printer className="h-3.5 w-3.5" /> Print / PDF
           </button>
@@ -201,7 +212,7 @@ export default function GstReportsPage() {
       </div>
 
       {/* Report Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-pos-line pb-2" role="tablist">
+      <div className="inline-flex max-w-full overflow-x-auto rounded-full bg-pos-muted p-1" role="tablist" aria-label="Report">
         {TABS.map((t) => (
           <button
             key={t.id}
@@ -209,11 +220,10 @@ export default function GstReportsPage() {
             role="tab"
             aria-selected={tab === t.id}
             onClick={() => setTab(t.id)}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-[13px] font-semibold transition-colors ${
-              tab === t.id ? 'bg-pos-accent text-white' : 'bg-pos-surface border border-pos-line text-pos-ink/75 hover:bg-pos-muted'
+            className={`h-8 shrink-0 whitespace-nowrap rounded-full px-3.5 text-[12.5px] font-medium transition-colors ${
+              tab === t.id ? 'bg-pos-ink text-pos-surface' : 'text-pos-ink/60 hover:text-pos-ink'
             }`}
           >
-            <t.icon className="h-4 w-4" />
             <span>{t.label}</span>
           </button>
         ))}
@@ -224,7 +234,7 @@ export default function GstReportsPage() {
       )}
 
       {loading ? (
-        <div className="rounded-2xl border border-pos-line bg-pos-surface p-8 text-center text-[13px] text-pos-ink/60">
+        <div className="pos-card p-8 text-center text-[13px] text-pos-ink/60">
           Loading report from PostgreSQL ledger...
         </div>
       ) : (
@@ -233,28 +243,28 @@ export default function GstReportsPage() {
           {tab === 'yearly3b' && yearlyData && (
             <div className="space-y-4">
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-[12.5px]">
-                <div className="rounded-2xl border border-pos-line bg-pos-surface p-4">
+                <div className="pos-card p-4">
                   <span className="text-pos-ink/60 block">GSTR-1 Output Tax</span>
                   <span className="text-[18px] font-bold font-mono tabular-nums">&#8377;{yearlyData.totals?.gstr1Tax}</span>
                 </div>
-                <div className="rounded-2xl border border-pos-line bg-pos-surface p-4">
+                <div className="pos-card p-4">
                   <span className="text-pos-ink/60 block">GSTR-3B Declared</span>
                   <span className="text-[18px] font-bold font-mono tabular-nums">&#8377;{yearlyData.totals?.gstr3bTax}</span>
                 </div>
-                <div className="rounded-2xl border border-pos-line bg-pos-surface p-4">
+                <div className="pos-card p-4">
                   <span className="text-pos-ink/60 block">2B vs 3B ITC Claimed</span>
                   <span className="text-[18px] font-bold font-mono tabular-nums">&#8377;{yearlyData.totals?.itc3b}</span>
                   <span className="text-[11px] text-pos-ink/50 block">2B Available: &#8377;{yearlyData.totals?.itc2b}</span>
                 </div>
-                <div className="rounded-2xl border border-pos-line bg-pos-surface p-4">
+                <div className="pos-card p-4">
                   <span className="text-pos-ink/60 block">Total Cash Paid</span>
-                  <span className="text-[18px] font-bold font-mono text-emerald-600 tabular-nums">&#8377;{yearlyData.totals?.cashPaid}</span>
+                  <span className="text-[18px] font-bold font-mono text-[#147a3a] dark:text-mint tabular-nums">&#8377;{yearlyData.totals?.cashPaid}</span>
                 </div>
               </div>
 
-              <div className="overflow-x-auto rounded-2xl border border-pos-line bg-pos-surface shadow-sm">
+              <div className="overflow-x-auto pos-card">
                 <table className="w-full text-left text-[12.5px]">
-                  <thead className="bg-[#141619] text-white text-[11px] uppercase tracking-wider">
+                  <thead className="bg-pos-ink text-pos-surface text-[11px]">
                     <tr>
                       <th className="px-3 py-3">Period</th>
                       <th className="px-3 py-3">Status</th>
@@ -271,7 +281,7 @@ export default function GstReportsPage() {
                     {(yearlyData.months || []).map((m: any) => (
                       <tr key={m.period} className="hover:bg-pos-muted/40">
                         <td className="px-3 py-2.5 font-mono font-semibold">{m.period}</td>
-                        <td className="px-3 py-2.5">{m.state}</td>
+                        <td className="px-3 py-2.5">{STATE_WORD[m.state] ?? m.state}</td>
                         <td className="px-3 py-2.5 text-right font-mono tabular-nums">&#8377;{m.gstr1Tax}</td>
                         <td className="px-3 py-2.5 text-right font-mono tabular-nums">&#8377;{m.gstr3bTax}</td>
                         <td className="px-3 py-2.5 text-right font-mono tabular-nums">&#8377;{m.outputDifference}</td>
@@ -290,7 +300,7 @@ export default function GstReportsPage() {
           {/* 2. Rate-Wise GSTR-1 Summary */}
           {tab === 'ratewise1' && rateWiseData && (
             <div className="space-y-4">
-              <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-pos-line bg-pos-surface p-3 text-[12.5px]">
+              <div className="flex flex-wrap items-center gap-3 pos-card p-3 text-[12.5px]">
                 <label className="flex items-center gap-1.5">
                   <span>From:</span>
                   <input type="month" value={rangeFrom} onChange={(e) => setRangeFrom(e.target.value)} className="rounded-lg border border-pos-line px-2 py-1 font-mono" />
@@ -301,9 +311,9 @@ export default function GstReportsPage() {
                 </label>
               </div>
 
-              <div className="overflow-x-auto rounded-2xl border border-pos-line bg-pos-surface shadow-sm">
+              <div className="overflow-x-auto pos-card">
                 <table className="w-full text-left text-[12.5px]">
-                  <thead className="bg-[#141619] text-white text-[11px] uppercase tracking-wider">
+                  <thead className="bg-pos-ink text-pos-surface text-[11px]">
                     <tr>
                       <th className="px-3 py-3">Rate Slab</th>
                       <th className="px-3 py-3 text-right">Docs</th>
@@ -347,8 +357,8 @@ export default function GstReportsPage() {
                     key={s}
                     type="button"
                     onClick={() => setSuiteFilter(s)}
-                    className={`rounded-xl px-3 py-1.5 text-[12px] font-semibold ${
-                      suiteFilter === s ? 'bg-pos-accent text-white' : 'border border-pos-line bg-pos-surface text-pos-ink/75'
+                    className={`rounded-full px-3 py-1.5 text-[12px] font-semibold ${
+                      suiteFilter === s ? 'bg-pos-ink text-pos-surface' : 'border border-pos-line bg-pos-surface text-pos-ink/75'
                     }`}
                   >
                     {s === 'ALL' ? 'All Returns' : `${s} Only`}
@@ -356,9 +366,9 @@ export default function GstReportsPage() {
                 ))}
               </div>
 
-              <div className="overflow-x-auto rounded-2xl border border-pos-line bg-pos-surface shadow-sm">
+              <div className="overflow-x-auto pos-card">
                 <table className="w-full text-left text-[12.5px]">
-                  <thead className="bg-[#141619] text-white text-[11px] uppercase tracking-wider">
+                  <thead className="bg-pos-ink text-pos-surface text-[11px]">
                     <tr>
                       <th className="px-3 py-3">Suite</th>
                       <th className="px-3 py-3">Form</th>
@@ -409,17 +419,17 @@ export default function GstReportsPage() {
           {tab === 'ledgers' && ledgersData && (
             <div className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 text-[12.5px]">
-                <div className="rounded-2xl border border-pos-line bg-pos-surface p-4">
+                <div className="pos-card p-4">
                   <span className="text-pos-ink/60 block">Electronic Cash Ledger</span>
                   <span className="text-[18px] font-bold font-mono tabular-nums">&#8377;{ledgersData.cashLedger?.closingBalance}</span>
                   <span className="text-[11px] text-pos-ink/50 block">Deposited: &#8377;{ledgersData.cashLedger?.depositedTotal}</span>
                 </div>
-                <div className="rounded-2xl border border-pos-line bg-pos-surface p-4">
+                <div className="pos-card p-4">
                   <span className="text-pos-ink/60 block">Electronic Credit Ledger</span>
                   <span className="text-[18px] font-bold font-mono tabular-nums">&#8377;{ledgersData.creditLedger?.closingBalance}</span>
                   <span className="text-[11px] text-pos-ink/50 block">2B Accrued: &#8377;{ledgersData.creditLedger?.accruedFrom2b}</span>
                 </div>
-                <div className="rounded-2xl border border-pos-line bg-pos-surface p-4">
+                <div className="pos-card p-4">
                   <span className="text-pos-ink/60 block">Electronic Credit Reclaim</span>
                   <span className="text-[18px] font-bold font-mono tabular-nums">
                     &#8377;{ledgersData.latestReclaimBalance
@@ -431,7 +441,7 @@ export default function GstReportsPage() {
                       : '0.00'}
                   </span>
                 </div>
-                <div className="rounded-2xl border border-pos-line bg-pos-surface p-4">
+                <div className="pos-card p-4">
                   <span className="text-pos-ink/60 block">RCM ITC Eligible Balance</span>
                   <span className="text-[18px] font-bold font-mono tabular-nums">
                     &#8377;{ledgersData.latestRcmBalance
@@ -445,9 +455,9 @@ export default function GstReportsPage() {
                 </div>
               </div>
 
-              <div className="overflow-x-auto rounded-2xl border border-pos-line bg-pos-surface shadow-sm">
+              <div className="overflow-x-auto pos-card">
                 <table className="w-full text-left text-[12.5px]">
-                  <thead className="bg-[#141619] text-white text-[11px] uppercase tracking-wider">
+                  <thead className="bg-pos-ink text-pos-surface text-[11px]">
                     <tr>
                       <th className="px-3 py-3">Period</th>
                       <th className="px-3 py-3">CPIN</th>
@@ -488,21 +498,21 @@ export default function GstReportsPage() {
           {tab === 'refund' && refundData && (
             <div className="space-y-4">
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-[12.5px]">
-                <div className="rounded-2xl border border-pos-line bg-pos-surface p-4">
+                <div className="pos-card p-4">
                   <span className="text-pos-ink/60 block">Eligible 90% Provisional Refund</span>
-                  <span className="text-[18px] font-bold font-mono text-emerald-600 tabular-nums">&#8377;{Number(refundData.breakdown?.provisional90PercentRefund ?? 0).toLocaleString('en-IN')}</span>
+                  <span className="text-[18px] font-bold font-mono text-[#147a3a] dark:text-mint tabular-nums">&#8377;{Number(refundData.breakdown?.provisional90PercentRefund ?? 0).toLocaleString('en-IN')}</span>
                   <span className="text-[11px] text-pos-ink/50 block">{refundData.provisionalSanctionEligible ? 'System risk check clean' : 'Blocked rows or flags'}</span>
                 </div>
-                <div className="rounded-2xl border border-pos-line bg-pos-surface p-4">
+                <div className="pos-card p-4">
                   <span className="text-pos-ink/60 block">Input Goods ITC</span>
                   <span className="text-[18px] font-bold font-mono tabular-nums">&#8377;{Number(refundData.breakdown?.inputGoodsEligibleItc ?? 0).toLocaleString('en-IN')}</span>
                 </div>
-                <div className="rounded-2xl border border-pos-line bg-pos-surface p-4">
+                <div className="pos-card p-4">
                   <span className="text-pos-ink/60 block">Post-Nov 1 Input Services ITC</span>
                   <span className="text-[18px] font-bold font-mono text-pos-accent tabular-nums">&#8377;{Number(refundData.breakdown?.postNov1ServicesEligibleItc ?? 0).toLocaleString('en-IN')}</span>
-                  <span className="text-[11px] text-amber-600 block">Excluded pre-Nov 1 services: &#8377;{Number(refundData.breakdown?.preNov1ServicesExcludedItc ?? 0).toLocaleString('en-IN')}</span>
+                  <span className="text-[11px] text-sky-deep dark:text-sky block">Excluded pre-Nov 1 services: &#8377;{Number(refundData.breakdown?.preNov1ServicesExcludedItc ?? 0).toLocaleString('en-IN')}</span>
                 </div>
-                <div className="rounded-2xl border border-pos-line bg-pos-surface p-4">
+                <div className="pos-card p-4">
                   <span className="text-pos-ink/60 block">Unmatched / Blocked 2B Invoices</span>
                   <span className="text-[18px] font-bold font-mono text-red-600 tabular-nums">{refundData.blockedRows?.length ?? 0}</span>
                   <span className="text-[11px] text-pos-ink/50 block">LUT: {refundData.lutStatus?.status ?? 'MISSING'}{refundData.lutStatus?.lutArn ? ` (${refundData.lutStatus.lutArn})` : ''}</span>
@@ -510,8 +520,8 @@ export default function GstReportsPage() {
               </div>
 
               {Array.isArray(refundData.riskFlags) && refundData.riskFlags.length > 0 && (
-                <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 space-y-1.5">
-                  <h4 className="flex items-center gap-1.5 text-[13px] font-semibold text-amber-800 dark:text-amber-300">
+                <div className="rounded-2xl border border-sky/40 bg-sky/15 p-4 space-y-1.5">
+                  <h4 className="flex items-center gap-1.5 text-[13px] font-semibold text-sky-deep dark:text-sky">
                     <AlertTriangle className="h-4 w-4" /> System Risk Checks (Nov 1, 2026 Rules)
                   </h4>
                   <ul className="list-disc pl-5 text-[12px] text-pos-ink/80 space-y-1">
@@ -524,9 +534,9 @@ export default function GstReportsPage() {
                 </div>
               )}
 
-              <div className="overflow-x-auto rounded-2xl border border-pos-line bg-pos-surface shadow-sm">
+              <div className="overflow-x-auto pos-card">
                 <table className="w-full text-left text-[12.5px]">
-                  <thead className="bg-[#141619] text-white text-[11px] uppercase tracking-wider">
+                  <thead className="bg-pos-ink text-pos-surface text-[11px]">
                     <tr>
                       <th className="px-3 py-3">Vendor GSTIN</th>
                       <th className="px-3 py-3">Invoice No.</th>
@@ -539,7 +549,7 @@ export default function GstReportsPage() {
                   <tbody className="divide-y divide-pos-line">
                     {(refundData.blockedRows || []).length === 0 ? (
                       <tr>
-                        <td colSpan={6} className="px-4 py-8 text-center text-emerald-600 font-medium">
+                        <td colSpan={6} className="px-4 py-8 text-center text-[#147a3a] dark:text-mint font-medium">
                           All eligible purchase invoices matched GSTR-2B for {refundData.periodFrom} to {refundData.periodTo}.
                         </td>
                       </tr>
@@ -572,30 +582,30 @@ export default function GstReportsPage() {
             return (
               <div className="space-y-4">
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-[12.5px]">
-                  <div className="rounded-2xl border border-pos-line bg-pos-surface p-4">
+                  <div className="pos-card p-4">
                     <span className="text-pos-ink/60 block">Table 4 Outward Tax (GSTR-1 vs 3B)</span>
                     <span className="text-[18px] font-bold font-mono tabular-nums">&#8377;{g1Total.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                     <span className="text-[11px] text-pos-ink/50 block">3B Outward: &#8377;{g3bTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                   </div>
-                  <div className="rounded-2xl border border-pos-line bg-pos-surface p-4">
+                  <div className="pos-card p-4">
                     <span className="text-pos-ink/60 block">Table 6 / 8 GSTR-2B Available ITC</span>
                     <span className="text-[18px] font-bold font-mono tabular-nums">&#8377;{g2bItc.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                     <span className="text-[11px] text-pos-ink/50 block">3B Claimed: &#8377;{g3bItc.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                   </div>
-                  <div className="rounded-2xl border border-pos-line bg-pos-surface p-4">
+                  <div className="pos-card p-4">
                     <span className="text-pos-ink/60 block">Outward Variance (1 minus 3B)</span>
                     <span className="text-[18px] font-bold font-mono tabular-nums">&#8377;{(g1Total - g3bTotal).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                   </div>
-                  <div className="rounded-2xl border border-pos-line bg-pos-surface p-4">
+                  <div className="pos-card p-4">
                     <span className="text-pos-ink/60 block">ITC Variance (3B minus 2B)</span>
                     <span className="text-[18px] font-bold font-mono tabular-nums">&#8377;{(g3bItc - g2bItc).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                     <span className="text-[11px] text-pos-ink/50 block">FY {gstr9Data.financialYear ?? `${fy}-${String((fy + 1) % 100).padStart(2, '0')}`} Annual Prep</span>
                   </div>
                 </div>
 
-                <div className="overflow-x-auto rounded-2xl border border-pos-line bg-pos-surface shadow-sm">
+                <div className="overflow-x-auto pos-card">
                   <table className="w-full text-left text-[12.5px]">
-                    <thead className="bg-[#141619] text-white text-[11px] uppercase tracking-wider">
+                    <thead className="bg-pos-ink text-pos-surface text-[11px]">
                       <tr>
                         <th className="px-3 py-3">Period</th>
                         <th className="px-3 py-3 text-right">GSTR-1 Tax</th>
@@ -635,7 +645,7 @@ export default function GstReportsPage() {
 
       {ackCase && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl border border-pos-line bg-pos-surface p-6 shadow-xl space-y-3 text-pos-ink">
+          <div className="w-full max-w-md pos-card p-6 shadow-xl space-y-3 text-pos-ink">
             <div className="flex items-center justify-between border-b border-pos-line pb-2">
               <h3 className="text-[15px] font-semibold">Filing Acknowledgment Receipt</h3>
               <button type="button" onClick={() => setAckCase(null)} aria-label="Close"><X className="h-4 w-4" /></button>
@@ -649,7 +659,7 @@ export default function GstReportsPage() {
               <div className="flex justify-between"><dt className="text-pos-ink/60">Figures:</dt><dd>{ackCase.ackSummary}</dd></div>
             </dl>
             <div className="flex justify-end gap-2 pt-2 border-t border-pos-line">
-              <button type="button" onClick={() => window.print()} className="inline-flex items-center gap-1 rounded-xl bg-pos-accent px-3 py-1.5 text-[12px] font-semibold text-white">
+              <button type="button" onClick={() => window.print()} className="inline-flex items-center gap-1 rounded-full bg-pos-ink px-3 py-1.5 text-[12px] font-semibold text-pos-surface">
                 <Printer className="h-3.5 w-3.5" /> Print Acknowledgment
               </button>
             </div>

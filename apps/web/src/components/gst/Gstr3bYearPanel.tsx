@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import type { Gstr3bMonth } from '@synextax/tax-engine';
 import { useAuth } from '../../context/AuthContext';
+import { Select } from '../ui/Select';
 
 const inr = (v: string | number) => `₹${Number(v).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
 const month = (p: string) => new Date(`${p}-01T00:00:00Z`).toLocaleDateString('en-IN', { month: 'short', year: 'numeric', timeZone: 'UTC' });
@@ -34,9 +35,9 @@ export function Gstr3bYearPanel({ gstin }: { gstin: string }) {
   return (
     <section className="space-y-3">
       <label className="flex items-center gap-2 text-[13px] text-pos-ink/60">Financial year
-        <select value={fy} onChange={(e) => setFy(Number(e.target.value))} className="h-9 rounded-[10px] border border-pos-line bg-pos-surface px-2 text-pos-ink">
+        <Select value={fy} onChange={(e) => setFy(Number(e.target.value))} className="h-9 rounded-[10px] border border-pos-line bg-pos-surface px-2 text-pos-ink">
           {[0, 1, 2, 3].map((i) => thisFy - i).map((y) => <option key={y} value={y}>{y}-{String((y + 1) % 100).padStart(2, '0')}</option>)}
-        </select>
+        </Select>
       </label>
       {error && <p className="text-[13px] text-[#dc2626]">{error}</p>}
       {data && (

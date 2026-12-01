@@ -4,6 +4,8 @@ import { useMemo, useState } from 'react';
 import { SUITE_LABEL } from '@synextax/tax-engine';
 import { useWorkspace } from '../../workspace/WorkspaceContext';
 import { STATE_LABEL, OBLIGATIONS } from '../../workspace/selectors';
+import { TilePixels } from '../ui/Workspace';
+import { Select } from '../ui/Select';
 
 interface TimelineEvent {
   at: string;
@@ -30,7 +32,7 @@ export function DeskHome() {
   const events = useMemo<TimelineEvent[]>(() => {
     if (!entity) return [];
     const out: TimelineEvent[] = [];
-    for (const c of snapshot.filings.filter((f) => f.entityId === entity.id && f.state !== 'NA')) {
+    for (const c of snapshot.filings.filter((f) => f.entityId === entity.id && f.state !== 'NA' && !f.notStarted)) {
       const label = OBLIGATIONS.find((o) => o.id === c.obligation)?.label ?? c.obligation;
       out.push({ at: c.updatedAt, product: c.obligation.startsWith('TDS') ? 'TDS' : 'GST', text: `${label} ${c.periodLabel}: ${STATE_LABEL[c.state].toLowerCase()}` });
     }
@@ -47,10 +49,10 @@ export function DeskHome() {
   }, [entity, snapshot]);
 
   const tiles = [
-    { label: 'Clients', value: snapshot.entities.length, cls: 'bg-pos-ink text-pos-surface' },
-    { label: 'GSTINs', value: snapshot.entities.reduce((s, e) => s + e.gstins.length, 0), cls: 'bg-sky text-white dark:text-[#141416]' },
-    { label: 'TANs', value: snapshot.entities.reduce((s, e) => s + e.tans.length, 0), cls: 'bg-pos-surface text-pos-ink ring-1 ring-inset ring-pos-line' },
-    { label: 'Open handoffs', value: openAll, cls: 'bg-mint text-[#141416]' },
+    { label: 'Clients', value: snapshot.entities.length, cls: 'bg-pos-ink text-pos-surface', px: 'ink' as const },
+    { label: 'GSTINs', value: snapshot.entities.reduce((s, e) => s + e.gstins.length, 0), cls: 'bg-sky text-white dark:text-[#141416]', px: 'sky' as const },
+    { label: 'TANs', value: snapshot.entities.reduce((s, e) => s + e.tans.length, 0), cls: 'bg-pos-surface text-pos-ink ring-1 ring-inset ring-pos-line', px: 'plain' as const },
+    { label: 'Open handoffs', value: openAll, cls: 'bg-mint text-[#141416]', px: 'mint' as const },
   ];
 
   return (
@@ -61,9 +63,10 @@ export function DeskHome() {
       </div>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {tiles.map((t) => (
-          <div key={t.label} className={`flex min-h-[96px] flex-col rounded-[14px] p-4 ${t.cls}`}>
-            <span className="text-[12.5px] font-medium">{t.label}</span>
-            <span className="mt-auto text-[28px] font-semibold leading-none tracking-[-0.03em] tabular-nums">{t.value}</span>
+          <div key={t.label} className={`pixel-host relative flex min-h-[96px] flex-col overflow-hidden rounded-[14px] p-4 ${t.cls}`}>
+            <TilePixels tone={t.px} seed={t.label} />
+            <span className="relative text-[12.5px] font-medium">{t.label}</span>
+            <span className="relative mt-auto text-[28px] font-semibold leading-none tracking-[-0.03em] tabular-nums">{t.value}</span>
           </div>
         ))}
       </div>
@@ -78,7 +81,7 @@ export function DeskHome() {
           </div>
           <label className="flex items-center gap-2 text-[12.5px] text-pos-ink/60">
             Client
-            <select
+            <Select
               value={picked}
               onChange={(e) => {
                 setPicked(e.target.value);
@@ -92,7 +95,7 @@ export function DeskHome() {
                   {e.legalName}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
         </div>
         {events.length === 0 ? (

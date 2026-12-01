@@ -1,130 +1,83 @@
 'use client';
 
-import React, { useState } from 'react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import {
-  ShieldCheck,
-  Clock,
-  Sparkles,
-  AlertCircle,
-  FileCheck,
-  CheckCircle2,
-} from 'lucide-react';
+import { useState } from 'react';
+import { Check } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 import { useWorkspace } from '../../workspace/WorkspaceContext';
+import { Btn, Chip } from '../ui/Workspace';
 
 interface TdsCommandBarProps {
   onNilQuarterMarked?: () => void;
 }
 
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** The tax year and quarter a month (YYYY-MM) falls in: April to June is Q1. */
+function quarterOf(period: string) {
+  const y = Number(period.slice(0, 4));
+  const m = Number(period.slice(5, 7));
+  const start = m >= 4 ? y : y - 1;
+  const q = m >= 4 && m <= 6 ? 1 : m >= 7 && m <= 9 ? 2 : m >= 10 && m <= 12 ? 3 : 4;
+  const first = [3, 6, 9, 0][q - 1];
+  const label = `Q${q}, ${MONTHS[first]} to ${MONTHS[first + 2]} ${q === 4 ? start + 1 : start}`;
+  return { taxYear: start, quarter: `Q${q}` as const, label, yearLabel: `${start}-${String((start + 1) % 100).padStart(2, '0')}` };
+}
+
+/**
+ * The context every TDS screen works in: the deductor and TAN, the quarter, which Act applies,
+ * and the one quick action of marking a quarter nil. Page links live in the sidebar, not here.
+ */
 export function TdsCommandBar({ onNilQuarterMarked }: TdsCommandBarProps) {
-  const pathname = usePathname();
-  const { activeEntity, activeClient } = useWorkspace();
-  const [markingNil, setMarkingNil] = useState(false);
-  const [nilRecorded, setNilRecorded] = useState(false);
+  const { authFetch } = useAuth();
+  const { activeEntity, activeClient, activePeriod, snapshot } = useWorkspace();
+  const entity = activeEntity ?? snapshot.entities.find((e) => e.tans.length) ?? null;
+  const tan = activeClient?.tan ?? entity?.tans[0]?.tan ?? '';
+  const q = quarterOf(activePeriod);
+  // Tax year 2026-27 onwards is on the Income-tax Act, 2025; earlier periods stay on the 1961 Act.
+  const act2025 = q.taxYear >= 2026;
+  const [state, setState] = useState<'idle' | 'saving' | 'done' | 'failed'>('idle');
 
-  const tan = activeClient?.tan ?? activeEntity?.tans[0]?.tan ?? 'PTLA02914C';
-  const period = 'Q1 (Apr-Jun 2026)';
-  const is2025Act = true; // Tax Year 2026-27 on
-
-  const navLinks = [
-    { label: 'Overview', href: '/tds' },
-    { label: 'Challan Vault (ITNS 281N)', href: '/tds/challans' },
-    { label: 'Deductees & PAN Guard', href: '/tds/deductees' },
-    { label: 'Form 141 (Schedules A-E)', href: '/tds/form141' },
-    { label: 'FVU Cloud Hub', href: '/tds/fvu' },
-    { label: 'TRACES Conso Studio', href: '/tds/traces' },
-  ];
-
-  const handleMarkNilQuarter = async () => {
-    setMarkingNil(true);
+  const markNil = async () => {
+    if (!tan) return;
+    setState('saving');
     try {
-      const res = await fetch(`/api/v1/tds/${tan}/returns/2026-Q1/nil-quarter`, {
+      const res = await authFetch(`/api/v1/tds/${tan}/returns/${q.taxYear}-${q.quarter}/nil-quarter`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ taxYear: 2026, quarter: 'Q1', formCode: '140' }),
+        body: JSON.stringify({ taxYear: q.taxYear, quarter: q.quarter, formCode: act2025 ? '140' : '26Q' }),
       });
-      if (res.ok) {
-        setNilRecorded(true);
-        onNilQuarterMarked?.();
-      }
+      setState(res.ok ? 'done' : 'failed');
+      if (res.ok) onNilQuarterMarked?.();
     } catch {
-      // Fallback
-    } finally {
-      setMarkingNil(false);
+      setState('failed');
     }
   };
 
   return (
-    <div className="mb-6 rounded-2xl border border-pos-line bg-pos-surface shadow-sm overflow-hidden text-pos-ink">
-      {/* Top Status & Dual-Act Regime Guard */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-pos-line bg-pos-muted/40 px-4 py-3 text-[12.5px]">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-1.5 font-medium">
-            <span className="text-pos-ink/60">Active TAN:</span>
-            <span className="font-mono font-semibold text-pos-accent tabular-nums">{tan}</span>
-          </div>
-          <span className="text-pos-line">|</span>
-          <div className="flex items-center gap-1.5 font-medium">
-            <span className="text-pos-ink/60">Period:</span>
-            <span className="font-semibold">{period}</span>
-          </div>
-          <span className="text-pos-line">|</span>
-          <div className="flex items-center gap-1.5">
-            <span className="rounded-md bg-emerald-500/15 px-2 py-0.5 font-mono text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
-              {is2025Act ? 'IT Act 2025 | TY 2026-27 | FVU v1.2' : 'Legacy IT Act 1961 | FVU v9.5'}
-            </span>
-          </div>
+    <div className="mb-5 flex flex-col gap-3 rounded-[14px] bg-pos-surface px-4 py-3 ring-1 ring-inset ring-pos-line lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2 text-[12.5px]">
+        <div className="min-w-0">
+          <span className="block truncate font-semibold text-pos-ink">{entity?.legalName ?? 'No deductor chosen'}</span>
+          <span className="ident block font-mono text-[11.5px] text-pos-ink/50">{tan || 'Choose a client with a TAN at the top'}</span>
         </div>
-
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1 text-[11.5px] text-pos-ink/60">
-            <Clock className="h-3.5 w-3.5 text-amber-500" />
-            <span>Sec 427 Late Fee:</span>
-            <span className="font-mono font-bold text-emerald-600 tabular-nums">&#8377;0.00</span>
-          </div>
-          <span className="text-pos-line">|</span>
-          <div className="text-[11.5px] text-pos-ink/60">
-            <span>Correction Window:</span>
-            <span className="font-mono font-semibold ml-1 text-pos-ink">724d left</span>
-          </div>
-          <span className="text-pos-line">|</span>
-          {nilRecorded ? (
-            <span className="flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-1 text-[11.5px] font-semibold text-emerald-600">
-              <CheckCircle2 className="h-3.5 w-3.5" /> Nil Quarter Recorded
-            </span>
-          ) : (
-            <button
-              type="button"
-              onClick={handleMarkNilQuarter}
-              disabled={markingNil}
-              className="flex items-center gap-1.5 rounded-full border border-pos-line bg-pos-surface px-3 py-1 text-[11.5px] font-semibold text-pos-ink hover:bg-pos-muted transition-colors disabled:opacity-50"
-            >
-              <FileCheck className="h-3.5 w-3.5 text-pos-accent" />
-              <span>{markingNil ? 'Recording...' : '1-Click Nil Quarter'}</span>
-            </button>
-          )}
-        </div>
+        <span className="text-pos-ink/70">
+          Tax year {q.yearLabel}, <span className="font-medium text-pos-ink">{q.label}</span>
+        </span>
+        <Chip tone={act2025 ? 'sky' : 'muted'}>{act2025 ? '2025 Act, checked with FVU 1.2' : '1961 Act, checked with FVU 9.5'}</Chip>
       </div>
-
-      {/* Suite Subnavigation Tabs */}
-      <div className="flex overflow-x-auto px-4 py-2 gap-1.5 bg-pos-surface">
-        {navLinks.map((tab) => {
-          const isActive = pathname === tab.href;
-          return (
-            <Link
-              key={tab.href}
-              href={tab.href}
-              className={`rounded-lg px-3 py-1.5 text-[13px] font-medium whitespace-nowrap transition-colors ${
-                isActive
-                  ? 'bg-pos-tint text-pos-accent font-semibold shadow-xs'
-                  : 'text-pos-ink/70 hover:bg-pos-muted hover:text-pos-ink'
-              }`}
-            >
-              {tab.label}
-            </Link>
-          );
-        })}
+      <div className="flex shrink-0 items-center gap-2">
+        {state === 'done' ? (
+          <Chip tone="mint">
+            <Check className="h-3 w-3" /> {q.quarter} recorded as nil
+          </Chip>
+        ) : (
+          <>
+            {state === 'failed' && <span className="text-[12px] text-pos-ink/60">Could not record it. Try again.</span>}
+            <Btn size="sm" onClick={markNil} disabled={!tan || state === 'saving'} title="Record that no tax was deducted this quarter">
+              {state === 'saving' ? 'Recording…' : `Mark ${q.quarter} as nil`}
+            </Btn>
+          </>
+        )}
       </div>
     </div>
   );

@@ -27,6 +27,7 @@ import {
   type ItrTcs,
 } from '@synextax/tax-engine';
 import { CgColumnMapping } from './CgColumnMapping';
+import { Select } from '../ui/Select';
 
 /**
  * Statement imports for an income tax return: Form 16 (Form 130) PDFs, the Form 26AS text file
@@ -461,10 +462,10 @@ function CgReview(props: {
                   <td className={num}>{inr(r.sellValue)}</td>
                   <td className={num}>{inr(r.fmv31Jan2018)}</td>
                   <td className={td}>
-                    <select aria-label={`Asset type for row ${r.line}`} value={r.asset} onChange={(e) => props.onAsset(r.line, e.target.value as CgAssetType)}
+                    <Select aria-label={`Asset type for row ${r.line}`} value={r.asset} onChange={(e) => props.onAsset(r.line, e.target.value as CgAssetType)}
                       className={`h-8 rounded-[8px] border bg-pos-surface px-2 text-[12px] text-pos-ink ${r.asset === 'UNKNOWN' ? 'border-[#b45309]/60' : 'border-pos-line'}`}>
                       {ASSETS.map((a) => <option key={a} value={a}>{CG_ASSET_NAMES[a]}</option>)}
-                    </select>
+                    </Select>
                   </td>
                   <td className={`${td} min-w-[200px]`}>
                     <span className={c.kind ? 'text-pos-ink' : 'text-[#b45309]'}>{c.kind ? KIND_NAMES[c.kind] : 'Not classified'}</span>

@@ -5,6 +5,7 @@ import { Download, Eye, RotateCcw, Upload } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import type { DocFolder, DocRow } from './ClientDocuments';
 import { fileSize, openFile, when } from './docFiles';
+import { Select } from '../ui/Select';
 
 interface Version { version: number; fileName: string; mimeType: string; sizeBytes: number; sha256: string; uploadedVia: string; uploadedBy: string | null; restoredFrom: number | null; createdAt: string; previewable: boolean }
 interface Detail { version: string; currentVersion: number; feeWaivedBy: string | null; feeWaivedAt: string | null; versions: Version[] }
@@ -96,10 +97,10 @@ export function DocumentPanel(props: {
           </label>
           <button type="button" disabled={!title.trim() || title === doc.title} onClick={() => patch({ title: title.trim() })} className="h-9 rounded-full border border-pos-line px-3 text-[12.5px] text-pos-ink disabled:opacity-40">Rename</button>
           <label className="flex flex-col gap-1 text-[12px] text-pos-ink/55">Folder
-            <select value={doc.folderId ?? ''} onChange={(e) => patch({ folderId: e.target.value || null })} className="h-9 rounded-full border border-pos-line bg-pos-surface px-3 text-[13px] text-pos-ink">
+            <Select value={doc.folderId ?? ''} onChange={(e) => patch({ folderId: e.target.value || null })} className="h-9 rounded-full border border-pos-line bg-pos-surface px-3 text-[13px] text-pos-ink">
               <option value="">All documents (top level)</option>
               {folders.map((f) => <option key={f.id} value={f.id}>{folderLabel(f)}</option>)}
-            </select>
+            </Select>
           </label>
         </div>
 
@@ -142,10 +143,10 @@ export function DocumentPanel(props: {
                 <input type="checkbox" checked={doc.lockedUntilPaid} disabled={!doc.lockedUntilPaid && !invoiceId} onChange={(e) => patch(e.target.checked ? { lockedUntilPaid: true, feeInvoiceId: invoiceId } : { lockedUntilPaid: false })} />
                 Hold back until a fee invoice is paid
               </label>
-              <select value={invoiceId} onChange={(e) => { setInvoiceId(e.target.value); if (doc.lockedUntilPaid && e.target.value) patch({ feeInvoiceId: e.target.value }); }} aria-label="Fee invoice that releases the document" className="h-9 w-full rounded-full border border-pos-line bg-pos-surface px-3 text-[13px] text-pos-ink">
+              <Select value={invoiceId} onChange={(e) => { setInvoiceId(e.target.value); if (doc.lockedUntilPaid && e.target.value) patch({ feeInvoiceId: e.target.value }); }} aria-label="Fee invoice that releases the document" className="h-9 w-full rounded-full border border-pos-line bg-pos-surface px-3 text-[13px] text-pos-ink">
                 <option value="">Choose the fee invoice</option>
                 {invoices.map((i) => <option key={i.id} value={i.id}>{i.invoiceNo}, {money(i.total)}{i.paid ? ', paid' : ''}</option>)}
-              </select>
+              </Select>
               {!invoices.length && <p className="text-[12px] text-pos-ink/60">No issued fee invoices for this client yet.</p>}
             </div>
           ) : (

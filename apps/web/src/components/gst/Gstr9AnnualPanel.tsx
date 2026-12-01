@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { FileCheck, AlertTriangle, ShieldCheck, Download, Calculator, TrendingUp } from 'lucide-react';
 import { computeGstr9AnnualReconciliation, type Gstr9EngineResult } from '@synextax/tax-engine';
+import { Select } from '../ui/Select';
 
 export function Gstr9AnnualPanel() {
   const [fy, setFy] = useState('2025-26');
@@ -65,14 +66,14 @@ export function Gstr9AnnualPanel() {
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <select
+          <Select
             value={fy}
             onChange={(e) => setFy(e.target.value)}
             className="h-10 rounded-full border border-pos-line bg-pos-surface px-4 text-[13px] font-medium text-pos-ink outline-none"
           >
             <option value="2025-26">FY 2025-26</option>
             <option value="2024-25">FY 2024-25</option>
-          </select>
+          </Select>
           <button
             type="button"
             onClick={downloadJson}

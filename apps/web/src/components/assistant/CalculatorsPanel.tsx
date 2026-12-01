@@ -17,6 +17,7 @@ import {
   type IncomeTaxResult,
 } from '@synextax/tax-engine';
 import { inputCls, inr } from './shared';
+import { Select } from '../ui/Select';
 
 const num = (s: string) => s.replace(/[^0-9.]/g, '');
 const yearLabel: Record<string, string> = { '2024-25': 'FY 2024-25', '2025-26': 'FY 2025-26', '2026-27': 'Tax Year 2026-27' };
@@ -65,10 +66,10 @@ function IncomeTax() {
       <div className="space-y-2">
         <div className="grid grid-cols-2 gap-2">
           <label className="text-[12px] text-pos-ink/60">Year
-            <select className={inputCls} value={year} onChange={(e) => setYear(e.target.value as AssessmentYear)}>{TAX_YEARS.map((y) => <option key={y} value={y}>{yearLabel[y]}</option>)}</select>
+            <Select className={inputCls} value={year} onChange={(e) => setYear(e.target.value as AssessmentYear)}>{TAX_YEARS.map((y) => <option key={y} value={y}>{yearLabel[y]}</option>)}</Select>
           </label>
           <label className="text-[12px] text-pos-ink/60">Age
-            <select className={inputCls} value={age} onChange={(e) => setAge(e.target.value as typeof age)}><option value="BELOW_60">Below 60</option><option value="SENIOR">60 to 79</option><option value="SUPER_SENIOR">80 or more</option></select>
+            <Select className={inputCls} value={age} onChange={(e) => setAge(e.target.value as typeof age)}><option value="BELOW_60">Below 60</option><option value="SENIOR">60 to 79</option><option value="SUPER_SENIOR">80 or more</option></Select>
           </label>
         </div>
         <Field label="Gross salary" type="money" value={v.salary} onChange={set('salary')} />
@@ -101,14 +102,14 @@ function CapitalGains() {
     <div className="grid gap-4 lg:grid-cols-[minmax(0,360px)_1fr]">
       <div className="space-y-2">
         <label className="block text-[12px] text-pos-ink/60">Asset
-          <select className={inputCls} value={v.kind} onChange={(e) => setV({ ...v, kind: e.target.value as AssetKind })}>
+          <Select className={inputCls} value={v.kind} onChange={(e) => setV({ ...v, kind: e.target.value as AssetKind })}>
             <option value="LISTED_EQUITY_STT">Listed equity or equity fund, STT paid</option>
             <option value="LAND_OR_BUILDING">Land or building</option>
             <option value="UNLISTED_SHARES">Unlisted shares</option>
             <option value="OTHER_LISTED_SECURITY">Other listed security</option>
             <option value="SPECIFIED_DEBT_FUND">Debt fund or market linked debenture</option>
             <option value="OTHER">Other asset (gold, jewellery and so on)</option>
-          </select>
+          </Select>
         </label>
         <div className="grid grid-cols-2 gap-2"><Field label="Bought on" type="date" value={v.acquiredOn} onChange={set('acquiredOn')} /><Field label="Sold on" type="date" value={v.transferredOn} onChange={set('transferredOn')} /></div>
         <Field label="Sale value" type="money" value={v.saleValue} onChange={set('saleValue')} />
@@ -158,7 +159,7 @@ function AdvanceTax() {
     <div className="grid gap-4 lg:grid-cols-[minmax(0,360px)_1fr]">
       <div className="space-y-2">
         <label className="block text-[12px] text-pos-ink/60">Year
-          <select className={inputCls} value={v.fy} onChange={(e) => setV({ ...v, fy: e.target.value })}><option value="2024">FY 2024-25</option><option value="2025">FY 2025-26</option><option value="2026">Tax Year 2026-27</option></select>
+          <Select className={inputCls} value={v.fy} onChange={(e) => setV({ ...v, fy: e.target.value })}><option value="2024">FY 2024-25</option><option value="2025">FY 2025-26</option><option value="2026">Tax Year 2026-27</option></Select>
         </label>
         <Field label="Tax for the year (with surcharge and cess)" type="money" value={v.tax} onChange={set('tax')} />
         <Field label="TDS and TCS" type="money" value={v.tds} onChange={set('tds')} />
@@ -203,13 +204,13 @@ function Gst() {
         <Field label="Amount" type="money" value={v.amount} onChange={(x) => setV({ ...v, amount: x })} />
         <div className="grid grid-cols-2 gap-2">
           <label className="text-[12px] text-pos-ink/60">Amount is
-            <select className={inputCls} value={v.mode} onChange={(e) => setV({ ...v, mode: e.target.value as 'NET' | 'GROSS' })}><option value="NET">Before GST</option><option value="GROSS">Including GST</option></select>
+            <Select className={inputCls} value={v.mode} onChange={(e) => setV({ ...v, mode: e.target.value as 'NET' | 'GROSS' })}><option value="NET">Before GST</option><option value="GROSS">Including GST</option></Select>
           </label>
           <label className="text-[12px] text-pos-ink/60">Rate
-            <select className={inputCls} value={v.rate} onChange={(e) => setV({ ...v, rate: e.target.value })}>
+            <Select className={inputCls} value={v.rate} onChange={(e) => setV({ ...v, rate: e.target.value })}>
               <optgroup label="From 22 September 2025">{GST_RATES_FROM_22_SEP_2025.map((x) => <option key={x} value={x}>{x}%</option>)}</optgroup>
               <optgroup label="Earlier, or tobacco goods">{GST_RATES_EARLIER.map((x) => <option key={x} value={x}>{x}%</option>)}</optgroup>
-            </select>
+            </Select>
           </label>
         </div>
         <label className="flex items-center gap-2 text-[13px] text-pos-ink/70"><input type="checkbox" checked={v.inter} onChange={(e) => setV({ ...v, inter: e.target.checked })} /> Between States (IGST)</label>
@@ -236,7 +237,7 @@ function Tds() {
     <div className="grid gap-4 lg:grid-cols-[minmax(0,360px)_1fr]">
       <div className="space-y-2">
         <label className="block text-[12px] text-pos-ink/60">Payment (Form 140 code)
-          <select className={inputCls} value={v.code} onChange={(e) => setV({ ...v, code: e.target.value })}>{codes.map((c) => <option key={c.code} value={c.code}>{c.code}: {RATES_2025[c.code].nature}</option>)}</select>
+          <Select className={inputCls} value={v.code} onChange={(e) => setV({ ...v, code: e.target.value })}>{codes.map((c) => <option key={c.code} value={c.code}>{c.code}: {RATES_2025[c.code].nature}</option>)}</Select>
         </label>
         <Field label="This payment" type="money" value={v.amount} onChange={(x) => setV({ ...v, amount: x })} />
         <Field label="Paid to this payee earlier this year" type="money" value={v.ytd} onChange={(x) => setV({ ...v, ytd: x })} />

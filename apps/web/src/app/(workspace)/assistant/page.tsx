@@ -54,7 +54,7 @@ export default function AssistantPage() {
             aria-selected={tab === t.id}
             aria-controls="assistant-panel"
             onClick={() => setTab(t.id)}
-            className={`flex items-center gap-2 rounded-lg px-4 py-2 text-[13px] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pos-accent ${tab === t.id ? 'bg-pos-accent text-white' : 'bg-pos-muted text-pos-ink/70 hover:bg-pos-line hover:text-pos-ink'}`}
+            className={`flex items-center gap-2 rounded-full px-4 py-2 text-[13px] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pos-accent ${tab === t.id ? 'bg-pos-ink text-pos-surface' : 'bg-pos-muted text-pos-ink/70 hover:bg-pos-line hover:text-pos-ink'}`}
           >
             <t.icon className="h-4 w-4" aria-hidden="true" />
             <span>{t.label}</span>

@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { History, Send } from 'lucide-react';
 import { useAuth } from '../../../context/AuthContext';
+import { Select } from '../../ui/Select';
 
 const AGENT = 'http://127.0.0.1:15850';
 const mask = (pan: string) => (/^[A-Z]{5}\d{4}[A-Z]$/.test(pan) ? `XXXXX${pan.slice(5)}` : pan);
@@ -160,10 +161,10 @@ export function SendCertificates({ selected, onDone }: { selected: CheckedCert[]
     <section className="pos-card space-y-3 p-4 text-[13px] text-pos-ink/70">
       <div className="flex flex-wrap items-end gap-2">
         <label className="flex flex-col gap-1">Client who deducted the tax
-          <select value={entityId} onChange={(e) => setEntityId(e.target.value)} className={input}>
+          <Select value={entityId} onChange={(e) => setEntityId(e.target.value)} className={input}>
             <option value="">Choose</option>
             {clients.map((c) => <option key={c.id} value={c.id}>{c.trade_name || c.legal_name}</option>)}
-          </select>
+          </Select>
         </label>
         <label className="flex flex-col gap-1">Tax year<input value={taxYear} onChange={(e) => setTaxYear(e.target.value)} maxLength={7} className={`${input} w-24 font-mono`} /></label>
         <label className="flex h-9 items-center gap-2"><input type="checkbox" checked={whatsapp} onChange={(e) => setWhatsapp(e.target.checked)} /> Also send a WhatsApp link (7 days)</label>
@@ -180,7 +181,7 @@ export function SendCertificates({ selected, onDone }: { selected: CheckedCert[]
           <tr key={r.file} className="border-t border-pos-line">
             <td className="px-2 py-1.5"><span className="font-mono text-pos-ink">{mask(r.pan)}</span>{r.name ? <span className="ml-2 text-pos-ink/55">{r.name}</span> : null}</td>
             <td className="px-2 py-1.5">
-              <select value={r.quarter} onChange={(e) => update(i, { quarter: e.target.value })} className={`${input} w-20`}>{['Q1', 'Q2', 'Q3', 'Q4'].map((q) => <option key={q}>{q}</option>)}</select>
+              <Select value={r.quarter} onChange={(e) => update(i, { quarter: e.target.value })} className={`${input} w-20`}>{['Q1', 'Q2', 'Q3', 'Q4'].map((q) => <option key={q}>{q}</option>)}</Select>
             </td>
             <td className="px-2 py-1.5"><input type="email" value={r.email} maxLength={254} onChange={(e) => update(i, { email: e.target.value })} placeholder="payee@example.com" className={`${input} w-full`} /></td>
             <td className="px-2 py-1.5"><input type="tel" value={r.mobile} maxLength={13} onChange={(e) => update(i, { mobile: e.target.value })} placeholder="+91" className={`${input} w-36 font-mono`} /></td>

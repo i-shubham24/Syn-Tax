@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { BILLING_GST_RATES, BILLING_UQC } from '@synextax/tax-engine';
 import { useAuth } from '../../context/AuthContext';
 import { btnCls, errorText, Field, ghostCls, inputCls, type Item, Notice, th, thr, td, tdr } from './shared';
+import { Select } from '../ui/Select';
 
 interface Form {
   name: string;
@@ -51,21 +52,21 @@ export function ItemsPanel({ gstin, items, reload }: { gstin: string; items: Ite
         <div className="grid gap-3 sm:grid-cols-4">
           <Field label="Name"><input required minLength={3} maxLength={120} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={inputCls} /></Field>
           <Field label="Goods or service">
-            <select value={form.isService ? 'S' : 'G'} onChange={(e) => setForm({ ...form, isService: e.target.value === 'S', unit: e.target.value === 'S' ? 'OTH' : form.unit })} className={inputCls}>
+            <Select value={form.isService ? 'S' : 'G'} onChange={(e) => setForm({ ...form, isService: e.target.value === 'S', unit: e.target.value === 'S' ? 'OTH' : form.unit })} className={inputCls}>
               <option value="G">Goods</option>
               <option value="S">Service</option>
-            </select>
+            </Select>
           </Field>
           <Field label={form.isService ? 'SAC' : 'HSN'} hint="4, 6 or 8 digits"><input required pattern="[0-9]{4}|[0-9]{6}|[0-9]{8}" value={form.hsn} onChange={(e) => setForm({ ...form, hsn: e.target.value.trim() })} className={`${inputCls} font-mono`} /></Field>
           <Field label="Unit (UQC)">
-            <select value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value })} className={inputCls}>
+            <Select value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value })} className={inputCls}>
               {Object.entries(BILLING_UQC as Record<string, string>).map(([k, v]) => <option key={k} value={k}>{k} {v}</option>)}
-            </select>
+            </Select>
           </Field>
           <Field label="GST rate %">
-            <select value={form.gstRate} onChange={(e) => setForm({ ...form, gstRate: Number(e.target.value) })} className={inputCls}>
+            <Select value={form.gstRate} onChange={(e) => setForm({ ...form, gstRate: Number(e.target.value) })} className={inputCls}>
               {(BILLING_GST_RATES as number[]).map((r) => <option key={r} value={r}>{r}%</option>)}
-            </select>
+            </Select>
           </Field>
           <Field label="Cess rate %"><input type="number" min={0} max={999} step="0.001" value={form.cessRate} onChange={(e) => setForm({ ...form, cessRate: Number(e.target.value) })} className={inputCls} /></Field>
           <Field label="Sale rate"><input inputMode="decimal" pattern="[0-9]+(\.[0-9]{1,3})?" value={form.salePrice} onChange={(e) => setForm({ ...form, salePrice: e.target.value })} className={`${inputCls} font-mono`} /></Field>

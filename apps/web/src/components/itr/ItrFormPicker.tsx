@@ -10,6 +10,7 @@ import { Itr6Export } from './Itr6Export';
 import { ItrUExport } from './ItrUExport';
 import { selectCls } from './itrShared';
 import { useItrDraft } from './itrDraftStore';
+import { Select } from '../ui/Select';
 
 export type Form = 'ITR-1' | 'ITR-2' | 'ITR-3' | 'ITR-4' | 'ITR-5' | 'ITR-6' | 'ITR-U';
 export type Taxpayer = 'INDIVIDUAL' | 'FIRM' | 'COMPANY';
@@ -59,9 +60,9 @@ export function ItrFormPicker({ values, age, taxpayer: tp, setTaxpayer: setTp, c
     <div className="space-y-3">
       <div className="pos-card flex flex-wrap items-center gap-2 p-4 text-[13px] text-pos-ink/70">
         <label className="mr-2 flex items-center gap-2 font-semibold text-pos-ink">Taxpayer
-          <select value={taxpayer} onChange={(e) => { setTaxpayer(e.target.value as Taxpayer); setChosen(null); }} className={`${selectCls} font-normal`}>
+          <Select value={taxpayer} onChange={(e) => { setTaxpayer(e.target.value as Taxpayer); setChosen(null); }} className={`${selectCls} font-normal`}>
             <option value="INDIVIDUAL">Individual or HUF</option><option value="FIRM">Firm or LLP</option><option value="COMPANY">Company</option>
-          </select>
+          </Select>
         </label>
         <span className="mr-2 font-semibold text-pos-ink">Return form</span>
         {FORMS[taxpayer].map((f) => (

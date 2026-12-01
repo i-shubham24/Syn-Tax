@@ -57,7 +57,7 @@ export default function ItrComputationPrintPage() {
   const firm = r?.firmName || user?.firmName || 'the firm';
   const notes = (r?.notes ?? '').split('\n').map((x) => x.trim()).filter(Boolean);
 
-  if (error) return <p className="text-[14px] text-[#dc2626]">{error}</p>;
+  if (error) return <p className="text-[14px] text-pos-red">{error}</p>;
   if (!r || !s) return <p className="text-[14px] text-pos-ink/65">Opening the saved return.</p>;
 
   return (

@@ -11,6 +11,7 @@ import { ItrStatementsImportPanel } from '../../../components/itrStatements/ItrS
 import { FilledFrom, ItrDraftProvider, useDraftPageValues, useItrDraft } from '../../../components/itr/itrDraftStore';
 import { ItrReturnBar } from '../../../components/itr/returns/ItrReturnBar';
 import { ItrHandoffs } from '../../../components/links/ItrHandoffs';
+import { Select } from '../../../components/ui/Select';
 
 const inr = (v: string | number) => `₹${Number(v).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
 const input = 'h-9 w-full rounded-[10px] border border-pos-line bg-pos-surface px-3 text-right text-[13px] tabular-nums text-pos-ink outline-none focus:border-pos-accent';
@@ -36,7 +37,7 @@ function Column({ r, best }: { r: ItrRegimeResult; best: boolean }) {
   const payable = Number(r.payable);
   return (
     <div className={`pos-card p-4 ${best ? 'ring-2 ring-pos-accent' : ''}`}>
-      <h3 className="mb-2 text-[15px] font-semibold text-pos-ink">{r.regime === 'NEW' ? 'New regime' : 'Old regime'}{best ? <span className="ml-2 rounded-full bg-pos-accent px-2 py-0.5 text-[12px] text-white">Lower tax</span> : null}</h3>
+      <h3 className="mb-2 text-[15px] font-semibold text-pos-ink">{r.regime === 'NEW' ? 'New regime' : 'Old regime'}{best ? <span className="ml-2 rounded-full bg-pos-ink px-2 py-0.5 text-[12px] text-pos-surface">Lower tax</span> : null}</h3>
       {row('Salary', r.heads.salary)}
       {row('House property', r.heads.houseProperty)}
       {row('Business or profession', r.heads.business)}
@@ -53,7 +54,7 @@ function Column({ r, best }: { r: ItrRegimeResult; best: boolean }) {
       {row('Cess', r.cess)}
       {row('Total tax', r.totalTax, true)}
       {row('Taxes already paid', r.taxesPaid)}
-      <div className={`mt-2 flex justify-between rounded-[10px] px-3 py-2 text-[14px] font-semibold ${payable > 0 ? 'bg-[#dc2626]/5 text-[#dc2626]' : 'bg-[#22a356]/10 text-[#15803d]'}`}>
+      <div className={`mt-2 flex justify-between rounded-[10px] px-3 py-2 text-[14px] font-semibold ${payable > 0 ? 'bg-pos-red/5 text-pos-red' : 'bg-mint text-[#141416]/10 text-[#147a3a] dark:text-mint'}`}>
         <span>{payable > 0 ? 'To pay' : payable < 0 ? 'Refund' : 'Nothing due'}</span><span className="tabular-nums">{inr(Math.abs(payable))}</span>
       </div>
       {r.notes.length > 0 && <ul className="mt-2 space-y-1 text-[12px] text-pos-ink/60">{r.notes.map((n) => <li key={n}>{n}</li>)}</ul>}
@@ -96,7 +97,7 @@ function ItrWorkspace() {
             role="tab"
             aria-selected={tab === 'computation'}
             onClick={() => setTab('computation')}
-            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-[13.5px] ${tab === 'computation' ? 'bg-pos-accent text-white' : 'border border-pos-line text-pos-ink/70 hover:bg-pos-tint'}`}
+            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-[13.5px] ${tab === 'computation' ? 'bg-pos-ink text-pos-surface' : 'border border-pos-line text-pos-ink/70 hover:bg-pos-tint'}`}
           >
             <Calculator className="h-4 w-4" /> Computation & Forms
           </button>
@@ -105,7 +106,7 @@ function ItrWorkspace() {
             role="tab"
             aria-selected={tab === 'advance-tax'}
             onClick={() => setTab('advance-tax')}
-            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-[13.5px] ${tab === 'advance-tax' ? 'bg-pos-accent text-white' : 'border border-pos-line text-pos-ink/70 hover:bg-pos-tint'}`}
+            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-[13.5px] ${tab === 'advance-tax' ? 'bg-pos-ink text-pos-surface' : 'border border-pos-line text-pos-ink/70 hover:bg-pos-tint'}`}
           >
             <TrendingUp className="h-4 w-4" /> Advance Tax & 234B/C
           </button>
@@ -125,9 +126,9 @@ function ItrWorkspace() {
               <FilledFrom fills={pageFills} />
               <div className="pos-card flex flex-wrap gap-4 p-4 text-[13px] text-pos-ink/70">
                 <label className="flex items-center gap-2">Age
-                  <select value={age} onChange={(e) => setAge(e.target.value as ItrInput['ageBand'])} className="h-9 rounded-[10px] border border-pos-line bg-pos-surface px-2 text-pos-ink">
+                  <Select value={age} onChange={(e) => setAge(e.target.value as ItrInput['ageBand'])} className="h-9 rounded-[10px] border border-pos-line bg-pos-surface px-2 text-pos-ink">
                     <option value="BELOW_60">Below 60</option><option value="SENIOR">60 to 79</option><option value="SUPER_SENIOR">80 or more</option>
-                  </select>
+                  </Select>
                 </label>
                 <label className="flex items-center gap-2"><input type="checkbox" checked={metro} onChange={(e) => setMetro(e.target.checked)} /> Lives in Delhi, Mumbai, Kolkata or Chennai</label>
               </div>

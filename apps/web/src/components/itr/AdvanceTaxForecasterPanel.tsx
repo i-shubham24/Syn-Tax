@@ -20,6 +20,7 @@ import {
   TrendingUp,
   Zap,
 } from 'lucide-react';
+import { Select } from '../ui/Select';
 
 const inr = (v: string | number) =>
   `₹${Number(v).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
@@ -292,7 +293,7 @@ export function AdvanceTaxForecasterPanel() {
 
             <div>
               <label className="text-[12px] font-medium text-pos-ink/70">Category</label>
-              <select
+              <Select
                 value={category}
                 onChange={(e) => setCategory(e.target.value as TaxpayerCategory)}
                 className="mt-1 w-full rounded-[10px] border border-pos-line bg-pos-surface px-3 py-2 text-[13px] text-pos-ink outline-none focus:border-pos-accent"
@@ -304,7 +305,7 @@ export function AdvanceTaxForecasterPanel() {
                 <option value="COMPANY">Domestic / Foreign Company</option>
                 <option value="FIRM">Partnership Firm</option>
                 <option value="LLP">Limited Liability Partnership (LLP)</option>
-              </select>
+              </Select>
             </div>
 
             <div className="space-y-2 pt-1">

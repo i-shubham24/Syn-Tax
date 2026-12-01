@@ -183,12 +183,15 @@ test('Billing: items, customers, series, invoice, e-invoice and e-way bill JSON,
   assert.equal(g1.status, 200);
   assert.deepEqual(g1.body.sections.map((s: any) => [s.section, s.documents]), [['B2B', 2], ['CDNR', 1]]);
   assert.equal(g1.body.documentsIssued.length, 2);
+  // The sample client may already hold seeded sales for this month (the trial seeds the previous
+  // month, which is November from 1 December), so count only what the push adds.
+  const salesBefore = ((await devDb.db.query(`SELECT count(*)::int AS n FROM public.gst_invoices_sales s JOIN public.gst_registrations g ON g.id = s.gst_registration_id WHERE g.gstin = $1 AND s.return_period = '2026-11'`, [gstin])).rows[0] as any).n as number;
   const push = await call('POST', '/gstr1/push', { gstin, period: '2026-11' });
   assert.equal(push.status, 201, JSON.stringify(push.body));
   assert.equal(push.body.documents, 3);
   assert.equal(push.body.rows, 4, 'the two-rate invoice is two rows');
   const sales = await devDb.db.query(`SELECT count(*)::int AS n FROM public.gst_invoices_sales s JOIN public.gst_registrations g ON g.id = s.gst_registration_id WHERE g.gstin = $1 AND s.return_period = '2026-11'`, [gstin]);
-  assert.equal((sales.rows[0] as any).n, 4);
+  assert.equal((sales.rows[0] as any).n, salesBefore + 4);
 
   // Cancel, never delete; a second push replaces the first.
   const cancel = await call('POST', `/documents/${inv2.body.document.id}/cancel`, { reason: 'Raised in error' });
@@ -200,7 +203,7 @@ test('Billing: items, customers, series, invoice, e-invoice and e-way bill JSON,
   assert.equal(push2.body.replaced, 1);
   assert.equal(push2.body.rows, 3);
   const sales2 = await devDb.db.query(`SELECT count(*)::int AS n FROM public.gst_invoices_sales s JOIN public.gst_registrations g ON g.id = s.gst_registration_id WHERE g.gstin = $1 AND s.return_period = '2026-11'`, [gstin]);
-  assert.equal((sales2.rows[0] as any).n, 3);
+  assert.equal((sales2.rows[0] as any).n, salesBefore + 3);
   const issued = (await call('GET', `/gstr1?gstin=${gstin}&period=2026-11`)).body.documentsIssued;
   assert.deepEqual(issued.map((r: any) => [r.docType, r.total, r.cancelled]), [['INV', 2, 1], ['CRN', 1, 0]]);
 

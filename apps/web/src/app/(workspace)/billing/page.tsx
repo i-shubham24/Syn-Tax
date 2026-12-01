@@ -10,6 +10,7 @@ import { ItemsPanel } from '../../../components/billing/ItemsPanel';
 import { SettingsPanel } from '../../../components/billing/SettingsPanel';
 import { StockPanel } from '../../../components/billing/StockPanel';
 import { type Customer, inputCls, type Item, Notice, type Series } from '../../../components/billing/shared';
+import { Select } from '../../../components/ui/Select';
 
 interface Registration {
   gstin: string;
@@ -83,9 +84,9 @@ export default function BillingPage() {
       <div className="flex flex-wrap items-end gap-3">
         <label className="block text-[12px] font-medium text-pos-ink/70">
           Client GSTIN
-          <select value={gstin} onChange={(e) => setGstin(e.target.value)} className={`${inputCls} mt-1 w-full sm:min-w-[320px] max-w-md`}>
+          <Select value={gstin} onChange={(e) => setGstin(e.target.value)} className={`${inputCls} mt-1 w-full sm:min-w-[320px] max-w-md`}>
             {regs.map((r) => <option key={r.gstin} value={r.gstin}>{r.name} ({r.gstin})</option>)}
-          </select>
+          </Select>
         </label>
         {reg && <span className="pb-2 text-[12px] text-pos-ink/70">E-invoicing {reg.einvoiceApplicable ? 'applies' : 'not marked as applicable'} in Client Master.</span>}
       </div>

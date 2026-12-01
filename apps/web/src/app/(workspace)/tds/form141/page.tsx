@@ -164,21 +164,11 @@ export default function Form141Page() {
       <TdsCommandBar />
 
       {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-pos-line pb-4">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 font-semibold">
-              <FileText className="h-4 w-4" />
-            </span>
-            <h1 className="font-display text-[22px] font-semibold text-pos-ink">
-              Form 141: Single-PAN Consolidated Return
-            </h1>
-            <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-600">
-              IT Act 2025
-            </span>
-          </div>
+          <h1 className="text-[clamp(22px,2vw,28px)] font-semibold tracking-[-0.03em] text-pos-ink">Form 141</h1>
           <p className="mt-1 text-[13px] text-pos-ink/70">
-            Unified statutory return under Income-tax Act 2025: Schedules A through E replace legacy Forms 24Q, 26Q, 27Q, and 27EQ.
+            TDS by someone without a TAN, reported against their PAN, with schedules A to E.
           </p>
         </div>
 
@@ -186,7 +176,7 @@ export default function Form141Page() {
           <button
             type="button"
             onClick={fetchForm141}
-            className="flex items-center gap-1.5 rounded-xl border border-pos-line bg-pos-surface px-3 py-1.5 text-[12px] font-medium text-pos-ink hover:bg-pos-muted transition-colors"
+            className="flex items-center gap-1.5 rounded-full border border-pos-line bg-pos-surface px-3 py-1.5 text-[12px] font-medium text-pos-ink hover:bg-pos-muted transition-colors"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
             Refresh
@@ -194,18 +184,18 @@ export default function Form141Page() {
           <button
             type="button"
             onClick={() => setShowSignModal(true)}
-            className="flex items-center gap-1.5 rounded-xl bg-pos-ink px-4 py-1.5 text-[12px] font-semibold text-pos-surface hover:bg-pos-accent transition-colors shadow-sm"
+            className="flex items-center gap-1.5 rounded-full bg-pos-ink px-4 py-1.5 text-[12px] font-semibold text-pos-surface hover:opacity-90 transition-colors"
           >
-            <ShieldCheck className="h-4 w-4 text-emerald-400" />
-            Sign &amp; File Form 141
+            <ShieldCheck className="h-4 w-4" />
+            Sign and check with FVU
           </button>
         </div>
       </div>
 
       {signSuccess && (
-        <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-[13px] text-emerald-700 flex items-center justify-between">
+        <div className="rounded-xl border border-mint/50 bg-mint/25 p-3 text-[13px] text-[#147a3a] dark:text-mint flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+            <CheckCircle2 className="h-4 w-4 text-[#147a3a] dark:text-mint shrink-0" />
             <span>{signSuccess}</span>
           </div>
           <button type="button" onClick={() => setSignSuccess(null)} className="text-xs hover:underline">
@@ -215,9 +205,9 @@ export default function Form141Page() {
       )}
 
       {/* Screen B 72/28 Split Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
         {/* Left Column (72% ~ 8.5 cols) */}
-        <div className="lg:col-span-8 space-y-4">
+        <div className="xl:col-span-8 space-y-4">
           {/* Schedule Navigation Pills */}
           <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
             {(['A', 'B', 'C', 'D', 'E'] as const).map((sched) => {
@@ -230,9 +220,9 @@ export default function Form141Page() {
                   key={sched}
                   type="button"
                   onClick={() => setActiveSchedule(sched)}
-                  className={`flex items-center gap-2 rounded-xl px-3.5 py-2 text-[12.5px] font-semibold transition-all whitespace-nowrap border ${
+                  className={`flex items-center gap-2 rounded-full px-3.5 py-2 text-[12.5px] font-semibold transition-all whitespace-nowrap border ${
                     isActive
-                      ? 'border-pos-accent bg-pos-accent text-white shadow-sm'
+                      ? 'border-pos-accent bg-pos-ink text-pos-surface shadow-sm'
                       : 'border-pos-line bg-pos-surface text-pos-ink/75 hover:border-pos-line-strong hover:bg-pos-muted'
                   }`}
                 >
@@ -240,7 +230,7 @@ export default function Form141Page() {
                   <span>Sched {sched}</span>
                   <span
                     className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
-                      isActive ? 'bg-white/20 text-white' : 'bg-pos-muted text-pos-ink/60'
+                      isActive ? 'bg-pos-surface/20 text-pos-surface' : 'bg-pos-muted text-pos-ink/60'
                     }`}
                   >
                     {count}
@@ -251,7 +241,7 @@ export default function Form141Page() {
           </div>
 
           {/* Schedule Banner */}
-          <div className="rounded-2xl border border-pos-line bg-pos-surface p-4 shadow-sm">
+          <div className="pos-card p-4 shadow-sm">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <h3 className="font-display text-[15px] font-semibold text-pos-ink">
@@ -261,14 +251,14 @@ export default function Form141Page() {
               </div>
               <div className="flex items-center gap-4 text-right">
                 <div>
-                  <span className="text-[10.5px] text-pos-ink/50 uppercase tracking-wider block">Taxable Paid</span>
+                  <span className="text-[10.5px] text-pos-ink/50 block">Taxable Paid</span>
                   <span className="font-mono text-[14px] font-bold text-pos-ink">
                     ₹{Number(currentSchedule.data?.totalAmountPaid || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10.5px] text-pos-ink/50 uppercase tracking-wider block">TDS Deposited</span>
-                  <span className="font-mono text-[14px] font-bold text-emerald-600">
+                  <span className="text-[10.5px] text-pos-ink/50 block">TDS Deposited</span>
+                  <span className="font-mono text-[14px] font-bold text-[#147a3a] dark:text-mint">
                     ₹{Number(currentSchedule.data?.totalTdsDeposited || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                   </span>
                 </div>
@@ -277,7 +267,7 @@ export default function Form141Page() {
           </div>
 
           {/* Table Container */}
-          <div className="rounded-2xl border border-pos-line bg-pos-surface shadow-sm overflow-hidden">
+          <div className="pos-card overflow-hidden">
             <div className="flex items-center justify-between border-b border-pos-line px-4 py-3 bg-pos-muted/30">
               <div className="relative w-64">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-pos-ink/40" />
@@ -297,7 +287,7 @@ export default function Form141Page() {
             <div className="overflow-x-auto w-full min-w-0 [scrollbar-width:thin] [scrollbar-color:rgba(120,120,120,0.2)_transparent]">
               <table className="w-full min-w-[650px] text-left text-[12px]">
                 <thead>
-                  <tr className="border-b border-pos-line bg-pos-ink text-pos-surface uppercase tracking-wider text-[11px] font-medium">
+                  <tr className="border-b border-pos-line bg-pos-ink text-pos-surface text-[11px] font-medium">
                     <th className="py-2.5 px-3">Deductee PAN</th>
                     <th className="py-2.5 px-3">Legal Name</th>
                     <th className="py-2.5 px-3">Section</th>
@@ -338,7 +328,7 @@ export default function Form141Page() {
                         <td className="py-2.5 px-3 text-right font-mono tabular-nums text-pos-ink/75">
                           {row.tds_rate}%
                         </td>
-                        <td className="py-2.5 px-3 text-right font-mono tabular-nums font-semibold text-emerald-600">
+                        <td className="py-2.5 px-3 text-right font-mono tabular-nums font-semibold text-[#147a3a] dark:text-mint">
                           ₹{Number(row.total_tds_deposited).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                         </td>
                         <td className="py-2.5 px-3 font-mono text-pos-ink/60">{row.payment_credit_date}</td>
@@ -352,11 +342,11 @@ export default function Form141Page() {
         </div>
 
         {/* Right Column (28% ~ 3.5-4 cols: Statutory Inspector) */}
-        <div className="lg:col-span-4 space-y-4">
+        <div className="xl:col-span-4 space-y-4">
           {/* Statutory Verification Box */}
-          <div className="rounded-2xl border border-pos-line bg-pos-surface p-5 shadow-sm space-y-4">
+          <div className="pos-card p-5 shadow-sm space-y-4">
             <div className="flex items-center gap-2 border-b border-pos-line pb-3">
-              <ShieldCheck className="h-5 w-5 text-emerald-600" />
+              <ShieldCheck className="h-5 w-5 text-[#147a3a] dark:text-mint" />
               <h3 className="font-display text-[15px] font-semibold text-pos-ink">
                 Statutory Summary (All Schedules)
               </h3>
@@ -371,13 +361,13 @@ export default function Form141Page() {
               </div>
               <div className="flex items-center justify-between text-[12.5px]">
                 <span className="text-pos-ink/70">Total TDS Deposited</span>
-                <span className="font-mono font-bold text-emerald-600">
+                <span className="font-mono font-bold text-[#147a3a] dark:text-mint">
                   ₹{totalTdsAllSchedules.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                 </span>
               </div>
               <div className="flex items-center justify-between text-[12.5px] border-t border-pos-line pt-2">
                 <span className="text-pos-ink/70">Statutory Due Date</span>
-                <span className="font-mono font-semibold text-amber-600">31 July 2026</span>
+                <span className="font-mono font-semibold text-sky-deep dark:text-sky">31 July 2026</span>
               </div>
               <div className="flex items-center justify-between text-[12.5px]">
                 <span className="text-pos-ink/70">Correction Horizon</span>
@@ -399,7 +389,7 @@ export default function Form141Page() {
             <button
               type="button"
               onClick={() => setShowSignModal(true)}
-              className="w-full flex items-center justify-center gap-2 rounded-xl bg-pos-accent py-2.5 text-[13px] font-semibold text-white hover:bg-pos-accent/90 transition-colors shadow-sm"
+              className="w-full flex items-center justify-center gap-2 rounded-full bg-pos-ink py-2.5 text-[13px] font-semibold text-pos-surface hover:bg-pos-ink/90 transition-colors shadow-sm"
             >
               <Send className="h-4 w-4" />
               Prepare Form 141 Filing Sign-Off
@@ -411,10 +401,10 @@ export default function Form141Page() {
       {/* Screen C Pre-Filing Sign-Off Modal */}
       {showSignModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-          <div className="w-full max-w-lg rounded-2xl border border-pos-line bg-pos-surface p-6 shadow-2xl space-y-4 animate-in fade-in-50 zoom-in-95">
+          <div className="w-full max-w-lg pos-card p-6 shadow-2xl space-y-4 animate-in fade-in-50 zoom-in-95">
             <div className="flex items-center justify-between border-b border-pos-line pb-3">
               <div className="flex items-center gap-2">
-                <ShieldCheck className="h-5 w-5 text-emerald-600" />
+                <ShieldCheck className="h-5 w-5 text-[#147a3a] dark:text-mint" />
                 <h3 className="font-display text-[16px] font-semibold text-pos-ink">
                   Form 141 Statutory Verification
                 </h3>
@@ -443,7 +433,7 @@ export default function Form141Page() {
               </div>
               <div className="flex justify-between">
                 <span className="text-pos-ink/60">Total Deposited Tax:</span>
-                <span className="font-mono font-bold text-emerald-600">
+                <span className="font-mono font-bold text-[#147a3a] dark:text-mint">
                   ₹{totalTdsAllSchedules.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                 </span>
               </div>
@@ -453,7 +443,7 @@ export default function Form141Page() {
               <button
                 type="button"
                 onClick={() => setShowSignModal(false)}
-                className="rounded-xl border border-pos-line px-4 py-2 text-[12.5px] font-medium text-pos-ink hover:bg-pos-muted"
+                className="rounded-full border border-pos-line px-4 py-2 text-[12.5px] font-medium text-pos-ink hover:bg-pos-muted"
               >
                 Cancel
               </button>
@@ -461,10 +451,10 @@ export default function Form141Page() {
                 type="button"
                 onClick={handleSaveAndSign}
                 disabled={isSubmitting}
-                className="flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2 text-[12.5px] font-semibold text-white hover:bg-emerald-700 transition-colors shadow-sm disabled:opacity-50"
+                className="flex items-center gap-2 rounded-full bg-mint text-[#141416] px-5 py-2 text-[12.5px] font-semibold hover:opacity-90 transition-colors shadow-sm disabled:opacity-50"
               >
                 <CheckCircle2 className="h-4 w-4" />
-                {isSubmitting ? 'Signing...' : 'Sign & Submit Draft'}
+                {isSubmitting ? 'Signing…' : 'Sign and queue for FVU'}
               </button>
             </div>
           </div>

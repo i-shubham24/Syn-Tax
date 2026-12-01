@@ -7,6 +7,7 @@ import { useWorkspace } from '../../workspace/WorkspaceContext';
 import type { FilingState, Obligation } from '../../workspace/types';
 import { HandoffInbox } from '../links/HandoffInbox';
 import { FilingLadder, type LadderRow } from './FilingLadder';
+import { Stat } from '../ui/Workspace';
 
 const inr = (v: number) =>
   v >= 1_00_00_000 ? `₹${(v / 1_00_00_000).toFixed(2)} Cr` : v >= 1_00_000 ? `₹${(v / 1_00_000).toFixed(1)} L` : `₹${Math.round(v).toLocaleString('en-IN')}`;
@@ -14,21 +15,7 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 const dayMonth = (iso: string) => `${Number(iso.slice(8, 10))} ${MONTHS[Number(iso.slice(5, 7)) - 1]}`;
 const monthName = (period: string) => `${MONTHS[Number(period.slice(5, 7)) - 1]} ${period.slice(0, 4)}`;
 
-function Stat({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone: 'ink' | 'sky' | 'mint' | 'plain' }) {
-  const cls = {
-    ink: 'bg-pos-ink text-pos-surface',
-    sky: 'bg-sky text-white dark:text-[#141416]',
-    mint: 'bg-mint text-[#141416]',
-    plain: 'bg-pos-surface text-pos-ink ring-1 ring-inset ring-pos-line',
-  }[tone];
-  return (
-    <div className={`flex min-h-[112px] flex-col rounded-[14px] p-4 ${cls}`}>
-      <span className="text-[12.5px] font-medium">{label}</span>
-      <span className="mt-auto text-[28px] font-semibold leading-none tracking-[-0.03em] tabular-nums">{value}</span>
-      {sub && <span className="mt-1.5 text-[11.5px] opacity-75">{sub}</span>}
-    </div>
-  );
-}
+// Figure tiles come from the shared kit, so every home uses the same tile and texture.
 
 function useRows(obligations: Obligation[], filter: (e: { gstins: unknown[]; tans: unknown[] }) => boolean) {
   const { snapshot } = useWorkspace();

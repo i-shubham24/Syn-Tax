@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Copy, Mail, Plus, RotateCw, UserPlus, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { Select } from '../ui/Select';
 
 type Module = 'GST' | 'TDS' | 'PRACTICE' | 'FEES' | 'DOCUMENTS' | 'AUDIT' | 'CLIENTS';
 interface Member {
@@ -100,11 +101,11 @@ function Invitations({ clients, onChange }: { clients: Array<{ id: string; name:
           <label className="text-[12px] text-pos-ink/60">Email<input type="email" required maxLength={254} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className={fieldCls} /></label>
           <label className="text-[12px] text-pos-ink/60">
             Role
-            <select value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value as Invitation['role'] })} className={fieldCls}>
+            <Select value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value as Invitation['role'] })} className={fieldCls}>
               <option value="STAFF">Staff, prepares returns</option>
               <option value="MANAGER">Manager, reviews and assigns</option>
               <option value="CLIENT">Client contact, sees only their own business</option>
-            </select>
+            </Select>
           </label>
           {form.role !== 'CLIENT' && (
             <label className="text-[12px] text-pos-ink/60">Designation (optional)<input maxLength={80} placeholder="e.g. Article assistant" value={form.designation} onChange={(e) => setForm({ ...form, designation: e.target.value })} className={fieldCls} /></label>
@@ -241,10 +242,10 @@ export function TeamPanel() {
                   ))}
                 </div>
                 <div className="flex gap-2">
-                  <select aria-label={`Client to assign to ${m.name}`} value={adding[m.id] ?? ''} onChange={(e) => setAdding({ ...adding, [m.id]: e.target.value })} className="h-8 rounded-[10px] border border-pos-line bg-pos-surface px-2 text-[12px] text-pos-ink">
+                  <Select aria-label={`Client to assign to ${m.name}`} value={adding[m.id] ?? ''} onChange={(e) => setAdding({ ...adding, [m.id]: e.target.value })} className="h-8 rounded-[10px] border border-pos-line bg-pos-surface px-2 text-[12px] text-pos-ink">
                     <option value="">Add a client</option>
                     {team.clients.filter((c) => !(m.clients as Array<{ entityId: string }>).some((x) => x.entityId === c.id)).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-                  </select>
+                  </Select>
                   <button type="button" disabled={!adding[m.id]} onClick={() => assign(m)} className="inline-flex items-center gap-1 rounded-full border border-pos-line px-3 text-[12px] text-pos-ink disabled:opacity-40"><Plus className="h-3.5 w-3.5" /> Assign</button>
                 </div>
               </div>

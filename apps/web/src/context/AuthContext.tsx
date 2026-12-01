@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
+import { isSampleScoped } from '../lib/sampleIds';
 
 /**
  * The page-load session restore, shared: React development mode runs effects twice, and two
@@ -586,6 +587,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const authFetch = useCallback(
     async (input: string, init: RequestInit = {}) => {
+      // Sample clients exist only in the browser: answer for them here rather than ask the API.
+      if (isSampleScoped(input)) {
+        return new Response(JSON.stringify({ error: 'Not found', message: 'Sample client: shown from sample data.' }), {
+          status: 404,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
       const send = (t: string | null) =>
         fetch(input, {
           ...init,
@@ -604,9 +612,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const logout = useCallback(async () => {
     try {
+      // A JSON content type needs a JSON body: without one the API answers 400 and the refresh token
+      // is never revoked on the server.
       await fetch('/api/v1/auth/logout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...(await csrfHeader()) },
+        body: '{}',
         credentials: 'include',
       });
     } catch {

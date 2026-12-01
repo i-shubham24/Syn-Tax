@@ -197,13 +197,13 @@ export default function AuditRadarPage() {
           >
             <span
               className={`w-2 h-2 rounded-full ${
-                chain === 'checking' ? 'bg-pos-ink/30' : chain === 'error' ? 'bg-amber-500' : chain.intact ? 'bg-emerald-500' : 'bg-red-500'
+                chain === 'checking' ? 'bg-pos-ink/30' : chain === 'error' ? 'bg-sky' : chain.intact ? 'bg-mint text-[#141416]' : 'bg-red-500'
               }`}
             ></span>
             <span className="text-pos-ink/80">Change log chain:</span>
             <span
               className={`font-semibold ${
-                chain === 'checking' || chain === 'error' ? 'text-pos-ink/60' : chain.intact ? 'text-emerald-600' : 'text-red-600'
+                chain === 'checking' || chain === 'error' ? 'text-pos-ink/60' : chain.intact ? 'text-[#147a3a] dark:text-mint' : 'text-red-600'
               }`}
             >
               {chain === 'checking'
@@ -238,8 +238,8 @@ export default function AuditRadarPage() {
             aria-selected={activeTab === tab.id}
             aria-controls="audit-panel"
             onClick={() => setActiveTab(tab.id)}
-            className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pos-accent ${
-              activeTab === tab.id ? 'bg-pos-accent text-white' : 'bg-pos-muted text-pos-ink/70 hover:bg-pos-line hover:text-pos-ink'
+            className={`flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pos-accent ${
+              activeTab === tab.id ? 'bg-pos-ink text-pos-surface' : 'bg-pos-muted text-pos-ink/70 hover:bg-pos-line hover:text-pos-ink'
             }`}
           >
             <tab.icon className="h-4 w-4" aria-hidden="true" />
@@ -255,7 +255,7 @@ export default function AuditRadarPage() {
           <div className="bg-pos-muted border border-pos-line rounded-xl p-5 shadow-sm space-y-4">
             <div className="flex items-center justify-between border-b border-pos-line pb-3">
               <div className="flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-[#3A6FE8]" />
+                <Calendar className="w-4 h-4 text-sky-deep dark:text-sky" />
                 <h2 className="font-semibold text-sm text-pos-ink">Correction windows and time bars</h2>
               </div>
               <span className="text-[12px] font-mono px-2 py-0.5 rounded bg-pos-surface text-pos-accent font-semibold border border-pos-line">
@@ -274,7 +274,7 @@ export default function AuditRadarPage() {
                   key={item.id}
                   className={`p-4 rounded-xl border transition-colors ${
                     item.status === 'WARNING_CORRECTION_NEAR'
-                      ? 'bg-amber-500/10 border-amber-500/40 shadow-sm'
+                      ? 'bg-sky/15 border-sky/40 shadow-sm'
                       : 'bg-pos-surface border-pos-line shadow-sm'
                   }`}
                 >
@@ -289,13 +289,13 @@ export default function AuditRadarPage() {
                     GSTIN / TAN: <span className="font-semibold text-pos-ink">{item.gstin}</span>
                   </div>
                   <div className="text-[12px] text-pos-ink/60">
-                    Period: <span className="font-semibold">{item.returnPeriod}</span> | Status: <span className="text-emerald-600 font-semibold">{item.workflowStatus || 'DRAFT'}</span>
+                    Period: <span className="font-semibold">{item.returnPeriod}</span> | Status: <span className="text-[#147a3a] dark:text-mint font-semibold">{item.workflowStatus || 'DRAFT'}</span>
                   </div>
 
                   <div className="grid grid-cols-2 gap-2 mt-3 pt-3 border-t border-pos-line text-[12px]">
                     <div>
                       <span className="text-pos-ink/60 text-[12px] block">Amendment Cutoff:</span>
-                      <span className="text-[#C2410C] font-semibold">{item.correctionWindowCutoff}</span>
+                      <span className="text-sky-deep dark:text-sky font-semibold">{item.correctionWindowCutoff}</span>
                       <div className="text-pos-ink/70 font-sans text-[12px]">({item.daysRemainingCorrection} days left)</div>
                     </div>
                     <div>
@@ -335,8 +335,8 @@ export default function AuditRadarPage() {
                 <div key={p.portal} className="p-3 rounded-lg bg-pos-muted border border-pos-line space-y-1">
                   <div className="flex items-center justify-between">
                     <span className="font-semibold text-pos-ink">{p.portal}</span>
-                    <span className={`font-semibold text-[12px] flex items-center gap-1 ${p.status === 'OPERATIONAL' ? 'text-emerald-600' : p.status === 'UNKNOWN' ? 'text-pos-ink/60' : 'text-amber-600'}`}>
-                      <span className={`w-1.5 h-1.5 rounded-full ${p.status === 'OPERATIONAL' ? 'bg-emerald-500' : p.status === 'UNKNOWN' ? 'bg-pos-ink/30' : 'bg-amber-500'}`}></span>
+                    <span className={`font-semibold text-[12px] flex items-center gap-1 ${p.status === 'OPERATIONAL' ? 'text-[#147a3a] dark:text-mint' : p.status === 'UNKNOWN' ? 'text-pos-ink/60' : 'text-sky-deep dark:text-sky'}`}>
+                      <span className={`w-1.5 h-1.5 rounded-full ${p.status === 'OPERATIONAL' ? 'bg-mint text-[#141416]' : p.status === 'UNKNOWN' ? 'bg-pos-ink/30' : 'bg-sky'}`}></span>
                       {p.status === 'UNKNOWN' ? 'Unknown' : `${p.latencyMs} ms`}
                     </span>
                   </div>
@@ -381,9 +381,9 @@ export default function AuditRadarPage() {
                 {!revealedValue && (
                   <button
                     onClick={() => setPiiTarget('AADHAAR')}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-pos-muted hover:bg-pos-line text-pos-ink text-xs font-semibold transition-colors border border-pos-line"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-pos-muted hover:bg-pos-line text-pos-ink text-xs font-semibold transition-colors border border-pos-line"
                   >
-                    <Eye className="w-3.5 h-3.5 text-[#3A6FE8]" />
+                    <Eye className="w-3.5 h-3.5 text-sky-deep dark:text-sky" />
                     <span>Reveal</span>
                   </button>
                 )}
@@ -414,7 +414,7 @@ export default function AuditRadarPage() {
                       type="button"
                       onClick={handleRevealPii}
                       disabled={isRevealingPii}
-                      className="px-3.5 py-1.5 bg-pos-accent hover:bg-pos-accent-deep text-white font-semibold text-xs rounded-lg transition-colors disabled:opacity-50"
+                      className="px-3.5 py-1.5 bg-pos-ink hover:bg-pos-ink-deep text-pos-surface font-semibold text-xs rounded-full transition-colors disabled:opacity-50"
                     >
                       {isRevealingPii ? 'Recording' : 'Record and show'}
                     </button>
@@ -423,7 +423,7 @@ export default function AuditRadarPage() {
               )}
 
               {revealedValue && (
-                <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-800 font-sans flex items-center justify-between">
+                <div className="p-3 rounded-lg bg-mint/25 border border-mint/50 text-xs text-[#147a3a] dark:text-mint font-sans flex items-center justify-between">
                   <span>Recorded in the audit trail under your name.</span>
                   <button
                     onClick={() => {
@@ -491,7 +491,7 @@ export default function AuditRadarPage() {
                     alert('Failed to export MCA audit pack.');
                   }
                 }}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-pos-surface border border-pos-line text-pos-ink text-xs font-semibold hover:bg-pos-line transition-colors"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-pos-surface border border-pos-line text-pos-ink text-xs font-semibold hover:bg-pos-line transition-colors"
                 title="Download MCA Rule 3(6) & CGST Rule 56(15) Evidence Pack"
               >
                 <Download className="w-3.5 h-3.5 text-pos-accent" />
@@ -545,7 +545,7 @@ export default function AuditRadarPage() {
                     </td>
                     <td className="py-2.5 px-3 text-pos-ink/60">{entry.ipAddress}</td>
                     <td className="py-2.5 px-3 text-pos-ink/80">{new Date(entry.timestamp).toLocaleString('en-IN')}</td>
-                    <td className="py-2.5 px-3 text-[#3A6FE8] text-[12px]">{entry.hmacSignature}</td>
+                    <td className="py-2.5 px-3 text-sky-deep dark:text-sky text-[12px]">{entry.hmacSignature}</td>
                     <td className="py-2.5 px-3 font-sans text-pos-ink/80 text-xs">{entry.details}</td>
                   </tr>
                 ))}

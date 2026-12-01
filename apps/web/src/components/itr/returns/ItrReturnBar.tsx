@@ -13,6 +13,7 @@ import {
   ASSESSMENT_YEARS, STATUS_LABEL, btnPrimary, btnQuiet, fieldCls, inr, taxpayerOf,
   type Ay, type ClientOption, type FiledFiguresIn, type ReturnStatus, type SavedPayment, type SavedReturn, type YearRow,
 } from './returnsShared';
+import { Select } from '../../ui/Select';
 
 type Age = 'BELOW_60' | 'SENIOR' | 'SUPER_SENIOR';
 
@@ -153,10 +154,10 @@ export function ItrReturnBar(props: {
     <section className="pos-card space-y-4 p-4">
       <div className="flex flex-wrap items-end gap-3">
         <label className="min-w-[240px] flex-1 text-[12px] font-medium text-pos-ink/75">Client
-          <select value={entityId} onChange={(e) => pickClient(e.target.value)} className={fieldCls}>
+          <Select value={entityId} onChange={(e) => pickClient(e.target.value)} className={fieldCls}>
             <option value="">Pick a client to save this return</option>
             {clients.map((c) => <option key={c.id} value={c.id}>{c.name} ({c.pan})</option>)}
-          </select>
+          </Select>
         </label>
         <div role="tablist" aria-label="Assessment year" className="flex flex-wrap gap-1.5">
           {ASSESSMENT_YEARS.map((y) => (
@@ -173,14 +174,14 @@ export function ItrReturnBar(props: {
           <div className="flex flex-wrap items-center gap-3 text-[13px] text-pos-ink/75">
             <span className="inline-flex items-center gap-1.5 font-medium text-pos-ink"><FolderOpen className="h-4 w-4 text-pos-accent" /> {saved ? `Saved return, ${form}` : `New return, ${form}`}</span>
             <label className="flex items-center gap-2">Regime
-              <select value={regime} onChange={(e) => { setRegime(e.target.value as 'NEW' | 'OLD'); setRegimeTouched(true); }} className="h-9 rounded-[10px] border border-pos-line bg-pos-surface px-2 text-pos-ink">
+              <Select value={regime} onChange={(e) => { setRegime(e.target.value as 'NEW' | 'OLD'); setRegimeTouched(true); }} className="h-9 rounded-[10px] border border-pos-line bg-pos-surface px-2 text-pos-ink">
                 <option value="NEW">New</option><option value="OLD">Old</option>
-              </select>
+              </Select>
             </label>
             <label className="flex items-center gap-2">Status
-              <select value={status} onChange={(e) => setStatus(e.target.value as ReturnStatus)} className="h-9 rounded-[10px] border border-pos-line bg-pos-surface px-2 text-pos-ink">
+              <Select value={status} onChange={(e) => setStatus(e.target.value as ReturnStatus)} className="h-9 rounded-[10px] border border-pos-line bg-pos-surface px-2 text-pos-ink">
                 {(['DRAFT', 'READY', 'FILED'] as const).map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
-              </select>
+              </Select>
             </label>
             {status === 'FILED' && (
               <>

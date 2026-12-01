@@ -161,21 +161,11 @@ export default function FvuHubPage() {
       <TdsCommandBar />
 
       {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-pos-line pb-4">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-600 font-semibold">
-              <Terminal className="h-4 w-4" />
-            </span>
-            <h1 className="font-display text-[22px] font-semibold text-pos-ink">
-              FVU Validation Hub &amp; Docker Farm
-            </h1>
-            <span className="rounded-full bg-indigo-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-600">
-              Isolated Runners
-            </span>
-          </div>
+          <h1 className="text-[clamp(22px,2vw,28px)] font-semibold tracking-[-0.03em] text-pos-ink">Statements and FVU</h1>
           <p className="mt-1 text-[13px] text-pos-ink/70">
-            Caret-delimited statement compiler, dual-engine Docker FVU farm (v1.2 for 2025 Act and v9.5 for 1961 Act), with clickable .err line jumps.
+            Statements written in Protean’s format and checked with Protean’s own FVU: 1.2 for the 2025 Act, 9.5 for the 1961 Act. Each error links to the row that caused it.
           </p>
         </div>
 
@@ -184,27 +174,27 @@ export default function FvuHubPage() {
             type="button"
             onClick={handleCompileTxt}
             disabled={isCompiling}
-            className="flex items-center gap-1.5 rounded-xl border border-pos-line bg-pos-surface px-3 py-1.5 text-[12px] font-medium text-pos-ink hover:bg-pos-muted transition-colors"
+            className="flex items-center gap-1.5 rounded-full border border-pos-line bg-pos-surface px-3 py-1.5 text-[12px] font-medium text-pos-ink hover:bg-pos-muted transition-colors"
           >
             <RotateCcw className={`h-3.5 w-3.5 ${isCompiling ? 'animate-spin' : ''}`} />
-            {isCompiling ? 'Compiling...' : 'Recompile .txt'}
+            {isCompiling ? 'Writing…' : 'Write the statement file'}
           </button>
           <button
             type="button"
             onClick={handleValidateFvu}
             disabled={isValidating}
-            className="flex items-center gap-1.5 rounded-xl bg-pos-ink px-4 py-1.5 text-[12px] font-semibold text-pos-surface hover:bg-pos-accent transition-colors shadow-sm disabled:opacity-50"
+            className="flex items-center gap-1.5 rounded-full bg-pos-ink px-4 py-1.5 text-[12px] font-semibold text-pos-surface hover:bg-pos-accent transition-colors shadow-sm disabled:opacity-50"
           >
             <Play className={`h-3.5 w-3.5 ${isValidating ? 'animate-spin' : ''}`} />
-            {isValidating ? 'Running FVU...' : 'Run FVU Validation'}
+            {isValidating ? 'Checking…' : 'Check with FVU'}
           </button>
         </div>
       </div>
 
       {tokenSuccess && (
-        <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-[13px] text-emerald-700 flex items-center justify-between">
+        <div className="rounded-xl border border-mint/50 bg-mint/25 p-3 text-[13px] text-[#147a3a] dark:text-mint flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+            <CheckCircle2 className="h-4 w-4 text-[#147a3a] dark:text-mint shrink-0" />
             <span>{tokenSuccess}</span>
           </div>
           <button type="button" onClick={() => setTokenSuccess(null)} className="text-xs hover:underline">
@@ -218,12 +208,12 @@ export default function FvuHubPage() {
         {/* Left Column (72% ~ 8 cols on XL, full width below XL) */}
         <div className="xl:col-span-8 w-full min-w-0 space-y-4">
           {/* Step 1 & 2 Execution Status Card */}
-          <div className="rounded-2xl border border-pos-line bg-pos-surface p-5 shadow-sm space-y-4">
+          <div className="pos-card p-5 shadow-sm space-y-4">
             <div className="flex items-center justify-between border-b border-pos-line pb-3">
               <div className="flex items-center gap-2">
-                <Server className="h-4 w-4 text-indigo-600" />
+                <Server className="h-4 w-4 text-sky-deep dark:text-sky" />
                 <h3 className="font-display text-[15px] font-semibold text-pos-ink">
-                  Validation Pipeline Status
+                  Where this statement stands
                 </h3>
               </div>
               <span className="font-mono text-[11px] text-pos-ink/50">{fileName}</span>
@@ -234,35 +224,35 @@ export default function FvuHubPage() {
               {/* Step 1 */}
               <div className="rounded-xl border border-pos-line bg-pos-muted/30 p-3 space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-semibold text-pos-ink/60 uppercase">Step 1: Compiler</span>
+                  <span className="text-[11px] font-semibold text-pos-ink/60">1. Statement file</span>
                   {txtContent ? (
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                    <CheckCircle2 className="h-4 w-4 text-[#147a3a] dark:text-mint" />
                   ) : (
                     <Clock className="h-4 w-4 text-pos-ink/40" />
                   )}
                 </div>
-                <p className="text-[13px] font-semibold text-pos-ink">Caret .txt File</p>
+                <p className="text-[13px] font-semibold text-pos-ink">Protean .txt file</p>
                 <p className="text-[11.5px] text-pos-ink/60">
-                  {txtContent ? `${lineCount} lines compiled` : 'Click compile to generate'}
+                  {txtContent ? `${lineCount} lines written` : 'Not written yet'}
                 </p>
               </div>
 
               {/* Step 2 */}
               <div className="rounded-xl border border-pos-line bg-pos-muted/30 p-3 space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-semibold text-pos-ink/60 uppercase">
-                    Step 2: Docker FVU
+                  <span className="text-[11px] font-semibold text-pos-ink/60">
+                    2. FVU check
                   </span>
                   {validationResult.status === 'SUCCESS' || validationResult.status === 'PRECHECK_PASSED' ? (
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                    <CheckCircle2 className="h-4 w-4 text-[#147a3a] dark:text-mint" />
                   ) : validationResult.status === 'FAILED' ? (
-                    <XCircle className="h-4 w-4 text-rose-600" />
+                    <XCircle className="h-4 w-4 text-pos-ink" />
                   ) : (
                     <Clock className="h-4 w-4 text-pos-ink/40" />
                   )}
                 </div>
                 <p className="text-[13px] font-semibold text-pos-ink">
-                  FVU v{validationResult.fvuVersion} Runner
+                  FVU {validationResult.fvuVersion}
                 </p>
                 <p className="text-[11.5px] text-pos-ink/60">
                   {validationResult.status === 'SUCCESS'
@@ -271,18 +261,18 @@ export default function FvuHubPage() {
                     ? 'Pre-check passed. Run Protean FVU on the desktop agent.'
                     : validationResult.status === 'FAILED'
                     ? `${validationResult.errors.length} Clickable Errors`
-                    : 'Awaiting execution'}
+                    : 'Not checked yet'}
                 </p>
               </div>
 
               {/* Step 3 */}
               <div className="rounded-xl border border-pos-line bg-pos-muted/30 p-3 space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-semibold text-pos-ink/60 uppercase">Step 3: Portal PRN</span>
+                  <span className="text-[11px] font-semibold text-pos-ink/60">3. Upload token</span>
                   <KeyRound className="h-4 w-4 text-pos-ink/40" />
                 </div>
-                <p className="text-[13px] font-semibold text-pos-ink">15-Digit Token</p>
-                <p className="text-[11.5px] text-pos-ink/60">Vault &amp; KYC integration</p>
+                <p className="text-[13px] font-semibold text-pos-ink">15-digit token</p>
+                <p className="text-[11.5px] text-pos-ink/60">From Protean after upload; TRACES asks for it</p>
               </div>
             </div>
           </div>
@@ -291,12 +281,12 @@ export default function FvuHubPage() {
           {validationResult.status === 'FAILED' && validationResult.errors.length > 0 && (
             <div className="rounded-2xl border border-rose-500/30 bg-rose-500/5 p-4 shadow-sm space-y-3">
               <div className="flex items-center gap-2">
-                <AlertTriangle className="h-4 w-4 text-rose-600" />
+                <AlertTriangle className="h-4 w-4 text-pos-ink" />
                 <h3 className="font-display text-[14.5px] font-semibold text-rose-800">
                   FVU .err Discrepancies ({validationResult.errors.length} issues)
                 </h3>
               </div>
-              <p className="text-[12px] text-rose-700/80">
+              <p className="text-[12px] text-pos-ink/80">
                 Click any error card below to jump directly into the deductee ledger and correct the field.
               </p>
 
@@ -311,7 +301,7 @@ export default function FvuHubPage() {
                         Line {err.line}
                       </span>
                       <div>
-                        <span className="font-mono text-[11px] font-semibold text-rose-600 block">
+                        <span className="font-mono text-[11px] font-semibold text-pos-ink block">
                           {err.errorCode}
                         </span>
                         <p className="text-[12.5px] text-pos-ink font-medium">{err.message}</p>
@@ -331,11 +321,11 @@ export default function FvuHubPage() {
           )}
 
           {/* Caret-Delimited .txt Preview */}
-          <div className="rounded-2xl border border-pos-line bg-pos-surface shadow-sm overflow-hidden">
+          <div className="pos-card overflow-hidden">
             <div className="flex items-center justify-between border-b border-pos-line px-4 py-3 bg-pos-muted/30">
               <div className="flex items-center gap-2">
                 <FileText className="h-4 w-4 text-pos-ink/60" />
-                <span className="text-[13px] font-semibold text-pos-ink">Statement File Preview</span>
+                <span className="text-[13px] font-semibold text-pos-ink">Statement file</span>
               </div>
               {txtContent && (
                 <button
@@ -360,8 +350,8 @@ export default function FvuHubPage() {
               {txtContent ? (
                 <pre className="whitespace-pre">{txtContent}</pre>
               ) : (
-                <p className="text-slate-500 py-6 text-center">
-                  Click &apos;Recompile .txt&apos; above to generate the caret-delimited statement string.
+                <p className="text-pos-ink/65 py-6 text-center">
+                  Choose &lsquo;Write the statement file&rsquo; above to see it here.
                 </p>
               )}
             </div>
@@ -371,11 +361,11 @@ export default function FvuHubPage() {
         {/* Right Column (28% ~ 4 cols: PRN Vault & History on XL, full width below XL) */}
         <div className="xl:col-span-4 w-full min-w-0 space-y-4">
           {/* PRN Token Vault Card */}
-          <div className="rounded-2xl border border-pos-line bg-pos-surface p-5 shadow-sm space-y-4">
+          <div className="pos-card p-5 shadow-sm space-y-4">
             <div className="flex items-center gap-2 border-b border-pos-line pb-3">
-              <KeyRound className="h-4 w-4 text-emerald-600" />
+              <KeyRound className="h-4 w-4 text-[#147a3a] dark:text-mint" />
               <h3 className="font-display text-[15px] font-semibold text-pos-ink">
-                Record 15-Digit PRN Token
+                Record the 15-digit upload token
               </h3>
             </div>
 
@@ -385,7 +375,7 @@ export default function FvuHubPage() {
 
             <form onSubmit={handleRecordPrn} className="space-y-3">
               <div>
-                <label className="text-[11px] font-medium text-pos-ink/60 uppercase tracking-wider block mb-1">
+                <label className="text-[11px] font-medium text-pos-ink/60 block mb-1">
                   Provisional Receipt Number (PRN)
                 </label>
                 <input
@@ -401,7 +391,7 @@ export default function FvuHubPage() {
               <button
                 type="submit"
                 disabled={tokenSubmitting || prnToken.length !== 15}
-                className="w-full flex items-center justify-center gap-2 rounded-xl bg-emerald-600 py-2.5 text-[12.5px] font-semibold text-white hover:bg-emerald-700 transition-colors shadow-sm disabled:opacity-50"
+                className="w-full flex items-center justify-center gap-2 rounded-full bg-mint text-[#141416] py-2.5 text-[12.5px] font-semibold hover:opacity-90 transition-colors shadow-sm disabled:opacity-50"
               >
                 <ShieldCheck className="h-4 w-4" />
                 {tokenSubmitting ? 'Locking...' : 'Lock & Save PRN'}
@@ -410,12 +400,12 @@ export default function FvuHubPage() {
           </div>
 
           {/* Docker FVU Farm Specs */}
-          <div className="rounded-2xl border border-pos-line bg-pos-surface p-4 shadow-sm space-y-2 text-[12px]">
+          <div className="pos-card p-4 shadow-sm space-y-2 text-[12px]">
             <h4 className="font-semibold text-pos-ink">Isolated FVU Runners</h4>
             <div className="space-y-1 text-pos-ink/70">
               <div className="flex justify-between">
                 <span>IT Act 2025 Runner:</span>
-                <span className="font-mono text-emerald-600">v1.2 (Docker)</span>
+                <span className="font-mono text-[#147a3a] dark:text-mint">v1.2 (Docker)</span>
               </div>
               <div className="flex justify-between">
                 <span>IT Act 1961 Runner:</span>

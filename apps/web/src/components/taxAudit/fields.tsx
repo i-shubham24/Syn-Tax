@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Plus, Trash2 } from 'lucide-react';
+import { Select } from '../ui/Select';
 
 export const inputCls = 'h-9 w-full rounded-[10px] border border-pos-line bg-pos-surface px-3 text-[13px] text-pos-ink outline-none focus:border-pos-accent';
 export const selectCls = 'h-9 w-full rounded-[10px] border border-pos-line bg-pos-surface px-2 text-[13px] text-pos-ink';
@@ -42,9 +43,9 @@ export function Field({ col, value, onChange }: { col: Col; value: unknown; onCh
   if (kind === 'select') {
     return (
       <label className={`${labelCls} ${span}`}>{col.label}
-        <select value={String(value ?? '')} onChange={(e) => onChange(e.target.value)} className={selectCls}>
+        <Select value={String(value ?? '')} onChange={(e) => onChange(e.target.value)} className={selectCls}>
           {(col.options ?? []).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-        </select>
+        </Select>
       </label>
     );
   }

@@ -5,6 +5,7 @@ import { FileJson } from 'lucide-react';
 import { ExportResult, Fields, selectCls, useItrExport, useSoftwareId, type Details } from './itrShared';
 import { AUDIT_FIELDS, BOOKS_FIELDS, Cash5, Challans, ENTITY_FIELDS, NumberFields, SectionSelect, blankChallan, entityBody, useEntityDraft, type Challan } from './entityShared';
 import { FilledFrom } from './itrDraftStore';
+import { Select } from '../ui/Select';
 
 const BS_FIELDS: Array<[string, string]> = [
   ['shareCapital', 'Share capital'], ['reserves', 'Reserves and surplus'], ['longTermBorrowingsBank', 'Long-term borrowings from banks'], ['longTermBorrowingsOthers', 'Other long-term borrowings'],
@@ -51,13 +52,13 @@ export function Itr6Export() {
       <p className="text-[13px] text-pos-ink/70">Written to the Department&apos;s ITR-6 schema, version 1.0. Under section 115BAA tax is 22% with surcharge of 10% and cess of 4%. Otherwise 25% (turnover of 2023-24 up to ₹400 crore) or 30%, with surcharge of 7% above ₹1 crore and 12% above ₹10 crore; where tax on book profit under section 115JB would be higher, the case is refused for now. The due date is 31 Oct 2026.</p>
       <div className="flex flex-wrap gap-4 text-[13px] text-pos-ink/70">
         <label className="flex items-center gap-2">Tax option
-          <select value={option} onChange={(e) => setOption(e.target.value as typeof option)} className={selectCls}><option value="115BAA">Section 115BAA</option><option value="NORMAL25">Normal, 25%</option><option value="NORMAL30">Normal, 30%</option></select>
+          <Select value={option} onChange={(e) => setOption(e.target.value as typeof option)} className={selectCls}><option value="115BAA">Section 115BAA</option><option value="NORMAL25">Normal, 25%</option><option value="NORMAL30">Normal, 30%</option></Select>
         </label>
         <label className="flex items-center gap-2">Company
-          <select value={companyType} onChange={(e) => setCompanyType(e.target.value as 'PRIVATE' | 'PUBLIC')} className={selectCls}><option value="PRIVATE">Private</option><option value="PUBLIC">Public</option></select>
+          <Select value={companyType} onChange={(e) => setCompanyType(e.target.value as 'PRIVATE' | 'PUBLIC')} className={selectCls}><option value="PRIVATE">Private</option><option value="PUBLIC">Public</option></Select>
         </label>
         <label className="flex items-center gap-2">Listed
-          <select value={d.listed ?? 'N'} onChange={(e) => setD({ ...d, listed: e.target.value })} className={selectCls}><option value="N">No</option><option value="Y">Yes</option></select>
+          <Select value={d.listed ?? 'N'} onChange={(e) => setD({ ...d, listed: e.target.value })} className={selectCls}><option value="N">No</option><option value="Y">Yes</option></Select>
         </label>
         <SectionSelect section={section} setSection={setSection} />
         <Cash5 d={d} setD={setD} />

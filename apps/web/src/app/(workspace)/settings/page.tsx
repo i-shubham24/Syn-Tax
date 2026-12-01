@@ -116,7 +116,7 @@ export default function SettingsPage() {
               <button
                 type="button"
                 aria-label="Edit Profile Photo"
-                className="w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center absolute bottom-0 right-0 shadow-md transition-transform"
+                className="w-7 h-7 rounded-full bg-mint text-[#141416] flex items-center justify-center absolute bottom-0 right-0 shadow-md transition-transform"
               >
                 <Edit2 className="w-3.5 h-3.5 stroke-[2.5]" />
               </button>
@@ -129,7 +129,7 @@ export default function SettingsPage() {
               <div className="text-xs text-pos-ink/70 mt-0.5">
                 {user?.firmName || 'Verma & Associates CA (Amritsar)'}
               </div>
-              <div className="inline-flex items-center gap-1 mt-1 px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 text-[12px] font-semibold border border-emerald-500/20">
+              <div className="inline-flex items-center gap-1 mt-1 px-2.5 py-0.5 rounded-full bg-mint/25 text-[#147a3a] dark:text-mint text-[12px] font-semibold border border-mint/50">
                 <span>CA Partner / Practice Admin</span>
               </div>
             </div>
@@ -146,9 +146,9 @@ export default function SettingsPage() {
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-colors ${
+                  className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-full transition-colors ${
                     isActive
-                      ? 'bg-pos-accent text-white font-semibold shadow-sm'
+                      ? 'bg-pos-ink text-pos-surface font-semibold shadow-sm'
                       : 'bg-pos-surface border border-pos-line text-pos-ink/80 hover:bg-pos-line'
                   }`}
                 >
@@ -187,7 +187,7 @@ export default function SettingsPage() {
                   type="button"
                   onClick={handleTestBridge}
                   disabled={bridgeTesting}
-                  className="px-3 py-1.5 rounded-lg bg-pos-accent hover:bg-pos-accent-deep text-white text-xs font-mono font-semibold transition-colors flex items-center gap-1.5 disabled:opacity-50"
+                  className="px-3 py-1.5 rounded-full bg-pos-ink hover:bg-pos-ink-deep text-pos-surface text-xs font-mono font-semibold transition-colors flex items-center gap-1.5 disabled:opacity-50"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${bridgeTesting ? 'animate-spin' : ''}`} />
                   <span>{bridgeTesting ? 'Testing...' : 'Test Bridge'}</span>
@@ -195,14 +195,14 @@ export default function SettingsPage() {
               </div>
 
               {bridgeStatus && (
-                <div className="p-3 rounded-lg bg-emerald-500/10 text-emerald-700 border border-emerald-500/30 text-xs">
+                <div className="p-3 rounded-lg bg-mint/25 text-[#147a3a] dark:text-mint border border-mint/50 text-xs">
                   {bridgeStatus}
                 </div>
               )}
 
               <div className="p-4 rounded-xl bg-pos-muted border border-pos-line space-y-1.5 text-xs">
                 <div className="font-semibold text-pos-ink flex items-center gap-2">
-                  <Usb className="w-4 h-4 text-[#3A6FE8]" />
+                  <Usb className="w-4 h-4 text-sky-deep dark:text-sky" />
                   <span>Tokens are read on each computer</span>
                 </div>
                 <p className="text-[12px] text-pos-ink/70 leading-relaxed">
@@ -254,7 +254,7 @@ export default function SettingsPage() {
                   </span>
                   <a
                     href={`/contact?plan=${requestedPlan}`}
-                    className="px-3 py-1 rounded-md bg-pos-accent text-white font-semibold hover:bg-pos-accent-deep"
+                    className="px-3 py-1 rounded-md bg-pos-ink text-pos-surface font-semibold hover:bg-pos-ink-deep"
                   >
                     Continue to billing request
                   </a>
@@ -278,7 +278,7 @@ export default function SettingsPage() {
                     type="button"
                     disabled={currentPlan === 'SOLO'}
                     onClick={() => handleRequestPlan('SOLO')}
-                    className="w-full py-1.5 rounded-lg bg-pos-surface hover:bg-pos-line disabled:opacity-60 border border-pos-line font-semibold text-pos-ink"
+                    className="w-full py-1.5 rounded-full bg-pos-surface hover:bg-pos-line disabled:opacity-60 border border-pos-line font-semibold text-pos-ink"
                   >
                     {currentPlan === 'SOLO' ? 'Active Plan' : 'Request Solo'}
                   </button>
@@ -289,7 +289,7 @@ export default function SettingsPage() {
                 }`}>
                   <div className="flex items-center justify-between">
                     <span className="font-semibold text-sm text-pos-ink">Growth</span>
-                    <span className="text-[12px] bg-pos-accent text-white font-semibold px-2 py-0.5 rounded">POPULAR</span>
+                    <span className="text-[12px] bg-pos-ink text-pos-surface font-semibold px-2 py-0.5 rounded">POPULAR</span>
                   </div>
                   <div className="text-lg font-semibold text-pos-ink">Annual license <span className="text-xs font-normal text-pos-ink/60">+ GST</span></div>
                   <ul className="space-y-1.5 text-[12px] text-pos-ink/70 font-sans">
@@ -302,7 +302,7 @@ export default function SettingsPage() {
                     type="button"
                     disabled={currentPlan === 'GROWTH'}
                     onClick={() => handleRequestPlan('GROWTH')}
-                    className="w-full py-1.5 rounded-lg bg-pos-accent text-white font-semibold hover:bg-pos-accent-deep disabled:opacity-60"
+                    className="w-full py-1.5 rounded-full bg-pos-ink text-pos-surface font-semibold hover:bg-pos-ink-deep disabled:opacity-60"
                   >
                     {currentPlan === 'GROWTH' ? 'Active Plan' : 'Request Growth'}
                   </button>
@@ -323,7 +323,7 @@ export default function SettingsPage() {
                     type="button"
                     disabled={currentPlan === 'SCALE'}
                     onClick={() => handleRequestPlan('SCALE')}
-                    className="w-full py-1.5 rounded-lg bg-pos-surface hover:bg-pos-line disabled:opacity-60 border border-pos-line font-semibold text-pos-ink"
+                    className="w-full py-1.5 rounded-full bg-pos-surface hover:bg-pos-line disabled:opacity-60 border border-pos-line font-semibold text-pos-ink"
                   >
                     {currentPlan === 'SCALE' ? 'Active Plan' : 'Request Scale'}
                   </button>
