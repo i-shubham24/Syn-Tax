@@ -74,7 +74,7 @@ export default function GstReturnsPage() {
   useEffect(() => {
     authFetch('/api/v1/gst/registrations').then(async (r) => {
       if (!r.ok) return;
-      const list: Registration[] = (await r.json()).registrations;
+      const list: Registration[] = (await r.json()).registrations ?? [];
       setRegs(list);
       if (list[0]) setGstin(list[0].gstin);
     });

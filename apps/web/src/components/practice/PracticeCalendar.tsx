@@ -56,8 +56,8 @@ export function PracticeCalendar() {
 
   const load = useCallback(async () => {
     const [t, m] = await Promise.all([authFetch(`/api/v1/practice/tasks?from=${start}&to=${end}`), authFetch(`/api/v1/team/meetings?from=${start}&to=${end}`)]);
-    setTasks(t.ok ? (await t.json()).tasks : []);
-    setMeetings(m.ok ? (await m.json()).meetings : []);
+    setTasks(t.ok ? ((await t.json()).tasks ?? []) : []);
+    setMeetings(m.ok ? ((await m.json()).meetings ?? []) : []);
     if (!t.ok && t.status === 403) setMessage({ tone: 'bad', text: 'Task due dates are hidden: your partner has not given you the tasks screen.' });
   }, [authFetch, start, end]);
   useEffect(() => { load(); }, [load]);

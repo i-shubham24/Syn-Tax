@@ -146,7 +146,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!user) return;
     authFetch('/api/v1/team/me')
-      .then(async (r) => (r.ok ? setModules((await r.json()).modules) : null))
+      .then(async (r) => (r.ok ? setModules((await r.json()).modules ?? null) : null))
       .catch(() => null);
   }, [user, authFetch]);
 
@@ -155,10 +155,12 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const [expanded, setExpanded] = useState(() => readPref('synextax_rail_expanded', false));
   const [mobileOpen, setMobileOpen] = useState(false);
   const [hoveredTip, setHoveredTip] = useState<{ label: string; top: number } | null>(null);
+  const [pendingHref, setPendingHref] = useState<string | null>(null);
 
   useEffect(() => {
     setMobileOpen(false);
     setHoveredTip(null);
+    setPendingHref(null);
   }, [pathname]);
 
   const toggleTheme = () => {
@@ -203,19 +205,21 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
   const productLink = (p: Product) => {
     const Icon = p.icon;
-    const here = inProduct(p);
+    const here = inProduct(p) || (pendingHref !== null && p.match.some((m) => pendingHref === m || pendingHref.startsWith(`${m}/`)));
     const count = openFor(p.suite);
     const label = count ? `${p.label}, ${count} handed over` : p.label;
     return (
       <div key={p.id} className="w-full">
         <Link
           href={p.href}
+          prefetch={true}
           aria-label={label}
           aria-current={pathname === p.href && p.children.length <= 1 ? 'page' : undefined}
           title={!expanded ? label : undefined}
           onClick={() => {
             setMobileOpen(false);
             setHoveredTip(null);
+            if (p.href !== pathname) setPendingHref(p.href);
           }}
           onMouseEnter={(e) => handleMouseEnter(label, e)}
           onMouseLeave={handleMouseLeave}
@@ -244,12 +248,14 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                 <Link
                   key={c.id}
                   href={c.href}
+                  prefetch={true}
                   aria-label={c.label}
                   aria-current={isActive(c.href) ? 'page' : undefined}
+                  onClick={() => { if (c.href !== pathname) setPendingHref(c.href); }}
                   onMouseEnter={(e) => handleMouseEnter(c.label, e)}
                   onMouseLeave={handleMouseLeave}
                   className={`flex h-9 w-9 items-center justify-center rounded-[10px] transition-colors ${
-                    isActive(c.href) ? 'bg-pos-muted text-pos-ink' : 'text-pos-ink/50 hover:bg-pos-muted/70 hover:text-pos-ink'
+                    isActive(c.href) || pendingHref === c.href ? 'bg-pos-muted text-pos-ink' : 'text-pos-ink/50 hover:bg-pos-muted/70 hover:text-pos-ink'
                   }`}
                 >
                   <CIcon className="h-[17px] w-[17px]" strokeWidth={1.6} />
@@ -264,10 +270,14 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               <Link
                 key={c.id}
                 href={c.href}
+                prefetch={true}
                 aria-current={isActive(c.href) ? 'page' : undefined}
-                onClick={() => setMobileOpen(false)}
+                onClick={() => {
+                  setMobileOpen(false);
+                  if (c.href !== pathname) setPendingHref(c.href);
+                }}
                 className={`flex h-8 items-center rounded-[9px] px-2.5 text-[12.5px] transition-colors ${
-                  isActive(c.href) ? 'bg-pos-muted font-semibold text-pos-ink' : 'text-pos-ink/60 hover:bg-pos-muted/70 hover:text-pos-ink'
+                  isActive(c.href) || pendingHref === c.href ? 'bg-pos-muted font-semibold text-pos-ink' : 'text-pos-ink/60 hover:bg-pos-muted/70 hover:text-pos-ink'
                 }`}
               >
                 <span className="truncate">{c.label}</span>
@@ -281,17 +291,19 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
   const navLink = (item: NavItem) => {
     const Icon = item.icon;
-    const active = isActive(item.href);
+    const active = isActive(item.href) || pendingHref === item.href;
     return (
       <Link
         key={item.id}
         href={item.href}
+        prefetch={true}
         aria-label={item.label}
         aria-current={active ? 'page' : undefined}
         title={!expanded ? item.label : undefined}
         onClick={() => {
           setMobileOpen(false);
           setHoveredTip(null);
+          if (item.href !== pathname) setPendingHref(item.href);
         }}
         onMouseEnter={(e) => handleMouseEnter(item.label, e)}
         onMouseLeave={handleMouseLeave}

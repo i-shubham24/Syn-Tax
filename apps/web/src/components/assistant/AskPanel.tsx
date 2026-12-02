@@ -31,7 +31,7 @@ export function AskPanel({ modelReady }: { modelReady: boolean }) {
 
   const loadThreads = useCallback(async () => {
     const r = await authFetch('/api/v1/assistant/threads?kind=QUESTION');
-    if (r.ok) setThreads((await r.json()).threads);
+    if (r.ok) setThreads((await r.json()).threads ?? []);
   }, [authFetch]);
   useEffect(() => {
     void loadThreads();
@@ -42,7 +42,7 @@ export function AskPanel({ modelReady }: { modelReady: boolean }) {
     const r = await authFetch(`/api/v1/assistant/threads/${id}`);
     if (!r.ok) return setError(await errorText(r));
     setThreadId(id);
-    setMessages((await r.json()).messages);
+    setMessages((await r.json()).messages ?? []);
   };
 
   const ask = async () => {

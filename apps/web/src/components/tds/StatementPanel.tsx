@@ -46,7 +46,7 @@ export function StatementPanel({ tan }: { tan: string }) {
   const load = useCallback(async () => {
     if (!tan) return;
     const r = await authFetch(`/api/v1/tds/returns?tan=${tan}`);
-    if (r.ok) setReturns((await r.json()).returns);
+    if (r.ok) setReturns((await r.json()).returns ?? []);
     const t = await authFetch(`/api/v1/tds/tan-details?tan=${tan}`);
     if (t.ok) {
       const x = await t.json();

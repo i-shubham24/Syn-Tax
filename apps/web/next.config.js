@@ -8,7 +8,7 @@ const nextConfig = {
     unoptimized: true,
   },
   experimental: {
-    optimizePackageImports: ['lucide-react', 'framer-motion'],
+    optimizePackageImports: ['lucide-react', 'framer-motion', '@synextax/tax-engine'],
   },
   transpilePackages: ['@synextax/tax-engine', '@synextax/shared-schemas'],
   async redirects() {

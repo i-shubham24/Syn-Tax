@@ -38,7 +38,7 @@ export default function PracticePage() {
     // The board shows every status, so it ignores the open-only filter.
     const pendingOnly = onlyPending && tab === 'tasks';
     const r = await authFetch(`/api/v1/practice/tasks?from=${from}&to=${to}${pendingOnly ? '&status=PENDING' : ''}`);
-    if (r.ok) setTasks((await r.json()).tasks);
+    if (r.ok) setTasks((await r.json()).tasks ?? []);
   }, [authFetch, from, to, onlyPending, tab]);
   useEffect(() => { if (tab === 'tasks' || tab === 'board') loadTasks(); }, [tab, loadTasks]);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -74,7 +74,7 @@ export default function PracticePage() {
   const [rec, setRec] = useState({ date: today(), amount: '', mode: 'UPI', reference: '' });
   const loadClients = useCallback(async () => {
     const r = await authFetch('/api/v1/practice/fees/clients');
-    if (r.ok) setClients((await r.json()).clients);
+    if (r.ok) setClients((await r.json()).clients ?? []);
     else if (r.status === 403) setMessage({ tone: 'bad', text: 'Fees are visible to partners and to team members a partner has given access to.' });
   }, [authFetch]);
   const loadLedger = useCallback(async (id: string) => {

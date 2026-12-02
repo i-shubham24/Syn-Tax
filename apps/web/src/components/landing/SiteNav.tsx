@@ -143,7 +143,11 @@ export function SiteNav() {
         <nav aria-label="Primary" className="hidden lg:block">
           <ul className="flex items-center gap-1 font-display text-[15.5px] font-medium tracking-[-0.015em]">
             {/* Products Interactive Dropdown */}
-            <li className="relative" ref={dropdownRef}>
+            <li
+              className="relative"
+              ref={dropdownRef}
+              onMouseLeave={() => setProductsOpen(false)}
+            >
               <button
                 type="button"
                 onClick={() => setProductsOpen((o) => !o)}
@@ -265,33 +269,34 @@ export function SiteNav() {
           </ul>
         </nav>
 
-        {/* Action CTAs */}
-        <div className="hidden items-center gap-4 lg:flex">
+        {/* Action CTAs & Mobile Trigger */}
+        <div className="flex items-center gap-2 sm:gap-3">
           <Link
             href="/login"
-            className={`font-display text-[15.5px] font-medium tracking-[-0.015em] transition-colors duration-300 ${
-              dark ? 'text-white/75 hover:text-white' : 'text-ink/70 hover:text-ink'
+            prefetch={true}
+            className={`inline-flex items-center whitespace-nowrap rounded-full px-3.5 py-2 font-display text-[14.5px] sm:text-[15.5px] font-medium tracking-[-0.015em] transition-colors duration-200 ${
+              dark ? 'text-white/85 hover:bg-white/10 hover:text-white' : 'text-ink/80 hover:bg-ink/5 hover:text-ink'
             }`}
           >
             Sign in
           </Link>
-          <PillButton href="/contact" size="sm" tone={dark ? 'light' : 'mint'}>
-            Book a demo
-          </PillButton>
+          <div className="hidden lg:block">
+            <PillButton href="/contact" size="sm" tone={dark ? 'light' : 'mint'}>
+              Book a demo
+            </PillButton>
+          </div>
+          <button
+            type="button"
+            onClick={() => setOpen((o) => !o)}
+            aria-expanded={open}
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors duration-300 lg:hidden ${
+              dark ? 'bg-white text-ink' : 'bg-ink text-white'
+            }`}
+          >
+            {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+          </button>
         </div>
-
-        {/* Mobile menu trigger */}
-        <button
-          type="button"
-          onClick={() => setOpen((o) => !o)}
-          aria-expanded={open}
-          aria-label={open ? 'Close menu' : 'Open menu'}
-          className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors duration-300 lg:hidden ${
-            dark ? 'bg-white text-ink' : 'bg-ink text-white'
-          }`}
-        >
-          {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-        </button>
       </div>
 
       {/* Mobile menu sheet */}

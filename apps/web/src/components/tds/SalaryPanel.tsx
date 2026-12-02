@@ -32,7 +32,7 @@ export function SalaryPanel({ tan }: { tan: string }) {
   const load = useCallback(async () => {
     if (!tan) return;
     const r = await authFetch(`/api/v1/tds/salary?tan=${tan}&year=${year}`);
-    if (r.ok) setLines((await r.json()).register);
+    if (r.ok) setLines((await r.json()).register ?? []);
   }, [authFetch, tan, year]);
   useEffect(() => { load(); }, [load]);
 

@@ -24,7 +24,7 @@ export function NoticePanel({ modelReady }: { modelReady: boolean }) {
 
   const loadSaved = useCallback(async () => {
     const r = await authFetch('/api/v1/assistant/threads?kind=NOTICE');
-    if (r.ok) setSaved((await r.json()).threads);
+    if (r.ok) setSaved((await r.json()).threads ?? []);
   }, [authFetch]);
   useEffect(() => {
     void loadSaved();

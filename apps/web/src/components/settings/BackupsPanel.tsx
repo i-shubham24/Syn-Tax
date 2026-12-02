@@ -36,8 +36,8 @@ export function BackupsPanel() {
     const [d, r] = await Promise.all([authFetch('/api/v1/backups/devices'), authFetch('/api/v1/backups/rules')]);
     if (d.status === 403) return setState({ tone: 'bad', text: 'A partner or manager looks after backups.' });
     if (!d.ok || !r.ok) return setState({ tone: 'bad', text: 'Backups could not be loaded.' });
-    setDevices((await d.json()).devices);
-    setRules((await r.json()).rules);
+    setDevices((await d.json()).devices ?? []);
+    setRules((await r.json()).rules ?? []);
   }, [authFetch]);
   useEffect(() => {
     load().catch(() => {});
@@ -84,7 +84,7 @@ export function BackupsPanel() {
 
   const showVersions = async (rule: Rule) => {
     const r = await authFetch(`/api/v1/backups/versions?ruleId=${rule.id}`);
-    if (r.ok) setVersions({ rule, list: (await r.json()).versions });
+    if (r.ok) setVersions({ rule, list: (await r.json()).versions ?? [] });
   };
 
   const download = async (v: Version) => {

@@ -20,6 +20,7 @@ import {
 import { useAuth } from '../../../../context/AuthContext';
 import { useWorkspace } from '../../../../workspace/WorkspaceContext';
 import { TdsCommandBar } from '../../../../components/tds/TdsCommandBar';
+import { sampleDate } from '../../../../lib/periods';
 
 interface KycCheatSheet {
   tan: string;
@@ -78,7 +79,7 @@ export default function TracesStudioPage() {
     },
     {
       recordType: 'C2',
-      description: 'Challan Record (BSR 0021489 Date 2026-10-14)',
+      description: `Challan Record (BSR 0021489 Date ${sampleDate('2026-10-14')})`,
       systemValue: '₹24,150.00 (CIN Matched)',
       consoValue: '₹24,150.00 (Book Adjustment)',
       status: 'MATCHED',

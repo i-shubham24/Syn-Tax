@@ -1,4 +1,6 @@
 import { NextResponse } from 'next/server';
+// The offline demo's records were written for October 2026; they move forward with the calendar.
+import { sampleDate } from '../../../lib/periods';
 import {
   taxAuditApplicability,
   writeForm3cd,
@@ -37,7 +39,7 @@ async function tryProxy(request: Request, endpoint: string): Promise<Response | 
   if (!rawApiUrl) return null;
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 25000);
+  const timer = setTimeout(() => controller.abort(), 10000);
   try {
     const search = new URL(request.url).search;
     const targetUrl = `${rawApiUrl.replace(/\/+$/, '')}/api/${endpoint}${search}`;
@@ -184,7 +186,7 @@ export async function GET(
   if (endpoint === 'v1/gst/gstr3b/cockpit') {
     return NextResponse.json({
       success: true,
-      month: '2026-10',
+      month: sampleDate('2026-10'),
       summary: {
         totalGstins: 2,
         totalOutwardTaxable: '2850000.00',
@@ -275,7 +277,7 @@ export async function GET(
             id: 'chl-demo-1',
             challanNo: '00418',
             bsrCode: '0510308',
-            depositDate: '2026-11-20',
+            depositDate: sampleDate('2026-11-20'),
             totalAmount: '25000.00',
             majorHead: '0021',
             statutoryRegime: 'IT_ACT_2025',
@@ -324,10 +326,10 @@ export async function GET(
           id: 'exp-1',
           taxpayerName: 'Amritsar Silk Mills Pvt Ltd',
           gstin: '03AABCA1234F1Z8',
-          returnPeriod: '2026-09',
+          returnPeriod: sampleDate('2026-09'),
           formType: 'GSTR-1',
-          correctionWindowCutoff: '2026-11-30',
-          threeYearStatutoryBar: '2029-12-31',
+          correctionWindowCutoff: sampleDate('2026-11-30'),
+          threeYearStatutoryBar: sampleDate('2029-12-31'),
           daysRemainingCorrection: 4,
           status: 'WARNING_CORRECTION_NEAR',
           workflowStatus: 'PENDING_APPROVAL',
@@ -336,10 +338,10 @@ export async function GET(
           id: 'exp-2',
           taxpayerName: 'Zenith Logistics Delhi',
           gstin: '07AAACZ9876M1Z2',
-          returnPeriod: '2026-09',
+          returnPeriod: sampleDate('2026-09'),
           formType: 'GSTR-3B',
-          correctionWindowCutoff: '2026-11-30',
-          threeYearStatutoryBar: '2029-12-31',
+          correctionWindowCutoff: sampleDate('2026-11-30'),
+          threeYearStatutoryBar: sampleDate('2029-12-31'),
           daysRemainingCorrection: 4,
           status: 'WARNING_CORRECTION_NEAR',
           workflowStatus: 'FILED',
@@ -348,10 +350,10 @@ export async function GET(
           id: 'exp-3',
           taxpayerName: 'Kaler Weaving Works',
           gstin: '03AAACK9988D1Z4',
-          returnPeriod: '2026-10',
+          returnPeriod: sampleDate('2026-10'),
           formType: 'GSTR-1',
-          correctionWindowCutoff: '2026-12-31',
-          threeYearStatutoryBar: '2030-01-31',
+          correctionWindowCutoff: sampleDate('2026-12-31'),
+          threeYearStatutoryBar: sampleDate('2030-01-31'),
           daysRemainingCorrection: 35,
           status: 'SAFE',
           workflowStatus: 'DRAFT',
@@ -481,7 +483,7 @@ export async function GET(
   }
   if (endpoint === 'v1/client/filings') {
     return NextResponse.json({
-      gst: [{ entityId: 'ent-1', entityName: 'Amritsar Silk Mills Pvt Ltd', returnType: 'GSTR3B', period: '2026-10', status: 'PORTAL_SAVED' }],
+      gst: [{ entityId: 'ent-1', entityName: 'Amritsar Silk Mills Pvt Ltd', returnType: 'GSTR3B', period: sampleDate('2026-10'), status: 'PORTAL_SAVED' }],
       tds: [{ entityId: 'ent-1', entityName: 'Amritsar Silk Mills Pvt Ltd', form: '140', period: 'Q3', correction: false, status: 'PORTAL_SAVED' }],
     });
   }
@@ -489,7 +491,7 @@ export async function GET(
   /* 10. Recon Active Fallback */
   if (endpoint === 'v1/recon/active') {
     const reqUrl = new URL(request.url);
-    const reqPeriod = reqUrl.searchParams.get('period') || '2026-10';
+    const reqPeriod = reqUrl.searchParams.get('period') || sampleDate('2026-10');
     return NextResponse.json({
       success: true,
       data: {
@@ -524,7 +526,7 @@ export async function GET(
         prn: parts[5],
         challan: {
           bsrCode: '0021489',
-          depositDate: '2026-10-14',
+          depositDate: sampleDate('2026-10-14'),
           challanSerial: '00142',
           challanAmount: '24150.00',
         },
@@ -546,7 +548,7 @@ export async function GET(
           {
             id: 'inv-101',
             invoiceNum: 'INV/2026-27/001',
-            invoiceDate: '2026-10-05',
+            invoiceDate: sampleDate('2026-10-05'),
             customerName: 'Delhi Textiles Hub LLP',
             customerGstin: '07AAACD1122B1Z3',
             pos: '07',
@@ -559,7 +561,7 @@ export async function GET(
           {
             id: 'inv-102',
             invoiceNum: 'INV/2026-27/002',
-            invoiceDate: '2026-10-12',
+            invoiceDate: sampleDate('2026-10-12'),
             customerName: 'Amritsar Weaving Co',
             customerGstin: '03AABCA1234F1Z5',
             pos: '03',
@@ -616,7 +618,7 @@ export async function GET(
   if (endpoint.startsWith('v1/billing/purchases')) {
     return NextResponse.json({
       purchases: [
-        { id: 'pur-1', itemName: 'Raw Silk Yarn Grade A', unit: 'KGS', supplierName: 'Kashmir Silk Co-op', supplierGstin: '01AAACK9988D1Z2', billNo: 'PUR/26/102', billDate: '2026-11-10', quantity: '350.00', value: '420000.00', status: 'ACTIVE', version: '1' },
+        { id: 'pur-1', itemName: 'Raw Silk Yarn Grade A', unit: 'KGS', supplierName: 'Kashmir Silk Co-op', supplierGstin: '01AAACK9988D1Z2', billNo: 'PUR/26/102', billDate: sampleDate('2026-11-10'), quantity: '350.00', value: '420000.00', status: 'ACTIVE', version: '1' },
       ],
     });
   }
@@ -633,7 +635,7 @@ export async function GET(
         { nature: 'Invoices for outward supply', series: 'INV/26-27/', from: '041', to: '041', total: 1, cancelled: 0, netIssued: 1 },
       ],
       pushes: [
-        { batch: 'bch-1', documents: 1, rows: 1, superseded: false, at: '2026-11-20T10:30:00Z' },
+        { batch: 'bch-1', documents: 1, rows: 1, superseded: false, at: sampleDate('2026-11-20T10:30:00Z') },
       ],
     });
   }
@@ -643,8 +645,8 @@ export async function GET(
         id: 'doc-1',
         docType: 'INV',
         docNo: 'INV/26-27/041',
-        docDate: '2026-11-20',
-        dueDate: '2026-12-05',
+        docDate: sampleDate('2026-11-20'),
+        dueDate: sampleDate('2026-12-05'),
         buyerName: 'Delhi Textiles Hub LLP',
         buyerGstin: '07AAACD1122B1Z3',
         buyer: {
@@ -671,9 +673,9 @@ export async function GET(
         invoiceValue: '157500.00',
         irn: '9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b',
         ackNo: '11261004829104',
-        ackDate: '2026-11-20',
+        ackDate: sampleDate('2026-11-20'),
         ewayBillNo: '231098451234',
-        ewayBillDate: '2026-11-20',
+        ewayBillDate: sampleDate('2026-11-20'),
         status: 'ACTIVE',
         version: '1',
         ewayBillRequired: true,
@@ -737,7 +739,7 @@ export async function GET(
           id: 'doc-1',
           docType: 'INV',
           docNo: 'INV/26-27/041',
-          docDate: '2026-11-20',
+          docDate: sampleDate('2026-11-20'),
           buyerName: 'Delhi Textiles Hub LLP',
           buyerGstin: '07AAACD1122B1Z3',
           section: 'B2B',
@@ -785,8 +787,8 @@ export async function GET(
       assessmentYear: '2026-27',
       canExport: true,
       rows: [
-        { entityId: 'ent-1', name: 'Amritsar Silk Mills Pvt Ltd', pan: 'AABCA****F', constitution: 'PRIVATE_LIMITED', returnId: 'demo-return-1', form: 'ITR-3', regime: 'NEW', status: 'READY', ackNumber: '984512938471902', filedOn: '2026-07-28', totalIncome: 1250000, totalTax: 95000, payable: -5000 },
-        { entityId: 'ent-2', name: 'Ranjit Logistics & Infra LLP', pan: 'AAKFR****D', constitution: 'LLP', returnId: 'demo-return-2', form: 'ITR-5', regime: 'NEW', status: 'FILED', ackNumber: '871928491823712', filedOn: '2026-09-14', totalIncome: 2480000, totalTax: 744000, payable: 0 },
+        { entityId: 'ent-1', name: 'Amritsar Silk Mills Pvt Ltd', pan: 'AABCA****F', constitution: 'PRIVATE_LIMITED', returnId: 'demo-return-1', form: 'ITR-3', regime: 'NEW', status: 'READY', ackNumber: '984512938471902', filedOn: sampleDate('2026-07-28'), totalIncome: 1250000, totalTax: 95000, payable: -5000 },
+        { entityId: 'ent-2', name: 'Ranjit Logistics & Infra LLP', pan: 'AAKFR****D', constitution: 'LLP', returnId: 'demo-return-2', form: 'ITR-5', regime: 'NEW', status: 'FILED', ackNumber: '871928491823712', filedOn: sampleDate('2026-09-14'), totalIncome: 2480000, totalTax: 744000, payable: 0 },
         { entityId: 'ent-3', name: 'Harpreet Singh & Sons HUF', pan: 'AAFHH****K', constitution: 'HUF', returnId: 'demo-return-3', form: 'ITR-2', regime: 'NEW', status: 'DRAFT', ackNumber: null, filedOn: null, totalIncome: 850000, totalTax: 42500, payable: 2500 },
         { entityId: 'ent-4', name: 'Karamjit Kaur Sole Prop', pan: 'BFPPK****E', constitution: 'INDIVIDUAL', returnId: null, form: 'ITR-4', regime: 'NEW', status: 'NONE', ackNumber: null, filedOn: null, totalIncome: null, totalTax: null, payable: null },
       ],
@@ -860,6 +862,48 @@ export async function GET(
     return NextResponse.json({
       returns: [
         { id: 'demo-return-1', assessmentYear: '2026-27', form: 'ITR-3', regime: 'NEW', status: 'DRAFT', ackNumber: null, filedOn: null, basis: 'ENGINE', totalIncome: 1250000, totalTax: 95000, taxesPaid: 100000, payable: -5000, version: '1' },
+      ],
+    });
+  }
+
+  /* 14. Assistant, Practice, Backups & GST/TDS Lists Fallback */
+  if (endpoint === 'v1/assistant/status') {
+    return NextResponse.json({ model: false });
+  }
+  if (endpoint.startsWith('v1/assistant/threads')) {
+    return NextResponse.json({ threads: [], messages: [] });
+  }
+  if (endpoint.startsWith('v1/assistant/feed')) {
+    return NextResponse.json({ items: [] });
+  }
+  if (endpoint.startsWith('v1/practice/tasks')) {
+    return NextResponse.json({ tasks: [] });
+  }
+  if (endpoint.startsWith('v1/practice/meetings') || endpoint.startsWith('v1/team/meetings')) {
+    return NextResponse.json({ meetings: [] });
+  }
+  if (endpoint.startsWith('v1/tds/salary')) {
+    return NextResponse.json({ register: [] });
+  }
+  if (endpoint.startsWith('v1/practice/fees/clients')) {
+    return NextResponse.json({ clients: [] });
+  }
+  if (endpoint === 'v1/backups/devices') {
+    return NextResponse.json({ devices: [] });
+  }
+  if (endpoint === 'v1/backups/rules') {
+    return NextResponse.json({ rules: [] });
+  }
+  if (endpoint.startsWith('v1/backups/versions')) {
+    return NextResponse.json({ versions: [] });
+  }
+  if (endpoint.startsWith('v1/tds/returns')) {
+    return NextResponse.json({ returns: [] });
+  }
+  if (endpoint === 'v1/gst/registrations') {
+    return NextResponse.json({
+      registrations: [
+        { gstin: '03AABCA1234F1Z8', name: 'Amritsar Silk Mills Pvt Ltd', category: 'REGULAR_MONTHLY' },
       ],
     });
   }
@@ -946,7 +990,7 @@ export async function POST(
             recordNo: 1,
             bsr: '0510308',
             challanNo: '00123',
-            date: '2026-11-20',
+            date: sampleDate('2026-11-20'),
             totalChallanAmount: '35000.00',
             totalTax: '35000.00',
             interest: '0.00',
@@ -970,11 +1014,11 @@ export async function POST(
             section1961: '194C',
             section2025: '1024',
             nature: 'Contractor (Company/Firm)',
-            paidOn: '2026-10-15',
+            paidOn: sampleDate('2026-10-15'),
             amount: '200000.00',
             deducted: '4000.00',
             deposited: '4000.00',
-            deductedOn: '2026-10-15',
+            deductedOn: sampleDate('2026-10-15'),
             appliedRate: '2%',
             statutoryRate: '20%',
             isShortDeduction: true,
@@ -1136,7 +1180,7 @@ export async function POST(
   if (/^v1\/gst\/[^/]+\/import\/register-file$/.test(endpoint)) {
     try {
       const reqUrl = new URL(request.url);
-      const period = reqUrl.searchParams.get('period') || '2026-10';
+      const period = reqUrl.searchParams.get('period') || sampleDate('2026-10');
       const commit = reqUrl.searchParams.get('commit') === 'true';
       const body = (await request.json()) as { fileName?: string; content?: string };
       const rows = parseDelimited(body.content ?? '');
@@ -1191,7 +1235,7 @@ export async function POST(
       const body = (await request.json()) as { fileName?: string; content?: string };
       const parsed = JSON.parse(body.content ?? '{}') as { data?: { rtnprd?: string; docdata?: Record<string, unknown[]> } };
       const rawPeriod = parsed?.data?.rtnprd;
-      const period = rawPeriod && rawPeriod.length === 6 ? `${rawPeriod.slice(2)}-${rawPeriod.slice(0, 2)}` : '2026-10';
+      const period = rawPeriod && rawPeriod.length === 6 ? `${rawPeriod.slice(2)}-${rawPeriod.slice(0, 2)}` : sampleDate('2026-10');
       const b2bCount = Array.isArray(parsed?.data?.docdata?.b2b) ? parsed.data!.docdata!.b2b!.length : 0;
       return NextResponse.json(
         {
@@ -1261,7 +1305,7 @@ export async function POST(
   }
 
   if (/^v1\/gst\/[^/]+\/recon\/2b\/\d{4}-\d{2}$/.test(endpoint)) {
-    const period = endpoint.split('/').pop() ?? '2026-10';
+    const period = endpoint.split('/').pop() ?? sampleDate('2026-10');
     return NextResponse.json({
       success: true,
       period,

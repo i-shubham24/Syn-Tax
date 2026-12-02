@@ -4,15 +4,16 @@ import { useEffect, useMemo, useState } from 'react';
 import { bankChallanHandoffs, matchTaxPayments, taxYearOf, type BankDebit, type RecordedChallan, type TaxPaymentKind } from '@synextax/tax-engine';
 import { useAuth } from '../../context/AuthContext';
 import { useWorkspace } from '../../workspace/WorkspaceContext';
+import { sampleDate } from '../../lib/periods';
 
 const inr = (v: number) => `₹${Math.round(v).toLocaleString('en-IN')}`;
 const KIND = { GST: 'GST', TDS: 'TDS', INCOME_TAX: 'Income tax' } as const;
 
 /** Sample firm's recorded TDS challans, so the check has something to match in the demo. */
 const SAMPLE_CHALLANS: RecordedChallan[] = [
-  { id: 'sc-1', kind: 'TDS', date: '2026-10-07', amount: 62_400, reference: null },
-  { id: 'sc-2', kind: 'TDS', date: '2026-09-07', amount: 58_900, reference: null },
-  { id: 'sc-3', kind: 'GST', date: '2026-10-19', amount: 1_48_920, reference: null },
+  { id: 'sc-1', kind: 'TDS', date: sampleDate('2026-10-07'), amount: 62_400, reference: null },
+  { id: 'sc-2', kind: 'TDS', date: sampleDate('2026-09-07'), amount: 58_900, reference: null },
+  { id: 'sc-3', kind: 'GST', date: sampleDate('2026-10-19'), amount: 1_48_920, reference: null },
 ];
 
 /**

@@ -45,7 +45,7 @@ export default function BillingPage() {
   const loadRegs = useCallback(async () => {
     const r = await authFetch('/api/v1/billing/registrations');
     if (!r.ok) return setError('Could not load the clients’ GSTINs.');
-    const list: Registration[] = (await r.json()).registrations;
+    const list: Registration[] = (await r.json()).registrations ?? [];
     setRegs(list);
     setGstin((g) => g || list[0]?.gstin || '');
   }, [authFetch]);
@@ -60,9 +60,9 @@ export default function BillingPage() {
       authFetch(`/api/v1/billing/customers?gstin=${gstin}`),
       authFetch(`/api/v1/billing/series?gstin=${gstin}`),
     ]);
-    if (i.ok) setItems((await i.json()).items);
-    if (c.ok) setCustomers((await c.json()).customers);
-    if (s.ok) setSeries((await s.json()).series);
+    if (i.ok) setItems((await i.json()).items ?? []);
+    if (c.ok) setCustomers((await c.json()).customers ?? []);
+    if (s.ok) setSeries((await s.json()).series ?? []);
   }, [authFetch, gstin]);
   useEffect(() => {
     setOpenId(null);

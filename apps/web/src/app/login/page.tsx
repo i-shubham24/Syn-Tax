@@ -30,7 +30,12 @@ export default function LoginPage() {
     fetch('/api/v1/auth/csrf', { credentials: 'include' }).catch(() => {});
   }, []);
   const router = useRouter();
-  const { login, loginDemo } = useAuth();
+  const { login, loginDemo, isAuthenticated, isLoading, user } = useAuth();
+
+  // Already signed in (the session restored from the cookie): go to the workspace, not a second sign-in.
+  useEffect(() => {
+    if (!isLoading && isAuthenticated) router.replace(user?.role === 'CLIENT' ? '/client' : '/dashboard');
+  }, [isLoading, isAuthenticated, user, router]);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

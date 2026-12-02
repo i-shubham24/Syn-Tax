@@ -29,6 +29,7 @@ import { CustomDropdown, CustomSelect } from '../../../components/ui/CustomSelec
 import { DualActReconCockpit } from '../../../components/tds/DualActReconCockpit';
 import { TdsHome } from '../../../components/suite/SuiteHomes';
 import { Segmented } from '../../../components/ui/Workspace';
+import { sampleDate } from '../../../lib/periods';
 
 
 interface SectionAllocation {
@@ -82,7 +83,7 @@ const SAMPLE_DEDUCTEES: DeducteeRow[] = [
     rate: '1.00%',
     tdsDeducted: '1500.00',
     status: 'OPERATIVE',
-    paymentDate: '2026-10-13',
+    paymentDate: sampleDate('2026-10-13'),
   },
   {
     id: 'ded-2',
@@ -93,7 +94,7 @@ const SAMPLE_DEDUCTEES: DeducteeRow[] = [
     rate: '2.00%',
     tdsDeducted: '4400.00',
     status: 'OPERATIVE',
-    paymentDate: '2026-10-16',
+    paymentDate: sampleDate('2026-10-16'),
   },
   {
     id: 'ded-3',
@@ -104,7 +105,7 @@ const SAMPLE_DEDUCTEES: DeducteeRow[] = [
     rate: '20.00%',
     tdsDeducted: '8000.00',
     status: 'UNAVAILABLE',
-    paymentDate: '2026-10-19',
+    paymentDate: sampleDate('2026-10-19'),
   },
   {
     id: 'ded-4',
@@ -115,7 +116,7 @@ const SAMPLE_DEDUCTEES: DeducteeRow[] = [
     rate: '10.00%',
     tdsDeducted: '6000.00',
     status: 'OPERATIVE',
-    paymentDate: '2026-10-22',
+    paymentDate: sampleDate('2026-10-22'),
   },
   {
     id: 'ded-5',
@@ -126,7 +127,7 @@ const SAMPLE_DEDUCTEES: DeducteeRow[] = [
     rate: '10.00%',
     tdsDeducted: '7500.00',
     status: 'OPERATIVE',
-    paymentDate: '2026-10-25',
+    paymentDate: sampleDate('2026-10-25'),
   },
 ];
 
@@ -144,8 +145,8 @@ export default function TdsPage() {
     workflowStatus: 'DRAFT',
     totalDeductees: 5,
     totalTaxDeposited: '27400.00',
-    statutoryDueDate: '2027-01-31',
-    correctionWindowExpiresAt: '2029-03-31',
+    statutoryDueDate: sampleDate('2027-01-31'),
+    correctionWindowExpiresAt: sampleDate('2029-03-31'),
     daysToCorrectionExpiry: 862,
   });
 
@@ -198,7 +199,7 @@ export default function TdsPage() {
   const [challanId, setChallanId] = useState<string>('5936afaf-76c3-47d0-af1e-ed7b663bf4d6');
   const [challanNo, setChallanNo] = useState<string>('00417');
   const [bsrCode, setBsrCode] = useState<string>('0510308');
-  const [depositDate, setDepositDate] = useState<string>('2026-11-07');
+  const [depositDate, setDepositDate] = useState<string>(sampleDate('2026-11-07'));
   const [majorHead, setMajorHead] = useState<'0020' | '0021'>('0021');
   const [csiMatched, setCsiMatched] = useState<boolean>(false);
 
@@ -936,7 +937,7 @@ export default function TdsPage() {
                     {d.sectionCode}
                   </td>
                   <td className="py-2.5 px-3 text-pos-ink/70">
-                    {d.paymentDate || '2026-10-15'}
+                    {d.paymentDate || 'Not recorded'}
                   </td>
                   <td className="py-2.5 px-3 text-right font-medium text-pos-ink">
                     ₹{parseFloat(d.amountPaid).toLocaleString('en-IN', { minimumFractionDigits: 2 })}

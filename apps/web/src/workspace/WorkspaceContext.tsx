@@ -3,6 +3,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { SAMPLE_FIRM_KEY } from '../context/AuthContext';
 import { SAMPLE_SNAPSHOT } from './sample-data';
+import { lastMonthIst } from '../lib/periods';
 import { NO_FILTERS, type Filters } from './selectors';
 import type { DataSource, Entity, WorkspaceSnapshot } from './types';
 import { sortHandoffs, type Handoff, type HandoffStatus } from '@synextax/tax-engine';
@@ -56,7 +57,7 @@ const API_BASE = RAW_API_BASE.replace(/\/+$/, '');
 const WANT_API = process.env.NEXT_PUBLIC_DATA_SOURCE === 'api';
 const ACTIVE_KEY = 'synextax_active_client';
 const PERIOD_KEY = 'synextax_active_period';
-const DEFAULT_PERIOD = '2026-10';
+
 
 /** An empty firm: what a live workspace shows while it loads or if the API cannot be read. */
 const EMPTY_SNAPSHOT: WorkspaceSnapshot = {
@@ -118,9 +119,10 @@ export function WorkspaceProvider({ token, children }: { token: string | null; c
   const [activePeriod, setActivePeriodState] = useState<string>(() => {
     try {
       const saved = sessionStorage.getItem(PERIOD_KEY);
-      return saved && /^\d{4}-(0[1-9]|1[0-2])$/.test(saved) ? saved : DEFAULT_PERIOD;
+      // A period picked in this tab stays; otherwise last month, the returns being prepared now.
+      return saved && /^\d{4}-(0[1-9]|1[0-2])$/.test(saved) ? saved : lastMonthIst();
     } catch {
-      return DEFAULT_PERIOD;
+      return lastMonthIst();
     }
   });
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);

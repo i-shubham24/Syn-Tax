@@ -28,7 +28,7 @@ export function FeedPanel({ modelReady }: { modelReady: boolean }) {
   const load = useCallback(async () => {
     setLoading(true);
     const r = await authFetch(`/api/v1/assistant/feed${source ? `?source=${source}` : ''}`);
-    if (r.ok) setItems((await r.json()).items);
+    if (r.ok) setItems((await r.json()).items ?? []);
     else setError(await errorText(r));
     setLoading(false);
   }, [authFetch, source]);

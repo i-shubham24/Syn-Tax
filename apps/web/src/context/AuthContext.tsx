@@ -4,14 +4,18 @@ import React, { createContext, useContext, useState, useEffect, useCallback, use
 import { usePathname, useRouter } from 'next/navigation';
 import { isSampleScoped } from '../lib/sampleIds';
 
+type RefreshResult = { status: number; data?: any };
+
 /**
- * The page-load session restore, shared: React development mode runs effects twice, and two
- * parallel refreshes would race on the rotating refresh token and sign the user out.
+ * Every refresh in this browser goes through here, one at a time. The refresh token rotates, so two
+ * refreshes sending the same cookie would race; React development mode also runs effects twice.
+ * Inside a tab one call is in flight and the rest share it; across tabs a Web Lock queues them, so
+ * each tab sends the cookie the previous one received. status 0 means the request never got an answer.
  */
-let restorePromise: Promise<{ ok: boolean; data?: any }> | null = null;
-function restoreOnce(): Promise<{ ok: boolean; data?: any }> {
-  if (!restorePromise) {
-    restorePromise = (async () => {
+let refreshInFlight: Promise<RefreshResult> | null = null;
+function refreshOnce(): Promise<RefreshResult> {
+  if (!refreshInFlight) {
+    const run = async (): Promise<RefreshResult> => {
       try {
         const res = await fetch('/api/v1/auth/refresh', {
           method: 'POST',
@@ -19,19 +23,38 @@ function restoreOnce(): Promise<{ ok: boolean; data?: any }> {
           credentials: 'include',
           body: JSON.stringify({}),
         });
-        if (!res.ok) return { ok: false };
-        const data = await res.json().catch(() => null);
-        return data && data.user ? { ok: true, data } : { ok: false };
+        const data = res.ok ? await res.json().catch(() => null) : null;
+        return { status: res.ok && !data?.accessToken ? 502 : res.status, data };
       } catch {
-        return { ok: false };
-      } finally {
-        setTimeout(() => {
-          restorePromise = null;
-        }, 2000);
+        return { status: 0 };
       }
-    })();
+    };
+    const locks = typeof navigator !== 'undefined' ? (navigator as Navigator & { locks?: LockManager }).locks : undefined;
+    const p: Promise<RefreshResult> = locks ? (locks.request('synextax-refresh', run) as unknown as Promise<RefreshResult>) : run();
+    refreshInFlight = p.finally(() => {
+      refreshInFlight = null;
+    });
+    return refreshInFlight;
   }
-  return restorePromise;
+  return refreshInFlight;
+}
+
+/** Only these answers mean the session is really over; anything else (5xx, 429, no answer) is worth retrying. */
+const isSignedOut = (status: number) => status === 401 || status === 403;
+
+/**
+ * The page-load restore. A server restarting or a network blip is retried for about 20 seconds
+ * before giving up, so a reload during a deploy does not sign anyone out.
+ */
+async function restoreWithRetry(): Promise<RefreshResult> {
+  const waits = [1000, 2000, 3000, 5000, 8000];
+  let r = await refreshOnce();
+  for (const wait of waits) {
+    if (r.status === 200 || isSignedOut(r.status)) return r;
+    await new Promise((done) => setTimeout(done, wait));
+    r = await refreshOnce();
+  }
+  return r;
 }
 
 /** The API's CSRF header for cookie-authenticated calls (refresh, logout). */
@@ -147,9 +170,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       try {
         if (typeof window === 'undefined') return;
 
-        const restored = await restoreOnce();
+        const restored = await restoreWithRetry();
 
-        if (restored.ok && mounted) {
+        if (restored.status === 200 && restored.data?.user && mounted) {
           const data = restored.data;
           setToken(data.accessToken);
           const u: UserSession = {
@@ -183,9 +206,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           return;
         }
 
-        for (const k of ['synextax_session', 'synextax_offline_demo', 'synextax_offline_demo_role']) {
-          sessionStorage.removeItem(k);
-          localStorage.removeItem(k);
+        // Forget the browser's copy only when the API said the session is over, not when it could not be reached.
+        if (isSignedOut(restored.status)) {
+          for (const k of ['synextax_session', 'synextax_offline_demo', 'synextax_offline_demo_role']) {
+            sessionStorage.removeItem(k);
+            localStorage.removeItem(k);
+          }
         }
 
         if (mounted) {
@@ -537,35 +563,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   // Read synchronously at render so a child's first request already sees the latest token.
   const tokenRef = useRef<string | null>(null);
   tokenRef.current = token;
-  const refreshInFlight = useRef<Promise<string | null> | null>(null);
 
-  const doRefresh = async (): Promise<string | null> => {
-    try {
-      const res = await fetch('/api/v1/auth/refresh', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...(await csrfHeader()) },
-        credentials: 'include',
-        body: JSON.stringify({}),
-      });
-      if (!res.ok) return null;
-      const data = await res.json();
-      setToken(data.accessToken);
-      tokenRef.current = data.accessToken;
-      return data.accessToken as string;
-    } catch {
-      return null;
-    }
-  };
-
-  const refreshAccessToken = useCallback((): Promise<string | null> => {
-    // One refresh at a time: the refresh token rotates, so parallel calls would invalidate each other.
-    if (!refreshInFlight.current) {
-      refreshInFlight.current = doRefresh().finally(() => {
-        refreshInFlight.current = null;
-      });
-    }
-    return refreshInFlight.current;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  const refreshAccessToken = useCallback(async (): Promise<string | null> => {
+    const r = await refreshOnce();
+    if (r.status !== 200) return null;
+    setToken(r.data.accessToken);
+    tokenRef.current = r.data.accessToken;
+    return r.data.accessToken as string;
   }, []);
 
   // Access tokens last an hour; renew two minutes before expiry so pages that read `token`

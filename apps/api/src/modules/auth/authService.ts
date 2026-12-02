@@ -261,6 +261,8 @@ export class AuthService {
   public static async login(
     email: string,
     password: string,
+    ip?: string,
+    userAgent?: string,
   ): Promise<{ mfaRequired: boolean; challengeToken?: string; tokens?: AuthTokens }> {
     const emailNorm = email.trim().toLowerCase();
 
@@ -347,7 +349,8 @@ export class AuthService {
     }
 
     // No MFA required (e.g., demo)
-    const tokens = await this.createSession(identity.id, defaultMembership.user_id, defaultMembership.firm_id);
+    // Recorded so the account screen can describe the device and the refresh grace can recognise the browser.
+    const tokens = await this.createSession(identity.id, defaultMembership.user_id, defaultMembership.firm_id, ip, userAgent);
     return {
       mfaRequired: false,
       tokens,
@@ -469,19 +472,38 @@ export class AuthService {
     // One statement claims the session, so two simultaneous refreshes cannot both succeed.
     const outcome = await db.withAuthTransaction(async (client) => {
       const claimed = await client.query(
-        `UPDATE auth.sessions s SET revoked_at = now(), revoke_reason = 'ROTATED'
+        // A session created at sign-in has no browser recorded; the browser that rotates it is recorded,
+        // so the grace below can tell the same browser from a copy.
+        `UPDATE auth.sessions s SET revoked_at = now(), revoke_reason = 'ROTATED', user_agent = COALESCE(s.user_agent, $2::varchar)
          FROM auth.identities i
          WHERE s.refresh_token_hash = $1 AND s.revoked_at IS NULL AND s.expires_at > now() AND i.id = s.identity_id
          RETURNING s.identity_id, s.user_id, i.status AS identity_status`,
-        [tokenHash],
+        [tokenHash, userAgent ? userAgent.slice(0, 512) : null],
       );
       const row = claimed.rows[0];
       if (!row) {
-        // A token that was already rotated is being used again: it was copied. End every session
-        // of that account so whoever holds the copy is signed out too.
+        // Grace for an honest race: the same browser sending a token it swapped moments ago (two tabs
+        // refreshing together, or a response lost to a dropped connection or a server restart). Within
+        // 30 seconds, once per token, it gets a fresh session instead of ending every session.
+        const graced = await client.query(
+          `UPDATE auth.sessions s SET revoke_reason = 'ROTATED_GRACED'
+           FROM auth.identities i
+           WHERE s.refresh_token_hash = $1 AND s.revoke_reason = 'ROTATED' AND s.revoked_at > now() - interval '30 seconds'
+             AND s.expires_at > now() AND i.id = s.identity_id
+             AND s.user_agent IS NOT DISTINCT FROM $2::varchar
+           RETURNING s.identity_id, s.user_id, i.status AS identity_status`,
+          [tokenHash, userAgent ? userAgent.slice(0, 512) : null],
+        );
+        if (graced.rows[0]) {
+          const g = graced.rows[0];
+          const gm = await client.query('SELECT firm_id FROM app.list_memberships($1) WHERE user_id = $2', [g.identity_id, g.user_id]);
+          return { kind: 'ok' as const, ...g, firm_id: gm.rows[0]?.firm_id as string | undefined };
+        }
+        // Otherwise a token that was already rotated is being used again: it was copied. End every
+        // session of that account so whoever holds the copy is signed out too.
         const reused = await client.query(
           `UPDATE auth.sessions SET revoked_at = now(), revoke_reason = 'REUSE_DETECTED'
-           WHERE identity_id = (SELECT identity_id FROM auth.sessions WHERE refresh_token_hash = $1 AND revoke_reason = 'ROTATED')
+           WHERE identity_id = (SELECT identity_id FROM auth.sessions WHERE refresh_token_hash = $1 AND revoke_reason IN ('ROTATED','ROTATED_GRACED'))
              AND revoked_at IS NULL`,
           [tokenHash],
         );

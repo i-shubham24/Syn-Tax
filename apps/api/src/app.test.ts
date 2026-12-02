@@ -578,11 +578,27 @@ test('Sessions: the refresh cookie renews the access token and is rotated', asyn
   assert.ok(JSON.parse(renewed.body).accessToken);
   const newCookie = String(renewed.headers['set-cookie']).split(';')[0];
 
+  // The same browser sending the old token again within 30 seconds is an honest race (two tabs, or a
+  // response lost while the server restarted): it gets one fresh session instead of a lockout.
+  const race = await app.inject({ method: 'POST', url: '/api/v1/auth/refresh', headers: { cookie, 'x-csrf-token': await tokenFor(cookie) }, payload: {} });
+  assert.equal(race.statusCode, 200, race.body);
   const replay = await app.inject({ method: 'POST', url: '/api/v1/auth/refresh', headers: { cookie, 'x-csrf-token': await tokenFor(cookie) }, payload: {} });
-  assert.equal(replay.statusCode, 401, 'a rotated refresh token cannot be used again');
+  assert.equal(replay.statusCode, 401, 'the grace is used once; a rotated token cannot be used again after that');
   // Reusing a rotated token means it was copied: the newer session is ended too.
   const after = await app.inject({ method: 'POST', url: '/api/v1/auth/refresh', headers: { cookie: newCookie, 'x-csrf-token': await tokenFor(newCookie) }, payload: {} });
   assert.equal(after.statusCode, 401, 'reuse of a rotated token ends the whole session family');
+
+  // A copy used from another browser gets no grace, even straight away.
+  const csrf2 = JSON.parse((await app.inject({ method: 'GET', url: '/api/v1/auth/csrf' })).body).csrfToken;
+  const demo2 = await app.inject({ method: 'POST', url: '/api/v1/auth/demo', headers: { 'x-csrf-token': csrf2 } });
+  const cookie2 = String(demo2.headers['set-cookie']).split(';')[0];
+  const renewed2 = await app.inject({ method: 'POST', url: '/api/v1/auth/refresh', headers: { cookie: cookie2, 'x-csrf-token': await tokenFor(cookie2) }, payload: {} });
+  assert.equal(renewed2.statusCode, 200, renewed2.body);
+  const newCookie2 = String(renewed2.headers['set-cookie']).split(';')[0];
+  const stolen = await app.inject({ method: 'POST', url: '/api/v1/auth/refresh', headers: { cookie: cookie2, 'user-agent': 'another-browser', 'x-csrf-token': await tokenFor(cookie2) }, payload: {} });
+  assert.equal(stolen.statusCode, 401, 'a rotated token from a different browser is refused');
+  const after2 = await app.inject({ method: 'POST', url: '/api/v1/auth/refresh', headers: { cookie: newCookie2, 'x-csrf-token': await tokenFor(newCookie2) }, payload: {} });
+  assert.equal(after2.statusCode, 401, 'and it ends the whole session family');
   await app.close();
 });
 

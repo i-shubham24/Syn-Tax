@@ -135,7 +135,7 @@ export async function authRoutes(fastify: FastifyInstance, _opts: FastifyPluginO
       }
 
       try {
-        const result = await AuthService.login(parse.data.email, parse.data.password);
+        const result = await AuthService.login(parse.data.email, parse.data.password, request.ip, request.headers['user-agent']);
         if (result.mfaRequired) {
           return reply.send({
             mfaRequired: true,
@@ -233,7 +233,7 @@ export async function authRoutes(fastify: FastifyInstance, _opts: FastifyPluginO
     }
     try {
       const demo = await AuthService.ensureDemoPartner();
-      const loginRes = await AuthService.login('ca.verma@synextax.com', 'Partner@2026!');
+      const loginRes = await AuthService.login('ca.verma@synextax.com', 'Partner@2026!', _request.ip, _request.headers['user-agent']);
       if (loginRes.tokens) {
         setRefreshCookie(reply, loginRes.tokens.refreshToken);
         return reply.send(loginRes.tokens);

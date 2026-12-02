@@ -50,7 +50,7 @@ export function DocumentsPanel({ gstin, openId, onChanged }: { gstin: string; op
 
   const load = useCallback(async () => {
     const r = await authFetch(`/api/v1/billing/documents?gstin=${gstin}`);
-    if (r.ok) setRows((await r.json()).documents);
+    if (r.ok) setRows((await r.json()).documents ?? []);
   }, [authFetch, gstin]);
   useEffect(() => {
     void load();

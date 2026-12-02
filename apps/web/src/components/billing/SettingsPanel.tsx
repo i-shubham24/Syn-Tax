@@ -34,7 +34,7 @@ export function SettingsPanel({ gstin, onChanged }: { gstin: string; onChanged: 
       const x = b.seller;
       setForm(b.version ? { address1: x.address1 ?? '', address2: x.address2 ?? '', place: x.place ?? '', pincode: x.pincode ?? '', phone: x.phone ?? '', email: x.email ?? '', bankDetails: x.bankDetails ?? '', terms: x.terms ?? '' } : EMPTY);
     }
-    if (r.ok) setSeries((await r.json()).series);
+    if (r.ok) setSeries((await r.json()).series ?? []);
   }, [authFetch, gstin]);
   useEffect(() => {
     void load();
